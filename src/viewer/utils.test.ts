@@ -8,6 +8,7 @@ import {
   orderedKeys,
   ownKeys,
   ownKeysProto,
+  renderFullPath,
 } from './utils';
 
 // Most keys resolve to a single own, enumerable 'value' descriptor; this
@@ -66,10 +67,10 @@ describe('ownKeys', () => {
     expect(ownKeys(['x', 'y'])).toEqual(['0', '1', 'length']);
   });
 
-  it('excludes symbol keys', () => {
+  it('includes symbol keys', () => {
     const sym = Symbol('s');
     const obj = { a: 1, [sym]: 2 };
-    expect(ownKeys(obj)).toEqual(['a']);
+    expect(ownKeys(obj)).toEqual(['a', sym]);
   });
 });
 
@@ -113,11 +114,15 @@ describe('ownKeysProto', () => {
     expect(ownKeysProto(new Foo())).toEqual(['bar', 'baz']);
   });
 
-  it('only returns the immediate prototype, not the whole chain', () => {
-    class Grandparent { grandparentMethod() {} }
+  it('includes non-enumerable string and symbol keys from deeper prototypes', () => {
+    const symbol = Symbol('inherited');
+    class Grandparent {
+      grandparentMethod() {}
+      [symbol]() {}
+    }
     class Parent extends Grandparent { parentMethod() {} }
     const instance = new Parent();
-    expect(ownKeysProto(instance)).toEqual(['parentMethod']);
+    expect(ownKeysProto(instance)).toEqual(['parentMethod', 'grandparentMethod', symbol]);
   });
 });
 
@@ -196,26 +201,17 @@ describe('orderedKeys', () => {
     expect(orderedKeys(obj)).toEqual(values('a', 'b'));
   });
 
-  it('reflects the current behaviour for an array (own data keys, then inherited Array.prototype methods)', () => {
-    // Locks in today's exact output: own indices + 'length' first, followed by
-    // every enumerable-or-not Array.prototype function (inherited, not own),
-    // alphabetically sorted; 'toString'/'toLocaleString' are kept since Array
-    // overrides them, unlike the unmodified Object.prototype versions;
-    // 'constructor' is always omitted. So future refactors can be checked
-    // against it.
-    const protoMethods = [
-      'at', 'concat', 'copyWithin', 'entries', 'every', 'fill', 'filter',
-      'find', 'findIndex', 'findLast', 'findLastIndex', 'flat', 'flatMap',
-      'forEach', 'includes', 'indexOf', 'join', 'keys', 'lastIndexOf', 'map',
-      'pop', 'push', 'reduce', 'reduceRight', 'reverse', 'shift', 'slice',
-      'some', 'sort', 'splice', 'toLocaleString', 'toReversed', 'toSorted',
-      'toSpliced', 'toString', 'unshift', 'values', 'with',
-    ];
-    expect(orderedKeys(['x', 'y', 'z'])).toEqual([
+  it('shows array indices and length before inherited string and symbol keys', () => {
+    const keys = orderedKeys(['x', 'y', 'z']);
+    expect(keys.slice(0, 4)).toEqual([
       ...values('0', '1', '2'),
       { key: 'length', kind: 'value', own: true, enumerable: false },
-      ...protoMethods.map((key) => ({ key, kind: 'value', own: false, enumerable: false })),
     ]);
+    expect(keys.slice(4)).toEqual(expect.arrayContaining(
+      ['map', 'toString', Symbol.iterator, Symbol.unscopables].map((key) => (
+        { key, kind: 'value', own: false, enumerable: false }
+      )),
+    ));
   });
 
   it('omits uninteresting own keys (length/name/prototype/arguments/caller) for a function', () => {
@@ -323,6 +319,14 @@ describe('orderedKeys', () => {
       { key: 'isTrusted', kind: 'value', own: true, enumerable: true },
       { key: 'type', kind: 'get', own: false, enumerable: true },
     ]);
+  });
+});
+
+describe('renderFullPath', () => {
+  it('formats well-known, registered, and local symbols as distinct from string keys', () => {
+    expect(renderFullPath(['value', Symbol.iterator, Symbol.for('registered'), Symbol('local'), '01'])).toBe(
+      'value[Symbol.iterator][Symbol.for("registered")][Symbol("local")]["01"]',
+    );
   });
 });
 

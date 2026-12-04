@@ -7,7 +7,7 @@ import Stack from '@mui/material/Stack';
 import { ThemeProvider } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useEffect, useRef, useState, type FC, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { RequestOptionField } from '#/components/RequestOptionField';
 import { eager } from '#/resource';
@@ -76,6 +76,8 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
   const [status, setStatus] = useState('');
   const [isHeld, setIsHeld] = useState(false);
   const [canAbort, setCanAbort] = useState(false);
+  const [callbackResult, setCallbackResult] = useState<{ lock: Lock | null }>();
+  const callbackResource = useMemo(() => callbackResult && eager(() => callbackResult.lock), [callbackResult]);
   const active = useRef<LockRequest | null>(null);
   const withSignal = signal === 'controller.signal';
   const options: Omit<LockOptions, 'signal'> = {};
@@ -92,26 +94,30 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
   }, []);
 
   function requestLock() {
-    const previous = active.current;
-    if (previous && (!withSignal || !previous.lock)) return previous.lock;
-
-    // Release this panel's previous lock before requesting it with a fresh signal.
-    previous?.settle?.('resolve');
-
     const controller = withSignal ? new AbortController() : undefined;
     const requestOptions = controller ? { ...options, signal: controller.signal } : options;
     const request: LockRequest = { controller };
     active.current = request;
+    setCallbackResult(undefined);
     setCanAbort(controller !== undefined);
     setPhase('pending');
     setIsHeld(false);
     setStatus('Requesting lock…');
 
-    // Show the callback value while the request promise is still pending.
-    return new Promise<Lock | null>((showLock, showError) => {
-      const run = async () => navigator.locks.request(lockName, requestOptions, (lock) => {
+    const finish = (message: string) => {
+      if (active.current !== request) return;
+      active.current = null;
+      setCanAbort(false);
+      request.settle?.('resolve');
+      setPhase('idle');
+      setIsHeld(false);
+      setStatus(message);
+    };
+
+    try {
+      const promise = navigator.locks.request(lockName, requestOptions, (lock) => {
         if (active.current !== request) return;
-        showLock(lock);
+        setCallbackResult({ lock });
         if (!lock) return;
 
         return new Promise<void>((resolve, reject) => {
@@ -126,27 +132,15 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
         });
       });
 
-      const finish = (message: string) => {
-        if (active.current !== request) return;
-        active.current = null;
-        setCanAbort(false);
-        request.settle?.('resolve');
-        setPhase('idle');
-        setIsHeld(false);
-        setStatus(message);
-      };
-
-      void run().then(
-        () => {
-          showLock(null);
-          finish(request.lock ? 'Lock released' : 'Lock unavailable');
-        },
-        (error: unknown) => {
-          showError(error);
-          finish(error instanceof Error ? `${error.name}: ${error.message}` : String(error));
-        },
+      void promise.then(
+        () => finish(request.lock ? 'Lock released' : 'Lock unavailable'),
+        (error: unknown) => finish(String(error)),
       );
-    });
+      return promise;
+    } catch (error) {
+      finish(String(error));
+      throw error;
+    }
   }
 
   function abortRequest() {
@@ -185,8 +179,12 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
             withSignal={withSignal}
           />
         }
-        resource={{ autoEvaluate: false, evaluate: requestLock, label: 'Request lock' }}
+        resource={{ autoEvaluate: false, evaluate: requestLock, label: 'navigator.locks.request()' }}
       />
+
+      {callbackResource && (
+        <ObjectViewerPanel id={`${id}#callback`} heading={<code>callback(lock)</code>} name="lock" resource={callbackResource} />
+      )}
 
       <Stack direction="row" gap={1} flexWrap="wrap">
         <Button
@@ -358,14 +356,9 @@ const LockRequestHeading: FC<LockRequestHeadingProps> = ({
         navigator.locks.<span className="method">request</span>(
         <ObjectViewString value={lockName} />
 
-        {!hasOptions ? null : (
-          <>
-            {', '}
-            <LockRequestHeadingOptions entries={entries} withSignal={withSignal} />
-          </>
-        )}
-
-        {')'}
+        {', '}
+        {hasOptions ? <LockRequestHeadingOptions entries={entries} withSignal={withSignal} /> : '{}'}
+        {', callback)'}
       </Box>
     </ThemeProvider>
   );

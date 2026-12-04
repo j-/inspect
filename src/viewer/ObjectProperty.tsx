@@ -7,11 +7,12 @@ import { ObjectViewString } from './ObjectViewString';
 import {
   canRenderUnquotedPropertyKey,
   renderFullPath,
+  renderSymbolKey,
   type PropertyKind,
 } from './utils';
 
 type ObjectPropertyProps = {
-  name?: string;
+  name?: PropertyKey;
   kind?: PropertyKind;
   rootName?: string;
   fullPath: (string | number | symbol)[];
@@ -48,7 +49,9 @@ export const ObjectProperty: FC<ObjectPropertyProps> = ({
           </Typography>
         ) : null}
 
-        {canRenderUnquotedPropertyKey(String(name)) ? (
+        {typeof name === 'symbol' ? (
+          <ObjectSymbol>{`[${renderSymbolKey(name)}]`}</ObjectSymbol>
+        ) : canRenderUnquotedPropertyKey(String(name)) ? (
           <Typography
             component="span"
             color={isFunction ? 'textDisabled' : 'inherit'}

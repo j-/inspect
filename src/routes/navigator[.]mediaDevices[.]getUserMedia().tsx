@@ -101,7 +101,7 @@ type MediaRequestPanelProps = {
   options: MediaOptions | null;
 };
 
-const subscribeToStream = makeValueSubscription<MediaStream>('active', 'addtrack', 'inactive', 'removetrack');
+const subscribeToStream = makeValueSubscription<MediaStream>('refresh', 'active', 'addtrack', 'inactive', 'removetrack');
 
 const trackMethods = ['getTracks', 'getAudioTracks', 'getVideoTracks'] as const;
 
@@ -143,11 +143,6 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
     return stream;
   };
 
-  const subscribeToActiveStream = (stream: unknown, update: () => void) =>
-    subscribeToStream(stream, () => {
-      if (activeRequest.current?.stream === stream) update();
-    });
-
   return (
     <Stack gap={1}>
       <ObjectViewerPanel
@@ -157,7 +152,7 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
         resource={options ? {
           autoEvaluate: false,
           evaluate: requestMedia,
-          createValueSubscription: subscribeToActiveStream,
+          createValueSubscription: subscribeToStream,
         } : undefined}
         actions={options ? trackMethods.map((method) => ({
           buttonProps: { children: <code>result.{method}()</code> },

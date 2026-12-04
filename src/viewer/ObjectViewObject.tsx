@@ -23,6 +23,18 @@ const isComplex = (value: unknown, types: Function[]) => (
   types.some((Type) => value instanceof Type)
 );
 
+const readProperty = (parent: object, key: PropertyKey) => {
+  try {
+    return { value: Reflect.get(parent, key) };
+  } catch (error) {
+    try {
+      return { error: String(error) };
+    } catch {
+      return { error: 'Could not display thrown value' };
+    }
+  }
+};
+
 type ObjectViewObjectProps = {
   name?: string;
   label?: ReactNode;
@@ -51,7 +63,11 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
   const [isCollapsed, setIsCollapsed] = useIsCollapsed();
   const canCollapse = useCanCollapse();
   const pictureInPictureKeys = getPictureInPictureWindowKeys(parent);
-  const visibleKeys = pictureInPictureKeys ? keys.filter(({ key }) => pictureInPictureKeys.has(key)) : keys;
+  const visibleKeys = keys.filter(({ key }) => (
+    (!pictureInPictureKeys || pictureInPictureKeys.has(key)) && (!filterKeys || filterKeys(parent, thisPath, key))
+  ));
+  const path = thisPath.map(({ key }) => key);
+  const length = Object.getOwnPropertyDescriptor(parent, 'length')?.value;
 
   if (visibleKeys.length === 0) {
     return (
@@ -65,7 +81,7 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
     <>
       {label != null ? <>{label}{' '}</> : (
         <ObjectLabel>
-          {'length' in parent ? `${name}(${parent.length})` : name}{' '}
+          {typeof length === 'number' ? `${name}(${length})` : name}{' '}
         </ObjectLabel>
       )}
 
@@ -83,18 +99,16 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
             const { key, kind } = descriptor;
             const keyName = String(key);
             const CustomView = customViews.get(keyName);
-            // Getter/setter descriptors are never treated as functions, since
-            // classifying them as such would require invoking the accessor.
-            const isAccessor = kind !== 'value';
-
-            if (filterKeys && !filterKeys(parent, thisPath, key)) {
-              return null;
-            }
-
+            const property = kind === 'set' ? undefined : readProperty(parent, key);
+            const fullPath = [...path, key];
+            const commentFn = comments.get(keyName);
+            const comment = property && !('error' in property) && (
+              commentFn ? commentFn(property.value) : getComment?.(path, key, property.value)
+            );
 
             return [
               <Box
-                key={`${keyName}:${kind}`}
+                key={typeof key === 'symbol' ? `symbol:${i}:${kind}` : `${keyName}:${kind}:property`}
                 component="li"
                 sx={{
                   display: 'inline',
@@ -106,26 +120,22 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
                   opacity: isPrimaryKey(descriptor) ? 1 : 0.6,
                 }}
               >
-                <a id={renderFullPath([rootName, ...thisPath.map(({ key }) => key), key])} />
+                {(kind !== 'set' || arr[i - 1]?.key !== key) && <a id={renderFullPath([rootName, ...fullPath])} />}
 
                 <ObjectProperty
-                  name={keyName}
+                  name={key}
                   kind={kind}
                   rootName={rootName}
-                  fullPath={[...thisPath.map(({ key }) => key), key]}
-                  isFunction={!isAccessor && isFunction(parent[key])}
+                  fullPath={fullPath}
+                  isFunction={kind === 'value' && isFunction(property?.value)}
                 />
 
                 {
-                  // Setters have no meaningful value to read, so show a
-                  // function stand-in named after the property instead.
-                  kind === 'set' ? <ObjectSymbol>{`[function ${keyName}()]`}</ObjectSymbol> :
-                  // Is a custom view defined?
-                  customViews.has(keyName) ? <CustomView name={keyName} value={parent[key]} /> :
-                  // Otherwise, is the value too complex to render?
-                  isComplex(parent[key], complexTypes) ? <ObjectViewComplex value={parent[key]} /> :
-                  // Otherwise just render it like any other value.
-                  renderValue(parent[key], key)
+                  !property ? <ObjectSymbol>{`[function ${keyName}()]`}</ObjectSymbol> :
+                  'error' in property ? <Typography component="span" color="error.main">{`Throws ${property.error}`}</Typography> :
+                  CustomView ? <CustomView name={keyName} value={property.value} /> :
+                  isComplex(property.value, complexTypes) ? <ObjectViewComplex value={property.value} /> :
+                  renderValue(property.value, key)
                 }
               </Box>,
 
@@ -135,24 +145,16 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
                 </ObjectSymbol>
               ) : null,
 
-              (() => {
-                const commentFn = comments.get(keyName);
-                const comment = commentFn
-                  ? commentFn(parent[key])
-                  : getComment?.(thisPath.map(({ key }) => key), key, parent[key]) ?? null;
-                if (!comment) return null;
-
-                return (
-                  <Typography
-                    key={i + '//'}
-                    component="span"
-                    color="hsl(150, 40%, 40%)"
-                    fontFamily="monospace"
-                  >
-                    {' // '}{comment}
-                  </Typography>
-                );
-              })(),
+              comment ? (
+                <Typography
+                  key={i + '//'}
+                  component="span"
+                  color="hsl(150, 40%, 40%)"
+                  fontFamily="monospace"
+                >
+                  {' // '}{comment}
+                </Typography>
+              ) : null,
 
               i < arr.length - 1 ? (
                 <br key="br" />

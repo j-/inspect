@@ -22,7 +22,7 @@ export const isArray = (value: unknown): value is unknown[] =>
 export const isPromise = (value: unknown): value is Promise<unknown> =>
   typeof value === 'object' &&
   value !== null &&
-  typeof (value as any).then === 'function';
+  typeof findPropertyDescriptor(value, 'then')?.value === 'function';
 
 export const isError = (value: unknown): value is Error =>
   value instanceof Error;
@@ -32,13 +32,17 @@ export const isFunction = (value: unknown): value is Function =>
   typeof value === 'function';
 
 export const getName = (value: unknown, defaultName = 'Object') => {
-  /* eslint-disable no-empty */
-  try { return (value as any).__proto__.constructor.name; } catch {}
-  try { return (value as any).constructor.name; } catch {}
-  try { return Object.getPrototypeOf(value).name; } catch {}
-  try { return (value as any).name; } catch {}
-  return defaultName;
-  /* eslint-enable no-empty */
+  if (value == null) return defaultName;
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    const constructor = findPropertyDescriptor(prototype, 'constructor')?.value;
+    return (constructor && Object.getOwnPropertyDescriptor(constructor, 'name')?.value)
+      ?? findPropertyDescriptor(prototype, 'name')?.value
+      ?? Object.getOwnPropertyDescriptor(value, 'name')?.value
+      ?? defaultName;
+  } catch {
+    return defaultName;
+  }
 };
 
 export const getArrayName = (value: unknown[]) =>
@@ -61,15 +65,15 @@ export const isObject = (value: unknown): value is object =>
 export const isComplex = (value: unknown): boolean =>
   getName(value) === 'FiberNode' ||
   [
-    CSSStyleSheet,
-    Document,
-    Element,
-    HTMLAllCollection,
-    HTMLCollection,
-    Node,
-    NodeList,
-    Window,
-  ].some((cls) => value instanceof cls);
+    globalThis.CSSStyleSheet,
+    globalThis.Document,
+    globalThis.Element,
+    globalThis.HTMLAllCollection,
+    globalThis.HTMLCollection,
+    globalThis.Node,
+    globalThis.NodeList,
+    globalThis.Window,
+  ].some((cls) => typeof cls === 'function' && value instanceof cls);
 
 export const isNaN = (value: unknown): value is typeof NaN =>
   typeof value === 'number' && globalThis.isNaN(value);
@@ -91,9 +95,7 @@ export const forInKeys = <T>(obj: T): (keyof T)[] => {
   return keys;
 };
 
-export const ownKeys = <T>(obj: T): (keyof T)[] => {
-  return Object.getOwnPropertyNames(obj) as (keyof T)[];
-};
+export const ownKeys = <T>(obj: T): (keyof T)[] => Reflect.ownKeys(Object(obj)) as (keyof T)[];
 
 // Always uninteresting, even if overridden (e.g. every class's own constructor).
 const ALWAYS_NOISE_KEYS = ['constructor'];
@@ -115,19 +117,20 @@ const OBJECT_PROTOTYPE_NOISE_KEYS = [
 ];
 
 export const ownKeysProto = <T>(obj: T): (keyof T)[] => {
-  if (obj instanceof Function) return [];
+  const keys = new Set<keyof T>();
   try {
-    const proto = (obj as any).__proto__;
-    const keys = Object.getOwnPropertyNames(proto) as (keyof T)[];
-    return keys.filter((key) => (
-      !ALWAYS_NOISE_KEYS.includes(key as any) && (
-        !OBJECT_PROTOTYPE_NOISE_KEYS.includes(key as any) ||
-        proto[key as any] !== (Object.prototype as any)[key]
-      )
-    ));
+    for (let prototype = Object.getPrototypeOf(obj); prototype; prototype = Object.getPrototypeOf(prototype)) {
+      if (prototype === Function.prototype) continue;
+      for (const key of ownKeys(prototype) as (keyof T)[]) {
+        if (ALWAYS_NOISE_KEYS.includes(String(key))) continue;
+        if (prototype === Object.prototype && OBJECT_PROTOTYPE_NOISE_KEYS.includes(String(key))) continue;
+        keys.add(key);
+      }
+    }
   } catch {
-    return [];
+    // Some host objects prevent access to parts of their prototype chain.
   }
+  return [...keys];
 };
 
 export const allKeys = <T extends object>(obj: T): (keyof T)[] => {
@@ -223,7 +226,9 @@ export const orderedKeys = <T extends object>(obj: T): KeyDescriptor<T>[] => {
   const sortGroup = (group: KeyDescriptor<T>[]) => {
     // Getters/setters are never classed as functions, since checking would require
     // invoking (and potentially throwing) the accessor.
-    const fnKeys = group.filter((d) => d.kind === 'value' && typeof obj[d.key] === 'function');
+    const fnKeys = group.filter((d) => (
+      d.kind === 'value' && typeof findPropertyDescriptor(obj, d.key)?.value === 'function'
+    ));
     const fnKeySet = new Set(fnKeys);
     const rest = group.filter((d) => !fnKeySet.has(d));
     return [...rest.sort(byKey), ...fnKeys.sort(byKey)];
@@ -245,15 +250,26 @@ export const canRenderUnquotedPropertyKey = (key: string): boolean => (
   JS_IDENTIFIER_NAME_RE.test(key)
 );
 
+export const renderSymbolKey = (key: symbol) => {
+  const registeredName = Symbol.keyFor(key);
+  if (registeredName !== undefined) return `Symbol.for(${JSON.stringify(registeredName)})`;
+
+  const description = key.description;
+  if (description?.startsWith('Symbol.') && Reflect.get(Symbol, description.slice(7)) === key) return description;
+  return `Symbol(${description === undefined ? '' : JSON.stringify(description)})`;
+};
+
 export const renderFullPath = ([first, ...rest]: (string | number | symbol)[]) =>
   String(first) + rest.map((part) => {
+    if (typeof part === 'symbol') return `[${renderSymbolKey(part)}]`;
+
     // If it's a valid identifier, render as `.identifier`.
     if (typeof part === 'string' && canRenderUnquotedPropertyKey(part)) {
       return `.${part}`;
     }
 
     // If it's a number or numeric string, render as `[number]`.
-    if (!isNaN(Number(part))) {
+    if (typeof part === 'number' || (Number.isSafeInteger(Number(part)) && String(Number(part)) === part)) {
       return `[${String(part)}]`;
     }
 

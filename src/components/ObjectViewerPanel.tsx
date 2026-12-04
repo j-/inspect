@@ -73,7 +73,7 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
       const fromPromise = isPromise(result);
       awaitingPromise = fromPromise;
       if (fromPromise && remount) setState({ status: 'pending', fromPromise });
-      const value = await result;
+      const value = fromPromise ? await result : result;
       awaitingPromise = false;
 
       if (evaluation !== evaluationRef.current) return;
@@ -164,7 +164,7 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
               onClick={runEvaluate}
               disabled={isPending}
             >
-              Re-evaluate
+              {resource.label ?? 'Re-evaluate'}
             </Button>
           )}
 
@@ -285,7 +285,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
                   color="error"
                   onClick={resetErrorBoundary}
                 >
-                  Re-evaluate
+                  {resource?.label ?? 'Re-evaluate'}
                 </Button>
               </Stack>
 

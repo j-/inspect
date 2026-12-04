@@ -81,6 +81,9 @@ const App: FC = () => {
           set value(newValue) {
             console.log('Setter called with:', newValue);
           },
+          get throws() {
+            throw new Error('This getter always throws');
+          },
         }))}
       />
 

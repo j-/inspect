@@ -19,12 +19,12 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname}
-        heading="navigator.geolocation.getCurrentPosition(resolve)"
+        heading="navigator.geolocation.getCurrentPosition(resolve, reject)"
         resource={lazy(() => {
           return new Promise((resolve, reject) => {
             navigator.geolocation.getCurrentPosition(resolve, reject);
           });
-        })}
+        }, 'navigator.geolocation.getCurrentPosition()')}
       />
     </Stack>
   );

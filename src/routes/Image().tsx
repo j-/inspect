@@ -2,16 +2,31 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager } from '#/resource';
+import { eager, makeValueSubscription } from '#/resource';
 
 export const Route = createFileRoute('/Image()')({
   component: RouteComponent,
 });
 
+function createImageResource(width: number, height: number, src: string) {
+  return {
+    ...eager(() => {
+      const image = new Image(width, height);
+      image.src = src;
+      return image;
+    }),
+    createValueSubscription: makeValueSubscription<HTMLImageElement>('refresh', 'load', 'error'),
+  };
+}
+
+const sampleImage = createImageResource(100, 100,
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAn8B9pXrHAAAAABJRU5ErkJggg==');
+
 function RouteComponent() {
   const [uploadedSrc, setUploadedSrc] = useState<string | null>(null);
+  const uploadedImage = useMemo(() => uploadedSrc ? createImageResource(0, 0, uploadedSrc) : undefined, [uploadedSrc]);
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -63,11 +78,7 @@ function RouteComponent() {
     <Stack gap={4}>
       <Paper sx={{ p: 2 }}>
         <Typography mb={2}>
-          Constructs an <code>Image</code> object with width and height of 100. Sets the{' '}
-          <code><a href="#result.src">src</a></code> to a 1px by 1px white dot PNG data URL. On first evaluation this
-          will have a <code><a href="#result.complete">complete</a></code> property of <code>false</code>, and the{' '}
-          <code><a href="#result.naturalWidth">naturalWidth</a></code> and{' '}
-          <code><a href="#result.naturalHeight">naturalHeight</a></code> properties will be <code>0</code>.
+          The sample sets <code><a href="#result.src">src</a></code> to a 1px by 1px white PNG.
         </Typography>
 
         <Typography mb={2}>
@@ -81,27 +92,19 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname}
-        heading="Image()"
-        resource={eager(() => {
-          const img = new Image(100, 100);
-          img.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAn8B9pXrHAAAAABJRU5ErkJggg==';
-          return img;
-        })}
+        heading="new Image(100, 100)"
+        resource={sampleImage}
         filterKeys={(_thisObject, _fullPath, key) => !(key in HTMLElement.prototype)}
       />
 
-      {uploadedSrc ? (
+      {uploadedImage && (
         <ObjectViewerPanel
           id={pathname + '#uploaded'}
           heading="Uploaded image"
-          resource={eager(() => {
-            const img = new Image(0, 0);
-            img.src = uploadedSrc;
-            return img;
-          })}
+          resource={uploadedImage}
           filterKeys={(_thisObject, _fullPath, key) => !(key in HTMLElement.prototype)}
         />
-      ) : null}
+      )}
     </Stack>
   );
 }

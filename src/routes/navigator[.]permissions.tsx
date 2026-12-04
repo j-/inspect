@@ -2,11 +2,19 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useState, type FC } from 'react';
+import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { knownPermissionNames, queryPermission } from '#/permissions';
+import { eager } from '#/resource';
 
-const discoverPermissionNames = async (): Promise<string[]> => {
-  if (typeof navigator.permissions?.query !== 'function') return [];
+type PermissionDiscovery =
+  | { status: 'checking' }
+  | { status: 'unavailable' }
+  | { status: 'ready'; supported: string[]; rejected: [string, unknown][] }
+  | { status: 'error'; error: unknown };
+
+const discoverPermissions = async (): Promise<PermissionDiscovery> => {
+  if (typeof navigator.permissions?.query !== 'function') return { status: 'unavailable' };
 
   const names = [...new Set([
     ...knownPermissionNames,
@@ -15,22 +23,27 @@ const discoverPermissionNames = async (): Promise<string[]> => {
   ])].sort();
 
   const results = await Promise.allSettled(names.map(queryPermission));
-  return names.filter((_, index) => results[index].status === 'fulfilled');
+  const supported: string[] = [];
+  const rejected: [string, unknown][] = [];
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') supported.push(names[index]);
+    else rejected.push([names[index], result.reason]);
+  });
+  return { status: 'ready', supported, rejected };
 };
 
 const RouteComponent: FC = () => {
   const { pathname } = useLocation();
-  const [names, setNames] = useState<string[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [discovery, setDiscovery] = useState<PermissionDiscovery>({ status: 'checking' });
 
   useEffect(() => {
     let cancelled = false;
-    void discoverPermissionNames().then(
-      (names) => {
-        if (!cancelled) setNames(names);
+    void discoverPermissions().then(
+      (result) => {
+        if (!cancelled) setDiscovery(result);
       },
-      () => {
-        if (!cancelled) setFailed(true);
+      (error: unknown) => {
+        if (!cancelled) setDiscovery({ status: 'error', error });
       },
     );
     return () => {
@@ -38,15 +51,32 @@ const RouteComponent: FC = () => {
     };
   }, []);
 
-  if (failed) return <Typography role="status">Could not discover permissions.</Typography>;
-  if (names === null) return <Typography role="status">Checking permissions…</Typography>;
-  if (names.length === 0) return <Typography role="status">No queryable permissions found.</Typography>;
+  if (discovery.status === 'checking') return <Typography role="status">Checking permissions…</Typography>;
+  if (discovery.status === 'unavailable') {
+    return <Typography role="status"><code>navigator.permissions.query()</code> is unavailable.</Typography>;
+  }
+  if (discovery.status === 'error') {
+    return <Typography role="status">{`Permission discovery failed. ${String(discovery.error)}`}</Typography>;
+  }
+
+  const { supported, rejected } = discovery;
 
   return (
     <Stack gap={4}>
-      {names.map((name) => (
+      {supported.length === 0 && <Typography role="status">All permission queries were rejected.</Typography>}
+      {supported.map((name) => (
         <PermissionPanel key={name} id={`${pathname}#${name}`} name={name} />
       ))}
+      {rejected.length > 0 && (
+        <details>
+          <summary>Rejected permission queries ({rejected.length})</summary>
+          <ObjectViewerPanel
+            id={`${pathname}#rejected`}
+            resource={eager(() => Object.fromEntries(rejected))}
+            defaultIsExpanded={(_, path) => path.length === 0}
+          />
+        </details>
+      )}
     </Stack>
   );
 };

@@ -40,7 +40,7 @@ export function eager<T>(fn: () => T | Promise<T>): Resource<T> {
  * Use this for actions that open dialogs, require permissions, or are otherwise
  * disruptive to trigger automatically on page load.
  */
-export function lazy<T>(fn: () => T | Promise<T>, label = 'Evaluate'): Resource<T> {
+export function lazy<T>(fn: () => T | Promise<T>, label?: string): Resource<T> {
   return { autoEvaluate: false, evaluate: fn, label };
 }
 
@@ -108,14 +108,13 @@ export function reactive<T extends EventTarget>(
   return {
     autoEvaluate: true,
     evaluate: fn,
-    createValueSubscription: makeValueSubscription<T>(...eventTypes),
+    createValueSubscription: makeValueSubscription<T>('evaluate', ...eventTypes),
   };
 }
 
 /**
- * Only evaluate when the user explicitly triggers it, then re-evaluate
- * automatically whenever any of the specified DOM events fire on the resolved
- * value itself.
+ * Only evaluate when the user explicitly triggers it. Events on the resolved
+ * value refresh the viewer using that same value.
  * Use this for APIs that require a permission prompt but then expose a live
  * object whose events should drive re-renders (e.g. window.getScreenDetails()).
  */
@@ -126,25 +125,26 @@ export function lazyReactive<T extends EventTarget>(
   return {
     autoEvaluate: false,
     evaluate: fn,
-    label: 'Evaluate',
-    createValueSubscription: makeValueSubscription<T>(...eventTypes),
+    createValueSubscription: makeValueSubscription<T>('refresh', ...eventTypes),
   };
 }
 
 export function makeValueSubscription<T extends EventTarget>(
+  update: 'evaluate' | 'refresh',
   ...eventTypes: string[]
-): (value: unknown, trigger: () => void) => () => void {
-  return (value, trigger) => {
+): NonNullable<Resource<T>['createValueSubscription']> {
+  return (value, evaluate, refresh) => {
     const target = value as T; // evaluate() always resolves to T
     if (!target || typeof target.addEventListener !== 'function') {
       return () => {};
     }
+    const listener = update === 'refresh' ? refresh : evaluate;
     for (const type of eventTypes) {
-      target.addEventListener(type, trigger);
+      target.addEventListener(type, listener);
     }
     return () => {
       for (const type of eventTypes) {
-        target.removeEventListener(type, trigger);
+        target.removeEventListener(type, listener);
       }
     };
   };

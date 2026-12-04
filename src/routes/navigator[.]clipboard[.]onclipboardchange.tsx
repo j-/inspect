@@ -1,6 +1,7 @@
 import Stack from '@mui/material/Stack';
-import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useCallback, useEffect, useState } from 'react';
+import Typography from '@mui/material/Typography';
+import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
+import { useCallback, useEffect, useState, type FC } from 'react';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -41,8 +42,14 @@ function ClipboardChangeEventItem({
 }
 
 function RouteComponent() {
+  return <ClientOnly><ClipboardChanges /></ClientOnly>;
+}
+
+const ClipboardChanges: FC = () => {
   const { pathname } = useLocation();
   const [events, setEvents] = useState<Event[]>(() => []);
+  const clipboard = navigator.clipboard;
+  const supportsClipboardChange = clipboard != null && 'onclipboardchange' in clipboard;
 
   const pushEvent = useCallback((event: Event) => (
     setEvents((events) => [event, ...events])
@@ -62,22 +69,27 @@ function RouteComponent() {
   ), []);
 
   useEffect(() => {
+    if (!supportsClipboardChange) return;
     const controller = new AbortController();
     const { signal } = controller;
 
-    navigator.clipboard.addEventListener('clipboardchange', (e) => {
+    clipboard.addEventListener('clipboardchange', (e) => {
       pushEvent(e);
     }, { signal });
 
     return () => controller.abort();
-  }, [pushEvent]);
+  }, [clipboard, pushEvent, supportsClipboardChange]);
+
+  if (!clipboard) {
+    return <Typography role="status"><code>navigator.clipboard</code> is unavailable.</Typography>;
+  }
 
   return (
     <Stack gap={4}>
       <ObjectViewerPanel
         id={pathname}
         heading="'onclipboardchange' in navigator.clipboard"
-        resource={eager(() => 'onclipboardchange' in navigator.clipboard)}
+        resource={eager(() => supportsClipboardChange)}
         actions={[
           {
             buttonProps: {
@@ -98,4 +110,4 @@ function RouteComponent() {
       ))}
     </Stack>
   );
-}
+};

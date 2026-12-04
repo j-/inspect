@@ -11,9 +11,10 @@ export type ObjectViewFunctionProps = {
 };
 
 export const ObjectViewFunction = memo<ObjectViewFunctionProps>(({ value, renderValue }) => {
+  const name = Object.getOwnPropertyDescriptor(value, 'name')?.value;
   const symbol = (
     <ObjectSymbol>
-      {value.name ? `[function ${value.name}()]` : '[() => {}]'}
+      {typeof name === 'string' && name ? `[function ${name}()]` : '[() => {}]'}
     </ObjectSymbol>
   );
 

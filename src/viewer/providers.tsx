@@ -12,7 +12,7 @@ import type {
   PathCommentFunction,
   ViewerPathStep,
 } from './types';
-import { getStorageNS } from './utils';
+import { getStorageNS, renderSymbolKey } from './utils';
 
 export type ViewerContextType<T, U = T> = {
   id: string;
@@ -81,14 +81,15 @@ export const useIsCollapsed = () => {
       window.sessionStorage,
       window.location.origin,
       id,
-      ...thisPath.map(({ key }) => String(key)),
+      ...thisPath.map(({ key }) => typeof key === 'symbol' ? `[${renderSymbolKey(key)}]` : String(key)),
     );
   }, [id, thisPath]);
 
   return useStorageState<boolean | null>('collapsed', {
     storage,
-    defaultValue:
-      defaultIsExpanded ? !defaultIsExpanded(thisObject, thisPath) : null,
+    defaultValue: defaultIsExpanded
+      ? !defaultIsExpanded(thisObject, thisPath)
+      : typeof thisPath.at(-1)?.key === 'symbol',
   });
 };
 

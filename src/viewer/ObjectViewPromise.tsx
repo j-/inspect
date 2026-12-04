@@ -3,6 +3,11 @@ import { ObjectLabel } from './ObjectLabel';
 import { ObjectSymbol } from './ObjectSymbol';
 
 type PromiseStatus = 'pending' | 'fulfilled' | 'rejected';
+type Settlement = {
+  promise: Promise<unknown>;
+  status: 'fulfilled' | 'rejected';
+  result: unknown;
+};
 
 export const ObjectViewPromiseStatus: FC<PropsWithChildren<{ status: PromiseStatus }>> = ({ status, children }) => (
   <>
@@ -22,31 +27,25 @@ export const ObjectViewPromise: FC<ObjectViewPromiseProps> = ({
   value,
   renderValue,
 }) => {
-  const [promiseState, setPromiseState] = useState<PromiseStatus>('pending');
-  const [promiseValue, setPromiseValue] = useState<unknown>();
-  const [promiseError, setPromiseError] = useState<unknown>();
+  const [settlement, setSettlement] = useState<Settlement>();
+  const current = settlement?.promise === value ? settlement : undefined;
 
   useEffect(() => {
-    // setPromiseState('pending');
-    // setPromiseValue(undefined);
-    // setPromiseError(undefined);
-    Promise.resolve(value)
-      .then((value) => {
-        setPromiseState('fulfilled');
-        setPromiseValue(value);
-      })
-      .catch((error) => {
-        setPromiseState('rejected');
-        setPromiseError(error);
-      });
+    let active = true;
+    void Promise.resolve(value).then(
+      (result) => {
+        if (active) setSettlement({ promise: value, status: 'fulfilled', result });
+      },
+      (result: unknown) => {
+        if (active) setSettlement({ promise: value, status: 'rejected', result });
+      },
+    );
+    return () => { active = false; };
   }, [value]);
 
   return (
-    <ObjectViewPromiseStatus status={promiseState}>
-      {promiseState === 'pending' ? null : renderValue(
-        promiseState === 'fulfilled' ? promiseValue : promiseError,
-        promiseState,
-      )}
+    <ObjectViewPromiseStatus status={current?.status ?? 'pending'}>
+      {current && renderValue(current.result, current.status)}
     </ObjectViewPromiseStatus>
   );
 };

@@ -117,13 +117,11 @@ export const ObjectView: FC = () => {
     return (
       <ObjectViewFunction
         value={value}
-        renderValue={(_, thisKey) => (
+        renderValue={(propertyValue, thisKey) => (
           <PartViewerProvider
             thisType="object"
             thisKey={thisKey}
-            selector={(prevObject) => (
-              prevObject as Record<string | number | symbol, unknown>
-            )[thisKey as keyof typeof prevObject]}
+            selector={() => propertyValue}
           >
             <ObjectView />
           </PartViewerProvider>
@@ -246,13 +244,11 @@ export const ObjectView: FC = () => {
     return (
       <ObjectViewObject
         value={value}
-        renderValue={(_, thisKey) => (
+        renderValue={(propertyValue, thisKey) => (
           <PartViewerProvider
             thisType="object"
             thisKey={thisKey}
-            selector={(prevObject) => (
-              prevObject as Record<string | number | symbol, unknown>
-            )[thisKey as keyof typeof prevObject]}
+            selector={() => propertyValue}
           >
             <ObjectView />
           </PartViewerProvider>
