@@ -7,6 +7,10 @@ import { defineConfig } from 'vitest/config';
 
 const config = defineConfig({
   base: '/inspect/',
+  ssr: {
+    // Bundle Router Core so Rollup can tree-shake TanStack Start's re-exports.
+    noExternal: ['@tanstack/router-core'],
+  },
   test: {
     testTransformMode: { ssr: ['**/*.test.tsx'] },
   },
