@@ -2,7 +2,7 @@ import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { lazy } from '#/resource';
+import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute(
   '/navigator.geolocation.getCurrentPosition()',
@@ -16,6 +16,12 @@ function RouteComponent() {
   return (
     <Stack gap={4}>
       <PermissionPanel id={pathname + '#queryPermission'} name="geolocation" />
+
+      <ObjectViewerPanel
+        id={pathname + '#geolocation'}
+        heading="navigator.geolocation"
+        resource={eager(() => navigator.geolocation)}
+      />
 
       <ObjectViewerPanel
         id={pathname}
