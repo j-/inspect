@@ -1,1 +1,0 @@
-import{j as t}from"./main-Cq_G979K.js";import{u as n}from"./useLocation-BMzsbsWU.js";import{O as r}from"./ObjectViewerPanel-D7wMkDJr.js";import{p as a}from"./resource---4lg9Y8.js";function p(){const{pathname:o}=n();return t.jsx(r,{id:o,heading:"navigator.userActivation",name:"navigator.userActivation",resource:a(()=>navigator.userActivation,100)})}export{p as component};

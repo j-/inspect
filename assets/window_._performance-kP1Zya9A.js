@@ -1,1 +1,0 @@
-import{j as e}from"./main-Cq_G979K.js";import{u as r}from"./useLocation-BMzsbsWU.js";import{O as n}from"./ObjectViewerPanel-D7wMkDJr.js";import{e as m}from"./resource---4lg9Y8.js";function s(){const{pathname:o}=r();return e.jsx(n,{id:o,heading:"window.performance",name:"window.performance",resource:m(()=>window.performance)})}export{s as component};

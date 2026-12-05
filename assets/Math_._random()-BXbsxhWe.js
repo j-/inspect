@@ -1,1 +1,0 @@
-import{j as e}from"./main-Cq_G979K.js";import{u as r}from"./useLocation-BMzsbsWU.js";import{O as t}from"./ObjectViewerPanel-D7wMkDJr.js";import{e as a}from"./resource---4lg9Y8.js";function p(){const{pathname:o}=r();return e.jsx(t,{id:o,heading:"Math.random()",resource:a(()=>Math.random())})}export{p as component};
