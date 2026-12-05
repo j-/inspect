@@ -1,1 +1,0 @@
-import{j as e}from"./main-BG3BpXZy.js";import{u as t}from"./useLocation-B3FDs8RT.js";import{O as n}from"./ObjectViewerPanel-Cc-d1jnL.js";import{e as m}from"./resource---4lg9Y8.js";function s(){const{pathname:o}=t();return e.jsx(n,{id:o,heading:"window.getComputedStyle(document.body)",resource:m(()=>window.getComputedStyle(document.body))})}export{s as component};
