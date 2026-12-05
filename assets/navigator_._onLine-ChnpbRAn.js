@@ -1,0 +1,1 @@
+import{j as n}from"./main-BG3BpXZy.js";import{u as e}from"./useLocation-B3FDs8RT.js";import{O as t}from"./ObjectViewerPanel-Cc-d1jnL.js";import{o as i}from"./resource---4lg9Y8.js";function p(){const{pathname:o}=e();return n.jsx(t,{id:o,heading:"navigator.onLine",resource:i(()=>navigator.onLine,()=>window,"online","offline")})}export{p as component};
