@@ -18,6 +18,7 @@ import { Route as WindowDotperformanceRouteImport } from './routes/window[.]perf
 import { Route as WindowDotgetScreenDetailsRouteImport } from './routes/window[.]getScreenDetails()'
 import { Route as WindowDotgetComputedStyleRouteImport } from './routes/window[.]getComputedStyle()'
 import { Route as WindowDotdocumentPictureInPictureRouteImport } from './routes/window[.]documentPictureInPicture'
+import { Route as WindowDotcryptoRouteImport } from './routes/window[.]crypto'
 import { Route as WindowDotcookieStoreRouteImport } from './routes/window[.]cookieStore'
 import { Route as WindowRouteImport } from './routes/window'
 import { Route as UseRouterStateRouteImport } from './routes/useRouterState()'
@@ -112,6 +113,11 @@ const WindowDotdocumentPictureInPictureRoute =
     path: '/window.documentPictureInPicture',
     getParentRoute: () => rootRouteImport,
   } as any)
+const WindowDotcryptoRoute = WindowDotcryptoRouteImport.update({
+  id: '/window.crypto',
+  path: '/window.crypto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WindowDotcookieStoreRoute = WindowDotcookieStoreRouteImport.update({
   id: '/window.cookieStore',
   path: '/window.cookieStore',
@@ -389,6 +395,7 @@ export interface FileRoutesByFullPath {
   '/useRouterState()': typeof UseRouterStateRoute
   '/window': typeof WindowRoute
   '/window.cookieStore': typeof WindowDotcookieStoreRoute
+  '/window.crypto': typeof WindowDotcryptoRoute
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
@@ -443,6 +450,7 @@ export interface FileRoutesByTo {
   '/useRouterState()': typeof UseRouterStateRoute
   '/window': typeof WindowRoute
   '/window.cookieStore': typeof WindowDotcookieStoreRoute
+  '/window.crypto': typeof WindowDotcryptoRoute
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
@@ -498,6 +506,7 @@ export interface FileRoutesById {
   '/useRouterState()': typeof UseRouterStateRoute
   '/window': typeof WindowRoute
   '/window.cookieStore': typeof WindowDotcookieStoreRoute
+  '/window.crypto': typeof WindowDotcryptoRoute
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
@@ -554,6 +563,7 @@ export interface FileRouteTypes {
     | '/useRouterState()'
     | '/window'
     | '/window.cookieStore'
+    | '/window.crypto'
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
@@ -608,6 +618,7 @@ export interface FileRouteTypes {
     | '/useRouterState()'
     | '/window'
     | '/window.cookieStore'
+    | '/window.crypto'
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
@@ -662,6 +673,7 @@ export interface FileRouteTypes {
     | '/useRouterState()'
     | '/window'
     | '/window.cookieStore'
+    | '/window.crypto'
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
@@ -717,6 +729,7 @@ export interface RootRouteChildren {
   UseRouterStateRoute: typeof UseRouterStateRoute
   WindowRoute: typeof WindowRoute
   WindowDotcookieStoreRoute: typeof WindowDotcookieStoreRoute
+  WindowDotcryptoRoute: typeof WindowDotcryptoRoute
   WindowDotdocumentPictureInPictureRoute: typeof WindowDotdocumentPictureInPictureRoute
   WindowDotgetComputedStyleRoute: typeof WindowDotgetComputedStyleRoute
   WindowDotgetScreenDetailsRoute: typeof WindowDotgetScreenDetailsRoute
@@ -791,6 +804,13 @@ declare module '@tanstack/react-router' {
       path: '/window.documentPictureInPicture'
       fullPath: '/window.documentPictureInPicture'
       preLoaderRoute: typeof WindowDotdocumentPictureInPictureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/window.crypto': {
+      id: '/window.crypto'
+      path: '/window.crypto'
+      fullPath: '/window.crypto'
+      preLoaderRoute: typeof WindowDotcryptoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/window.cookieStore': {
@@ -1152,6 +1172,7 @@ const rootRouteChildren: RootRouteChildren = {
   UseRouterStateRoute: UseRouterStateRoute,
   WindowRoute: WindowRoute,
   WindowDotcookieStoreRoute: WindowDotcookieStoreRoute,
+  WindowDotcryptoRoute: WindowDotcryptoRoute,
   WindowDotdocumentPictureInPictureRoute:
     WindowDotdocumentPictureInPictureRoute,
   WindowDotgetComputedStyleRoute: WindowDotgetComputedStyleRoute,
