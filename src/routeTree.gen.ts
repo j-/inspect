@@ -18,6 +18,7 @@ import { Route as WindowDotperformanceRouteImport } from './routes/window[.]perf
 import { Route as WindowDotgetScreenDetailsRouteImport } from './routes/window[.]getScreenDetails()'
 import { Route as WindowDotgetComputedStyleRouteImport } from './routes/window[.]getComputedStyle()'
 import { Route as WindowDotdocumentPictureInPictureRouteImport } from './routes/window[.]documentPictureInPicture'
+import { Route as WindowDotcookieStoreRouteImport } from './routes/window[.]cookieStore'
 import { Route as WindowRouteImport } from './routes/window'
 import { Route as UseRouterStateRouteImport } from './routes/useRouterState()'
 import { Route as UseRouterRouteImport } from './routes/useRouter()'
@@ -111,6 +112,11 @@ const WindowDotdocumentPictureInPictureRoute =
     path: '/window.documentPictureInPicture',
     getParentRoute: () => rootRouteImport,
   } as any)
+const WindowDotcookieStoreRoute = WindowDotcookieStoreRouteImport.update({
+  id: '/window.cookieStore',
+  path: '/window.cookieStore',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WindowRoute = WindowRouteImport.update({
   id: '/window',
   path: '/window',
@@ -382,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/useRouter()': typeof UseRouterRoute
   '/useRouterState()': typeof UseRouterStateRoute
   '/window': typeof WindowRoute
+  '/window.cookieStore': typeof WindowDotcookieStoreRoute
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
@@ -435,6 +442,7 @@ export interface FileRoutesByTo {
   '/useRouter()': typeof UseRouterRoute
   '/useRouterState()': typeof UseRouterStateRoute
   '/window': typeof WindowRoute
+  '/window.cookieStore': typeof WindowDotcookieStoreRoute
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
@@ -489,6 +497,7 @@ export interface FileRoutesById {
   '/useRouter()': typeof UseRouterRoute
   '/useRouterState()': typeof UseRouterStateRoute
   '/window': typeof WindowRoute
+  '/window.cookieStore': typeof WindowDotcookieStoreRoute
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
@@ -544,6 +553,7 @@ export interface FileRouteTypes {
     | '/useRouter()'
     | '/useRouterState()'
     | '/window'
+    | '/window.cookieStore'
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
@@ -597,6 +607,7 @@ export interface FileRouteTypes {
     | '/useRouter()'
     | '/useRouterState()'
     | '/window'
+    | '/window.cookieStore'
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
@@ -650,6 +661,7 @@ export interface FileRouteTypes {
     | '/useRouter()'
     | '/useRouterState()'
     | '/window'
+    | '/window.cookieStore'
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
@@ -704,6 +716,7 @@ export interface RootRouteChildren {
   UseRouterRoute: typeof UseRouterRoute
   UseRouterStateRoute: typeof UseRouterStateRoute
   WindowRoute: typeof WindowRoute
+  WindowDotcookieStoreRoute: typeof WindowDotcookieStoreRoute
   WindowDotdocumentPictureInPictureRoute: typeof WindowDotdocumentPictureInPictureRoute
   WindowDotgetComputedStyleRoute: typeof WindowDotgetComputedStyleRoute
   WindowDotgetScreenDetailsRoute: typeof WindowDotgetScreenDetailsRoute
@@ -778,6 +791,13 @@ declare module '@tanstack/react-router' {
       path: '/window.documentPictureInPicture'
       fullPath: '/window.documentPictureInPicture'
       preLoaderRoute: typeof WindowDotdocumentPictureInPictureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/window.cookieStore': {
+      id: '/window.cookieStore'
+      path: '/window.cookieStore'
+      fullPath: '/window.cookieStore'
+      preLoaderRoute: typeof WindowDotcookieStoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/window': {
@@ -1131,6 +1151,7 @@ const rootRouteChildren: RootRouteChildren = {
   UseRouterRoute: UseRouterRoute,
   UseRouterStateRoute: UseRouterStateRoute,
   WindowRoute: WindowRoute,
+  WindowDotcookieStoreRoute: WindowDotcookieStoreRoute,
   WindowDotdocumentPictureInPictureRoute:
     WindowDotdocumentPictureInPictureRoute,
   WindowDotgetComputedStyleRoute: WindowDotgetComputedStyleRoute,
