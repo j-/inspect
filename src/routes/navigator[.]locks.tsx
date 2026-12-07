@@ -1,17 +1,15 @@
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import { ThemeProvider } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { RequestOptionField } from '#/components/RequestOptionField';
 import { eager } from '#/resource';
-import { codeTheme } from '#/theme';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
@@ -339,28 +337,12 @@ const LockRequestHeading: FC<LockRequestHeadingProps> = ({
   const hasOptions = entries.length > 0 || withSignal;
 
   return (
-    <ThemeProvider theme={codeTheme}>
-      <Box
-        component="code"
-        sx={{
-          display: 'block',
-          overflowX: 'auto',
-          whiteSpace: 'pre',
-          fontFamily: 'monospace',
-          fontSize: (theme) => theme.typography.body1.fontSize,
-          lineHeight: 1.5,
-          '& .method': { color: 'secondary.dark' },
-          '& .property': { color: 'primary.dark' },
-        }}
-      >
-        navigator.locks.<span className="method">request</span>(
-        <ObjectViewString value={lockName} />
-
-        {', '}
-        {hasOptions ? <LockRequestHeadingOptions entries={entries} withSignal={withSignal} /> : '{}'}
-        {', callback)'}
-      </Box>
-    </ThemeProvider>
+    <CallHeading receiver="navigator.locks" method="request">
+      <ObjectViewString value={lockName} />
+      {', '}
+      {hasOptions ? <LockRequestHeadingOptions entries={entries} withSignal={withSignal} /> : '{}'}
+      {', callback'}
+    </CallHeading>
   );
 };
 

@@ -1,7 +1,8 @@
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import { useMemo, useState, type FC } from 'react';
+import Box from '@mui/material/Box';
+import { useMemo, useState, type FC, type ReactNode } from 'react';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { queryPermission } from '#/permissions';
 import { reactive } from '#/resource';
@@ -10,6 +11,8 @@ import { ObjectViewString } from '#/viewer/ObjectViewString.tsx';
 type PermissionPanelProps = {
   id: string;
   name: string;
+  heading?: ReactNode;
+  collapseUnsupported?: boolean;
 };
 
 const permissionIcons = {
@@ -18,39 +21,57 @@ const permissionIcons = {
   denied: BlockIcon,
 };
 
-export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name }) => {
+export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name, heading, collapseUnsupported = false }) => {
   const [state, setState] = useState<PermissionState>();
+  const [isUnsupported, setIsUnsupported] = useState(false);
 
   const resource = useMemo(() => reactive(async () => {
     try {
       const status = await queryPermission(name);
       setState(status.state);
+      setIsUnsupported(false);
       return status;
     } catch (error) {
       setState(undefined);
+      setIsUnsupported(collapseUnsupported && error instanceof TypeError);
       throw error;
     }
-  }, 'change'), [name]);
+  }, 'change'), [collapseUnsupported, name]);
 
   const Icon = state ? permissionIcons[state] : null;
+  const indicator = Icon && (
+    <Icon
+      fontSize="small"
+      titleAccess={`Permission ${state}`}
+      color={state === 'granted' ? 'success' : state === 'denied' ? 'error' : 'action'}
+      sx={{ mr: 0.75, verticalAlign: 'middle' }}
+    />
+  );
 
-  return (
+  const panel = (
     <ObjectViewerPanel
       id={id}
-      heading={
+      heading={heading ? (
+        <Box component="span" sx={{ display: 'flex', alignItems: 'start' }}>
+          {indicator}
+          {heading}
+        </Box>
+      ) : (
         <>
-          {Icon && (
-            <Icon
-              fontSize="small"
-              titleAccess={`Permission ${state}`}
-              color={state === 'granted' ? 'success' : state === 'denied' ? 'error' : 'action'}
-              sx={{ mr: 0.75, verticalAlign: 'middle' }}
-            />
-          )}
+          {indicator}
           <ObjectViewString value={name} /> permission
         </>
-      }
+      )}
       resource={resource}
     />
+  );
+
+  if (!collapseUnsupported) return panel;
+
+  return (
+    <details open={!isUnsupported}>
+      <summary hidden={!isUnsupported}><code>{name}</code> permission query is unavailable</summary>
+      {panel}
+    </details>
   );
 };

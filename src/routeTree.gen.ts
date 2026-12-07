@@ -27,6 +27,7 @@ import { Route as UseLocationRouteImport } from './routes/useLocation()'
 import { Route as SensorsRouteImport } from './routes/sensors'
 import { Route as NavigatorDotwakeLockRouteImport } from './routes/navigator[.]wakeLock'
 import { Route as NavigatorDotuserActivationRouteImport } from './routes/navigator[.]userActivation'
+import { Route as NavigatorDotusbRouteImport } from './routes/navigator[.]usb'
 import { Route as NavigatorDotstorageDotestimateRouteImport } from './routes/navigator[.]storage[.]estimate()'
 import { Route as NavigatorDotstorageRouteImport } from './routes/navigator[.]storage'
 import { Route as NavigatorDotshareRouteImport } from './routes/navigator[.]share()'
@@ -39,6 +40,7 @@ import { Route as NavigatorDotmediaDevicesRouteImport } from './routes/navigator
 import { Route as NavigatorDotlocksRouteImport } from './routes/navigator[.]locks'
 import { Route as NavigatorDotkeyboardDotgetLayoutMapRouteImport } from './routes/navigator[.]keyboard[.]getLayoutMap()'
 import { Route as NavigatorDotkeyboardRouteImport } from './routes/navigator[.]keyboard'
+import { Route as NavigatorDothidRouteImport } from './routes/navigator[.]hid'
 import { Route as NavigatorDotgetGamepadsRouteImport } from './routes/navigator[.]getGamepads()'
 import { Route as NavigatorDotgetBatteryRouteImport } from './routes/navigator[.]getBattery()'
 import { Route as NavigatorDotgeolocationDotgetCurrentPositionRouteImport } from './routes/navigator[.]geolocation[.]getCurrentPosition()'
@@ -46,6 +48,7 @@ import { Route as NavigatorDotdevicePostureRouteImport } from './routes/navigato
 import { Route as NavigatorDotconnectionRouteImport } from './routes/navigator[.]connection'
 import { Route as NavigatorDotclipboardDotonclipboardchangeRouteImport } from './routes/navigator[.]clipboard[.]onclipboardchange'
 import { Route as NavigatorDotclipboardRouteImport } from './routes/navigator[.]clipboard'
+import { Route as NavigatorDotbluetoothRouteImport } from './routes/navigator[.]bluetooth'
 import { Route as NavigatorRouteImport } from './routes/navigator'
 import { Route as NavigationRouteImport } from './routes/navigation'
 import { Route as DocumentDotpermissionsPolicyDotfeaturesRouteImport } from './routes/document[.]permissionsPolicy[.]features()'
@@ -160,6 +163,11 @@ const NavigatorDotuserActivationRoute =
     path: '/navigator.userActivation',
     getParentRoute: () => rootRouteImport,
   } as any)
+const NavigatorDotusbRoute = NavigatorDotusbRouteImport.update({
+  id: '/navigator.usb',
+  path: '/navigator.usb',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NavigatorDotstorageDotestimateRoute =
   NavigatorDotstorageDotestimateRouteImport.update({
     id: '/navigator.storage.estimate()',
@@ -226,6 +234,11 @@ const NavigatorDotkeyboardRoute = NavigatorDotkeyboardRouteImport.update({
   path: '/navigator.keyboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NavigatorDothidRoute = NavigatorDothidRouteImport.update({
+  id: '/navigator.hid',
+  path: '/navigator.hid',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NavigatorDotgetGamepadsRoute = NavigatorDotgetGamepadsRouteImport.update({
   id: '/navigator.getGamepads()',
   path: '/navigator.getGamepads()',
@@ -262,6 +275,11 @@ const NavigatorDotclipboardDotonclipboardchangeRoute =
 const NavigatorDotclipboardRoute = NavigatorDotclipboardRouteImport.update({
   id: '/navigator.clipboard',
   path: '/navigator.clipboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NavigatorDotbluetoothRoute = NavigatorDotbluetoothRouteImport.update({
+  id: '/navigator.bluetooth',
+  path: '/navigator.bluetooth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NavigatorRoute = NavigatorRouteImport.update({
@@ -376,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/document.permissionsPolicy.features()': typeof DocumentDotpermissionsPolicyDotfeaturesRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
+  '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
   '/navigator.clipboard': typeof NavigatorDotclipboardRoute
   '/navigator.clipboard.onclipboardchange': typeof NavigatorDotclipboardDotonclipboardchangeRoute
   '/navigator.connection': typeof NavigatorDotconnectionRoute
@@ -383,6 +402,7 @@ export interface FileRoutesByFullPath {
   '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
+  '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
   '/navigator.keyboard.getLayoutMap()': typeof NavigatorDotkeyboardDotgetLayoutMapRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
@@ -395,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.storage.estimate()': typeof NavigatorDotstorageDotestimateRoute
+  '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/sensors': typeof SensorsRoute
@@ -432,6 +453,7 @@ export interface FileRoutesByTo {
   '/document.permissionsPolicy.features()': typeof DocumentDotpermissionsPolicyDotfeaturesRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
+  '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
   '/navigator.clipboard': typeof NavigatorDotclipboardRoute
   '/navigator.clipboard.onclipboardchange': typeof NavigatorDotclipboardDotonclipboardchangeRoute
   '/navigator.connection': typeof NavigatorDotconnectionRoute
@@ -439,6 +461,7 @@ export interface FileRoutesByTo {
   '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
+  '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
   '/navigator.keyboard.getLayoutMap()': typeof NavigatorDotkeyboardDotgetLayoutMapRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
@@ -451,6 +474,7 @@ export interface FileRoutesByTo {
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.storage.estimate()': typeof NavigatorDotstorageDotestimateRoute
+  '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/sensors': typeof SensorsRoute
@@ -489,6 +513,7 @@ export interface FileRoutesById {
   '/document.permissionsPolicy.features()': typeof DocumentDotpermissionsPolicyDotfeaturesRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
+  '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
   '/navigator.clipboard': typeof NavigatorDotclipboardRoute
   '/navigator.clipboard.onclipboardchange': typeof NavigatorDotclipboardDotonclipboardchangeRoute
   '/navigator.connection': typeof NavigatorDotconnectionRoute
@@ -496,6 +521,7 @@ export interface FileRoutesById {
   '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
+  '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
   '/navigator.keyboard.getLayoutMap()': typeof NavigatorDotkeyboardDotgetLayoutMapRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
@@ -508,6 +534,7 @@ export interface FileRoutesById {
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.storage.estimate()': typeof NavigatorDotstorageDotestimateRoute
+  '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/sensors': typeof SensorsRoute
@@ -547,6 +574,7 @@ export interface FileRouteTypes {
     | '/document.permissionsPolicy.features()'
     | '/navigation'
     | '/navigator'
+    | '/navigator.bluetooth'
     | '/navigator.clipboard'
     | '/navigator.clipboard.onclipboardchange'
     | '/navigator.connection'
@@ -554,6 +582,7 @@ export interface FileRouteTypes {
     | '/navigator.geolocation.getCurrentPosition()'
     | '/navigator.getBattery()'
     | '/navigator.getGamepads()'
+    | '/navigator.hid'
     | '/navigator.keyboard'
     | '/navigator.keyboard.getLayoutMap()'
     | '/navigator.locks'
@@ -566,6 +595,7 @@ export interface FileRouteTypes {
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.storage.estimate()'
+    | '/navigator.usb'
     | '/navigator.userActivation'
     | '/navigator.wakeLock'
     | '/sensors'
@@ -603,6 +633,7 @@ export interface FileRouteTypes {
     | '/document.permissionsPolicy.features()'
     | '/navigation'
     | '/navigator'
+    | '/navigator.bluetooth'
     | '/navigator.clipboard'
     | '/navigator.clipboard.onclipboardchange'
     | '/navigator.connection'
@@ -610,6 +641,7 @@ export interface FileRouteTypes {
     | '/navigator.geolocation.getCurrentPosition()'
     | '/navigator.getBattery()'
     | '/navigator.getGamepads()'
+    | '/navigator.hid'
     | '/navigator.keyboard'
     | '/navigator.keyboard.getLayoutMap()'
     | '/navigator.locks'
@@ -622,6 +654,7 @@ export interface FileRouteTypes {
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.storage.estimate()'
+    | '/navigator.usb'
     | '/navigator.userActivation'
     | '/navigator.wakeLock'
     | '/sensors'
@@ -659,6 +692,7 @@ export interface FileRouteTypes {
     | '/document.permissionsPolicy.features()'
     | '/navigation'
     | '/navigator'
+    | '/navigator.bluetooth'
     | '/navigator.clipboard'
     | '/navigator.clipboard.onclipboardchange'
     | '/navigator.connection'
@@ -666,6 +700,7 @@ export interface FileRouteTypes {
     | '/navigator.geolocation.getCurrentPosition()'
     | '/navigator.getBattery()'
     | '/navigator.getGamepads()'
+    | '/navigator.hid'
     | '/navigator.keyboard'
     | '/navigator.keyboard.getLayoutMap()'
     | '/navigator.locks'
@@ -678,6 +713,7 @@ export interface FileRouteTypes {
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.storage.estimate()'
+    | '/navigator.usb'
     | '/navigator.userActivation'
     | '/navigator.wakeLock'
     | '/sensors'
@@ -716,6 +752,7 @@ export interface RootRouteChildren {
   DocumentDotpermissionsPolicyDotfeaturesRoute: typeof DocumentDotpermissionsPolicyDotfeaturesRoute
   NavigationRoute: typeof NavigationRoute
   NavigatorRoute: typeof NavigatorRoute
+  NavigatorDotbluetoothRoute: typeof NavigatorDotbluetoothRoute
   NavigatorDotclipboardRoute: typeof NavigatorDotclipboardRoute
   NavigatorDotclipboardDotonclipboardchangeRoute: typeof NavigatorDotclipboardDotonclipboardchangeRoute
   NavigatorDotconnectionRoute: typeof NavigatorDotconnectionRoute
@@ -723,6 +760,7 @@ export interface RootRouteChildren {
   NavigatorDotgeolocationDotgetCurrentPositionRoute: typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
   NavigatorDotgetBatteryRoute: typeof NavigatorDotgetBatteryRoute
   NavigatorDotgetGamepadsRoute: typeof NavigatorDotgetGamepadsRoute
+  NavigatorDothidRoute: typeof NavigatorDothidRoute
   NavigatorDotkeyboardRoute: typeof NavigatorDotkeyboardRoute
   NavigatorDotkeyboardDotgetLayoutMapRoute: typeof NavigatorDotkeyboardDotgetLayoutMapRoute
   NavigatorDotlocksRoute: typeof NavigatorDotlocksRoute
@@ -735,6 +773,7 @@ export interface RootRouteChildren {
   NavigatorDotshareRoute: typeof NavigatorDotshareRoute
   NavigatorDotstorageRoute: typeof NavigatorDotstorageRoute
   NavigatorDotstorageDotestimateRoute: typeof NavigatorDotstorageDotestimateRoute
+  NavigatorDotusbRoute: typeof NavigatorDotusbRoute
   NavigatorDotuserActivationRoute: typeof NavigatorDotuserActivationRoute
   NavigatorDotwakeLockRoute: typeof NavigatorDotwakeLockRoute
   SensorsRoute: typeof SensorsRoute
@@ -883,6 +922,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NavigatorDotuserActivationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/navigator.usb': {
+      id: '/navigator.usb'
+      path: '/navigator.usb'
+      fullPath: '/navigator.usb'
+      preLoaderRoute: typeof NavigatorDotusbRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/navigator.storage.estimate()': {
       id: '/navigator.storage.estimate()'
       path: '/navigator.storage.estimate()'
@@ -967,6 +1013,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NavigatorDotkeyboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/navigator.hid': {
+      id: '/navigator.hid'
+      path: '/navigator.hid'
+      fullPath: '/navigator.hid'
+      preLoaderRoute: typeof NavigatorDothidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/navigator.getGamepads()': {
       id: '/navigator.getGamepads()'
       path: '/navigator.getGamepads()'
@@ -1014,6 +1067,13 @@ declare module '@tanstack/react-router' {
       path: '/navigator.clipboard'
       fullPath: '/navigator.clipboard'
       preLoaderRoute: typeof NavigatorDotclipboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navigator.bluetooth': {
+      id: '/navigator.bluetooth'
+      path: '/navigator.bluetooth'
+      fullPath: '/navigator.bluetooth'
+      preLoaderRoute: typeof NavigatorDotbluetoothRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator': {
@@ -1161,6 +1221,7 @@ const rootRouteChildren: RootRouteChildren = {
     DocumentDotpermissionsPolicyDotfeaturesRoute,
   NavigationRoute: NavigationRoute,
   NavigatorRoute: NavigatorRoute,
+  NavigatorDotbluetoothRoute: NavigatorDotbluetoothRoute,
   NavigatorDotclipboardRoute: NavigatorDotclipboardRoute,
   NavigatorDotclipboardDotonclipboardchangeRoute:
     NavigatorDotclipboardDotonclipboardchangeRoute,
@@ -1170,6 +1231,7 @@ const rootRouteChildren: RootRouteChildren = {
     NavigatorDotgeolocationDotgetCurrentPositionRoute,
   NavigatorDotgetBatteryRoute: NavigatorDotgetBatteryRoute,
   NavigatorDotgetGamepadsRoute: NavigatorDotgetGamepadsRoute,
+  NavigatorDothidRoute: NavigatorDothidRoute,
   NavigatorDotkeyboardRoute: NavigatorDotkeyboardRoute,
   NavigatorDotkeyboardDotgetLayoutMapRoute:
     NavigatorDotkeyboardDotgetLayoutMapRoute,
@@ -1186,6 +1248,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotshareRoute: NavigatorDotshareRoute,
   NavigatorDotstorageRoute: NavigatorDotstorageRoute,
   NavigatorDotstorageDotestimateRoute: NavigatorDotstorageDotestimateRoute,
+  NavigatorDotusbRoute: NavigatorDotusbRoute,
   NavigatorDotuserActivationRoute: NavigatorDotuserActivationRoute,
   NavigatorDotwakeLockRoute: NavigatorDotwakeLockRoute,
   SensorsRoute: SensorsRoute,

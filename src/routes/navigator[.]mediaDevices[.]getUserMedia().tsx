@@ -1,4 +1,3 @@
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
@@ -6,17 +5,13 @@ import { ThemeProvider } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { MediaConstraintsBuilder, parseMediaConstraints, type MediaOption } from '#/components/MediaConstraintsBuilder';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { makeValueSubscription, polling } from '#/resource';
 import { codeTheme } from '#/theme';
-import { ObjectSymbol } from '#/viewer/ObjectSymbol';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
-import { ObjectViewNull } from '#/viewer/ObjectViewNull';
-import { ObjectViewNumber } from '#/viewer/ObjectViewNumber';
-import { ObjectViewString } from '#/viewer/ObjectViewString';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
-import { canRenderUnquotedPropertyKey } from '#/viewer/utils';
 
 type MediaOptionValue = 'undefined' | 'false' | 'true' | 'custom';
 type MediaOptions = Partial<Record<MediaOption, boolean | Record<string, unknown>>>;
@@ -180,64 +175,9 @@ type MediaRequestHeadingProps = {
   options: MediaOptions | null;
 };
 
-const MediaRequestHeading: FC<MediaRequestHeadingProps> = ({ options }) => {
-  return (
-    <ThemeProvider theme={codeTheme}>
-      <Box
-        component="code"
-        sx={{
-          display: 'block',
-          overflowX: 'auto',
-          whiteSpace: 'pre',
-          fontFamily: 'monospace',
-          fontSize: (theme) => theme.typography.body1.fontSize,
-          lineHeight: 1.5,
-          '& .method': { color: 'secondary.dark' },
-          '& .property': { color: 'primary.dark' },
-        }}
-      >
-        navigator.mediaDevices.<span className="method">getUserMedia</span>(
-        {options && Object.keys(options).length > 0 ? <MediaConstraintCode value={options} /> : null}
-        {options ? ')' : '…)'}
-      </Box>
-    </ThemeProvider>
-  );
-};
-
-type MediaConstraintCodeProps = {
-  value: unknown;
-  depth?: number;
-};
-
-const MediaConstraintCode: FC<MediaConstraintCodeProps> = ({ value, depth = 0 }) => {
-  if (value === null) return <ObjectViewNull />;
-  if (typeof value === 'boolean') return <ObjectViewBoolean value={value} />;
-  if (typeof value === 'number') return <ObjectViewNumber value={value} />;
-  if (typeof value === 'string') return <ObjectViewString value={value} />;
-  if (typeof value !== 'object') return <ObjectViewUndefined />;
-
-  const isArray = Array.isArray(value);
-  const entries = Object.entries(value);
-  return (
-    <>
-      {isArray ? '[' : '{'}
-      {entries.length > 0 && '\n'}
-      {entries.map(([name, item]) => (
-        <span key={name}>
-          {'  '.repeat(depth + 1)}
-          {!isArray && (
-            <>
-              <span className="property">{canRenderUnquotedPropertyKey(name) ? name : JSON.stringify(name)}</span>
-              {': '}
-            </>
-          )}
-          <MediaConstraintCode value={item} depth={depth + 1} />
-          <ObjectSymbol>,</ObjectSymbol>
-          {'\n'}
-        </span>
-      ))}
-      {entries.length > 0 && '  '.repeat(depth)}
-      {isArray ? ']' : '}'}
-    </>
-  );
-};
+const MediaRequestHeading: FC<MediaRequestHeadingProps> = ({ options }) => (
+  <CallHeading receiver="navigator.mediaDevices" method="getUserMedia">
+    {options === null && '…'}
+    {options && Object.keys(options).length > 0 && <CallArgument value={options} />}
+  </CallHeading>
+);
