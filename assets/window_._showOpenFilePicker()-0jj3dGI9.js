@@ -1,0 +1,1 @@
+import{j as e}from"./main-LcQMIWoC.js";import{u as n}from"./useLocation-Bof8a663.js";import{O as r}from"./ObjectViewerPanel-Cr8M66bA.js";import{l as i}from"./resource---4lg9Y8.js";function p(){const{pathname:o}=n();return e.jsx(r,{id:o,heading:"window.showOpenFilePicker()",resource:i(()=>window.showOpenFilePicker())})}export{p as component};

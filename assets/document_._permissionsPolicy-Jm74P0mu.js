@@ -1,1 +1,0 @@
-import{j as e}from"./main-BiprMWIv.js";import{u as n}from"./useLocation-B36T1Bej.js";import{O as s}from"./ObjectViewerPanel-Czh05i7s.js";import{e as i}from"./resource---4lg9Y8.js";function c(){const{pathname:o}=n();return e.jsx(s,{id:o,heading:"document.permissionsPolicy",name:"document.permissionsPolicy",resource:i(()=>document.permissionsPolicy)})}export{c as component};

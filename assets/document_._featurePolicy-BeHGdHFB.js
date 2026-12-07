@@ -1,0 +1,1 @@
+import{j as o}from"./main-LcQMIWoC.js";import{u as t}from"./useLocation-Bof8a663.js";import{O as r}from"./ObjectViewerPanel-Cr8M66bA.js";import{e as n}from"./resource---4lg9Y8.js";function c(){const{pathname:e}=t();return o.jsx(r,{id:e,heading:"document.featurePolicy",name:"document.featurePolicy",resource:n(()=>document.featurePolicy)})}export{c as component};

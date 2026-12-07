@@ -1,1 +1,0 @@
-import{j as e}from"./main-BiprMWIv.js";import{u as r}from"./useLocation-B36T1Bej.js";import{O as t}from"./ObjectViewerPanel-Czh05i7s.js";import{e as a}from"./resource---4lg9Y8.js";function p(){const{pathname:o}=r();return e.jsx(t,{id:o,heading:"navigator",name:"navigator",resource:a(()=>navigator)})}export{p as component};

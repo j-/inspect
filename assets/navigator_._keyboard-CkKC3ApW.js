@@ -1,0 +1,1 @@
+import{j as e}from"./main-LcQMIWoC.js";import{u as r}from"./useLocation-Bof8a663.js";import{O as a}from"./ObjectViewerPanel-Cr8M66bA.js";import{e as t}from"./resource---4lg9Y8.js";function p(){const{pathname:o}=r();return e.jsx(a,{id:o,heading:"navigator.keyboard",name:"navigator.keyboard",resource:t(()=>navigator.keyboard)})}export{p as component};

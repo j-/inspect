@@ -1,0 +1,1 @@
+import{j as n}from"./main-LcQMIWoC.js";import{u as e}from"./useLocation-Bof8a663.js";import{O as t}from"./ObjectViewerPanel-Cr8M66bA.js";import{e as a}from"./resource---4lg9Y8.js";function p(){const{pathname:o}=e();return n.jsx(t,{id:o,heading:"navigation",name:"navigation",resource:a(()=>navigation)})}export{p as component};

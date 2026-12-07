@@ -1,1 +1,0 @@
-import{j as e}from"./main-BiprMWIv.js";import{u as r}from"./useLocation-B36T1Bej.js";import{O as n}from"./ObjectViewerPanel-Czh05i7s.js";import{e as m}from"./resource---4lg9Y8.js";function s(){const{pathname:o}=r();return e.jsx(n,{id:o,heading:"window.performance",name:"window.performance",resource:m(()=>window.performance)})}export{s as component};
