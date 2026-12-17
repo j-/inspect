@@ -1,0 +1,1 @@
+import{j as n}from"./main-C18cn1uc.js";import{u as t}from"./useLocation-kCPTx_OZ.js";import{O as e}from"./ObjectViewerPanel-wEk9BJXE.js";import{r}from"./resource---4lg9Y8.js";function s(){const{pathname:o}=t();return n.jsx(e,{id:o,heading:"navigator.connection",name:"navigator.connection",resource:r(()=>navigator.connection,"change")})}export{s as component};
