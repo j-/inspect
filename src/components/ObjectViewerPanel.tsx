@@ -29,6 +29,7 @@ export type ObjectViewerPanelProps = Omit<PaperProps, 'resource'> & {
   heading?: ReactNode;
   name?: string;
   resource?: Resource;
+  result?: { value: unknown } | { error: unknown };
   actions?: ActionSectionProps[];
   onClear?: () => void;
   defaultIsExpanded?: IsExpandedFunction;
@@ -41,6 +42,7 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
   id,
   name,
   resource,
+  result,
   actions,
   onClear,
   defaultIsExpanded,
@@ -48,7 +50,7 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
   getComment,
   useGetThisObject,
 }) => {
-  const [state, setState] = useState<ResourceState>(() =>
+  const [resourceState, setState] = useState<ResourceState>(() =>
     resource?.autoEvaluate ? { status: 'pending' } : { status: 'idle' },
   );
   const [viewerKey, setViewerKey] = useState(0);
@@ -125,6 +127,11 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
     return resource?.createSubscription?.(() => void doEvaluate(false));
   }, [doEvaluate, resource]);
 
+  const state = result
+    ? 'error' in result
+      ? { ...result, status: 'error' as const, fromPromise: false }
+      : { ...result, status: 'success' as const, fromPromise: false }
+    : resourceState;
   const hasResource = resource != null;
   const isIdle = state.status === 'idle';
   const isPending = state.status === 'pending';
@@ -258,6 +265,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   heading,
   name,
   resource,
+  result,
   actions,
   onClear,
   defaultIsExpanded,
@@ -300,6 +308,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
               id={id}
               name={name}
               resource={resource}
+              result={result}
               actions={actions}
               onClear={onClear}
               defaultIsExpanded={defaultIsExpanded}

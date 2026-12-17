@@ -4,6 +4,7 @@ import { type FC, type ReactNode } from 'react';
 import { ObjectCollapseToggleButton } from './ObjectCollapseToggleButton';
 import { ObjectLabel } from './ObjectLabel';
 import { ObjectProperty } from './ObjectProperty';
+import { ObjectSnapshot, readProperty } from './ObjectSnapshot';
 import { ObjectSymbol } from './ObjectSymbol';
 import { ObjectViewComplex } from './ObjectViewComplex';
 import { useCanCollapse, useIsCollapsed, useViewerContext } from './providers';
@@ -23,18 +24,6 @@ const isComplex = (value: unknown, types: Function[]) => (
   types.some((Type) => value instanceof Type)
 );
 
-const readProperty = (parent: object, key: PropertyKey) => {
-  try {
-    return { value: Reflect.get(parent, key) };
-  } catch (error) {
-    try {
-      return { error: String(error) };
-    } catch {
-      return { error: 'Could not display thrown value' };
-    }
-  }
-};
-
 type ObjectViewObjectProps = {
   name?: string;
   label?: ReactNode;
@@ -51,10 +40,10 @@ type ObjectViewObjectProps = {
 export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
   value: parent,
   label,
-  name = getName(parent),
+  name,
   complexTypes = [],
   customViews = new Map(),
-  keys = orderedKeys(parent),
+  keys,
   comments = new Map(),
 
   renderValue,
@@ -63,11 +52,13 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
   const [isCollapsed, setIsCollapsed] = useIsCollapsed();
   const canCollapse = useCanCollapse();
   const pictureInPictureKeys = getPictureInPictureWindowKeys(parent);
-  const visibleKeys = keys.filter(({ key }) => (
+  const snapshot = parent instanceof ObjectSnapshot ? parent : undefined;
+  const objectName = name ?? snapshot?.name ?? getName(parent);
+  const visibleKeys = (keys ?? snapshot?.keys ?? orderedKeys(parent)).filter(({ key }) => (
     (!pictureInPictureKeys || pictureInPictureKeys.has(key)) && (!filterKeys || filterKeys(parent, thisPath, key))
   ));
   const path = thisPath.map(({ key }) => key);
-  const length = Object.getOwnPropertyDescriptor(parent, 'length')?.value;
+  const length = snapshot ? snapshot.read('length')?.value : Object.getOwnPropertyDescriptor(parent, 'length')?.value;
 
   if (visibleKeys.length === 0) {
     return (
@@ -81,7 +72,7 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
     <>
       {label != null ? <>{label}{' '}</> : (
         <ObjectLabel>
-          {typeof length === 'number' ? `${name}(${length})` : name}{' '}
+          {typeof length === 'number' ? `${objectName}(${length})` : objectName}{' '}
         </ObjectLabel>
       )}
 
@@ -99,7 +90,7 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
             const { key, kind } = descriptor;
             const keyName = String(key);
             const CustomView = customViews.get(keyName);
-            const property = kind === 'set' ? undefined : readProperty(parent, key);
+            const property = kind === 'set' ? undefined : snapshot ? snapshot.read(key) : readProperty(parent, key);
             const fullPath = [...path, key];
             const commentFn = comments.get(keyName);
             const comment = property && !('error' in property) && (

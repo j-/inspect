@@ -1,64 +1,89 @@
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FC } from 'react';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager } from '#/resource';
+import { observeDataTransfers, type TransferInspection } from '#/dataTransfer';
 
 export const Route = createFileRoute('/DataTransfer()')({
   component: RouteComponent,
 });
 
+type TransferCallsProps = {
+  id: string;
+  calls: TransferInspection['dataCalls'];
+};
+
+const TransferCalls: FC<TransferCallsProps> = ({ id, calls }) => (
+  calls.map(({ receiver, method, argument, result }) => {
+    const call = `${receiver}.${method}(${argument === undefined ? '' : JSON.stringify(argument)})`;
+    return (
+      <ObjectViewerPanel
+        key={call}
+        id={`${id}#${call}`}
+        heading={(
+          <CallHeading receiver={receiver} method={method}>
+            {argument !== undefined && <CallArgument value={argument} />}
+          </CallHeading>
+        )}
+        result={result}
+        sx={{ p: 2, minWidth: 0, overflowX: 'auto' }}
+      />
+    );
+  })
+);
+
 function RouteComponent() {
-  const [count, setCount] = useState(0);
-  const [dataTransfer, setDataTransfer] = useState<DataTransfer | null>(null);
+  const [inspection, setInspection] = useState<TransferInspection>();
+  const [showFileCalls, setShowFileCalls] = useState(false);
   const { pathname } = useLocation();
+  const hovering = inspection?.type === 'dragover';
 
-  useEffect(() => {
-    const handleDragover = (e: DragEvent) => {
-      e.preventDefault();
-    };
-
-    const handleDrop = (e: DragEvent) => {
-      e.preventDefault();
-      setDataTransfer(e.dataTransfer);
-      setCount(e.timeStamp);
-    };
-
-    const handlePaste = (e: ClipboardEvent) => {
-      e.preventDefault();
-      setDataTransfer(e.clipboardData);
-      setCount(e.timeStamp);
-    };
-
-    window.addEventListener('dragover', handleDragover);
-    window.addEventListener('drop', handleDrop);
-    window.addEventListener('paste', handlePaste);
-
-    return () => {
-      window.removeEventListener('dragover', handleDragover);
-      window.removeEventListener('drop', handleDrop);
-      window.removeEventListener('paste', handlePaste);
-    };
-  }, []);
+  useEffect(() => observeDataTransfers(window, setInspection), []);
 
   return (
-    <Stack gap={4}>
-      <Paper sx={{ p: 2 }}>
-        <Typography>
-          Copy+paste or drag+drop into this page to see the properties of the DataTransfer object.
-        </Typography>
+    <Stack gap={4} sx={{ contain: 'inline-size' }}>
+      <Paper sx={{ p: 2, outline: hovering ? '2px solid' : undefined, outlineColor: 'primary.main' }}>
+        <Stack gap={2}>
+          <Typography role="status">
+            {hovering
+              ? 'Inspecting drag metadata. Drop to read the contents.'
+              : 'Paste or drag and drop anywhere on this page to inspect the DataTransfer object.'}
+          </Typography>
+          <TextField label="Paste here" size="small" multiline />
+        </Stack>
       </Paper>
 
-      {dataTransfer ? (
-        <ObjectViewerPanel
-          key={count}
-          id={pathname}
-          heading="DataTransfer()"
-          resource={eager(() => dataTransfer)}
-        />
-      ) : null}
+      {inspection && (
+        <>
+          <ObjectViewerPanel
+            id={pathname}
+            name={inspection.receiver}
+            heading={<code>{`${inspection.receiver} (${inspection.type})`}</code>}
+            result={{ value: inspection.value }}
+            sx={{ p: 2, minWidth: 0, overflowX: 'auto' }}
+          />
+          <TransferCalls id={pathname} calls={inspection.dataCalls} />
+          {inspection.fileCalls.length > 0 && (
+            <Paper
+              component="details"
+              open={showFileCalls}
+              onToggle={(event) => setShowFileCalls(event.currentTarget.open)}
+              sx={{ p: 2 }}
+            >
+              <Typography component="summary" sx={{ cursor: 'pointer' }}>File item methods</Typography>
+              {showFileCalls && (
+                <Stack gap={2} mt={2}>
+                  <TransferCalls id={pathname} calls={inspection.fileCalls} />
+                </Stack>
+              )}
+            </Paper>
+          )}
+        </>
+      )}
     </Stack>
   );
 }
