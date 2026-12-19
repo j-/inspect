@@ -45,6 +45,7 @@ import { Route as NavigatorDotgetGamepadsRouteImport } from './routes/navigator[
 import { Route as NavigatorDotgetBatteryRouteImport } from './routes/navigator[.]getBattery()'
 import { Route as NavigatorDotgeolocationDotgetCurrentPositionRouteImport } from './routes/navigator[.]geolocation[.]getCurrentPosition()'
 import { Route as NavigatorDotdevicePostureRouteImport } from './routes/navigator[.]devicePosture'
+import { Route as NavigatorDotcontactsRouteImport } from './routes/navigator[.]contacts'
 import { Route as NavigatorDotconnectionRouteImport } from './routes/navigator[.]connection'
 import { Route as NavigatorDotclipboardDotonclipboardchangeRouteImport } from './routes/navigator[.]clipboard[.]onclipboardchange'
 import { Route as NavigatorDotclipboardRouteImport } from './routes/navigator[.]clipboard'
@@ -261,6 +262,11 @@ const NavigatorDotdevicePostureRoute =
     path: '/navigator.devicePosture',
     getParentRoute: () => rootRouteImport,
   } as any)
+const NavigatorDotcontactsRoute = NavigatorDotcontactsRouteImport.update({
+  id: '/navigator.contacts',
+  path: '/navigator.contacts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NavigatorDotconnectionRoute = NavigatorDotconnectionRouteImport.update({
   id: '/navigator.connection',
   path: '/navigator.connection',
@@ -398,6 +404,7 @@ export interface FileRoutesByFullPath {
   '/navigator.clipboard': typeof NavigatorDotclipboardRoute
   '/navigator.clipboard.onclipboardchange': typeof NavigatorDotclipboardDotonclipboardchangeRoute
   '/navigator.connection': typeof NavigatorDotconnectionRoute
+  '/navigator.contacts': typeof NavigatorDotcontactsRoute
   '/navigator.devicePosture': typeof NavigatorDotdevicePostureRoute
   '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
@@ -457,6 +464,7 @@ export interface FileRoutesByTo {
   '/navigator.clipboard': typeof NavigatorDotclipboardRoute
   '/navigator.clipboard.onclipboardchange': typeof NavigatorDotclipboardDotonclipboardchangeRoute
   '/navigator.connection': typeof NavigatorDotconnectionRoute
+  '/navigator.contacts': typeof NavigatorDotcontactsRoute
   '/navigator.devicePosture': typeof NavigatorDotdevicePostureRoute
   '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
@@ -517,6 +525,7 @@ export interface FileRoutesById {
   '/navigator.clipboard': typeof NavigatorDotclipboardRoute
   '/navigator.clipboard.onclipboardchange': typeof NavigatorDotclipboardDotonclipboardchangeRoute
   '/navigator.connection': typeof NavigatorDotconnectionRoute
+  '/navigator.contacts': typeof NavigatorDotcontactsRoute
   '/navigator.devicePosture': typeof NavigatorDotdevicePostureRoute
   '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
@@ -578,6 +587,7 @@ export interface FileRouteTypes {
     | '/navigator.clipboard'
     | '/navigator.clipboard.onclipboardchange'
     | '/navigator.connection'
+    | '/navigator.contacts'
     | '/navigator.devicePosture'
     | '/navigator.geolocation.getCurrentPosition()'
     | '/navigator.getBattery()'
@@ -637,6 +647,7 @@ export interface FileRouteTypes {
     | '/navigator.clipboard'
     | '/navigator.clipboard.onclipboardchange'
     | '/navigator.connection'
+    | '/navigator.contacts'
     | '/navigator.devicePosture'
     | '/navigator.geolocation.getCurrentPosition()'
     | '/navigator.getBattery()'
@@ -696,6 +707,7 @@ export interface FileRouteTypes {
     | '/navigator.clipboard'
     | '/navigator.clipboard.onclipboardchange'
     | '/navigator.connection'
+    | '/navigator.contacts'
     | '/navigator.devicePosture'
     | '/navigator.geolocation.getCurrentPosition()'
     | '/navigator.getBattery()'
@@ -756,6 +768,7 @@ export interface RootRouteChildren {
   NavigatorDotclipboardRoute: typeof NavigatorDotclipboardRoute
   NavigatorDotclipboardDotonclipboardchangeRoute: typeof NavigatorDotclipboardDotonclipboardchangeRoute
   NavigatorDotconnectionRoute: typeof NavigatorDotconnectionRoute
+  NavigatorDotcontactsRoute: typeof NavigatorDotcontactsRoute
   NavigatorDotdevicePostureRoute: typeof NavigatorDotdevicePostureRoute
   NavigatorDotgeolocationDotgetCurrentPositionRoute: typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
   NavigatorDotgetBatteryRoute: typeof NavigatorDotgetBatteryRoute
@@ -1048,6 +1061,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NavigatorDotdevicePostureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/navigator.contacts': {
+      id: '/navigator.contacts'
+      path: '/navigator.contacts'
+      fullPath: '/navigator.contacts'
+      preLoaderRoute: typeof NavigatorDotcontactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/navigator.connection': {
       id: '/navigator.connection'
       path: '/navigator.connection'
@@ -1226,6 +1246,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotclipboardDotonclipboardchangeRoute:
     NavigatorDotclipboardDotonclipboardchangeRoute,
   NavigatorDotconnectionRoute: NavigatorDotconnectionRoute,
+  NavigatorDotcontactsRoute: NavigatorDotcontactsRoute,
   NavigatorDotdevicePostureRoute: NavigatorDotdevicePostureRoute,
   NavigatorDotgeolocationDotgetCurrentPositionRoute:
     NavigatorDotgeolocationDotgetCurrentPositionRoute,
