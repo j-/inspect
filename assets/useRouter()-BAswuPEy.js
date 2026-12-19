@@ -1,1 +1,0 @@
-import{u as r,j as n}from"./main-C18cn1uc.js";import{u as s}from"./useLocation-kCPTx_OZ.js";import{O as u}from"./ObjectViewerPanel-wEk9BJXE.js";import{e as a}from"./resource---4lg9Y8.js";function d(){const e=r(),{pathname:o}=s();return n.jsx(u,{id:o,heading:"useRouter()",name:"useRouter()",resource:a(()=>e),defaultIsExpanded:(m,t)=>t.length<3})}export{d as component};

@@ -1,0 +1,1 @@
+import{j as t}from"./main-D-Bpz4HE.js";import{u as n}from"./useLocation-BB0RTLVM.js";import{O as a}from"./ObjectViewerPanel-BcEDhSRV.js";import{e as r}from"./resource---4lg9Y8.js";function c(){const o=n();return t.jsx(a,{id:o.pathname,heading:"useLocation()",name:"useLocation()",resource:r(()=>o),defaultIsExpanded:(s,e)=>e.length<3})}export{c as component};
