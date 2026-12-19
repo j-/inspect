@@ -115,12 +115,6 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
         <PermissionPanel
           id={`${id}#permission`}
           name={api}
-          heading={(
-            <CallHeading receiver="navigator.permissions" method="query">
-              <CallArgument value={{ name: api }} />
-            </CallHeading>
-          )}
-          collapseUnsupported
         />
       )}
 

@@ -1,73 +1,60 @@
-import BlockIcon from '@mui/icons-material/Block';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CancelIcon from '@mui/icons-material/Cancel';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import PendingOutlinedIcon from '@mui/icons-material/PendingOutlined';
 import Box from '@mui/material/Box';
-import { useMemo, useState, type FC, type ReactNode } from 'react';
-import { CodeHeading } from './CodeHeading';
+import { useMemo, useState, type FC } from 'react';
+import { CallArgument, CallHeading } from './CallHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
-import { queryPermission } from '#/permissions';
+import { permissionDescriptor, queryPermission } from '#/permissions';
 import { reactive } from '#/resource';
-import { ObjectViewString } from '#/viewer/ObjectViewString.tsx';
 
 type PermissionPanelProps = {
   id: string;
   name: string;
-  heading?: ReactNode;
-  collapseUnsupported?: boolean;
 };
 
 const permissionIcons = {
-  granted: CheckCircleOutlineIcon,
-  prompt: HelpOutlineIcon,
-  denied: BlockIcon,
-};
+  granted: { Icon: CheckCircleIcon, color: 'success.main' },
+  prompt: { Icon: HelpOutlineIcon, color: 'action.active' },
+  denied: { Icon: CancelIcon, color: 'error.main' },
+  pending: { Icon: PendingOutlinedIcon, color: 'action.active' },
+  error: { Icon: ErrorOutlineIcon, color: 'error.main' },
+} as const;
 
-export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name, heading, collapseUnsupported = false }) => {
-  const [state, setState] = useState<PermissionState>();
-  const [isUnsupported, setIsUnsupported] = useState(false);
+export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name }) => {
+  const [state, setState] = useState<PermissionState | 'pending' | 'error'>('pending');
 
   const resource = useMemo(() => reactive(async () => {
     try {
       const status = await queryPermission(name);
       setState(status.state);
-      setIsUnsupported(false);
       return status;
     } catch (error) {
-      setState(undefined);
-      setIsUnsupported(collapseUnsupported && error instanceof TypeError);
+      setState('error');
       throw error;
     }
-  }, 'change'), [collapseUnsupported, name]);
+  }, 'change'), [name]);
 
-  const Icon = state ? permissionIcons[state] : null;
-  const indicator = Icon && (
-    <Icon
-      fontSize="small"
-      titleAccess={`Permission ${state}`}
-      color={state === 'granted' ? 'success' : state === 'denied' ? 'error' : 'action'}
-      sx={{ mr: 0.75, verticalAlign: 'middle' }}
-    />
-  );
-
-  const panel = (
+  const { Icon, color } = permissionIcons[state];
+  return (
     <ObjectViewerPanel
       id={id}
+      collapsible
       heading={(
-        <Box component="span" sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-          {indicator}
-          {heading ?? <CodeHeading><ObjectViewString value={name} /> permission</CodeHeading>}
+        <Box component="span" sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, minWidth: 0 }}>
+          <Icon
+            fontSize="inherit"
+            titleAccess={state === 'error' ? 'Permission query failed' : `Permission ${state}`}
+            sx={{ color, width: '1lh', height: '1lh', flexShrink: 0 }}
+          />
+          <CallHeading receiver="navigator.permissions" method="query">
+            <CallArgument value={permissionDescriptor(name)} inlineSingleEntry />
+          </CallHeading>
         </Box>
       )}
       resource={resource}
     />
-  );
-
-  if (!collapseUnsupported) return panel;
-
-  return (
-    <details open={!isUnsupported}>
-      <summary hidden={!isUnsupported}><code>{name}</code> permission query is unavailable</summary>
-      {panel}
-    </details>
   );
 };

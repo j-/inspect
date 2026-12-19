@@ -25,9 +25,10 @@ export const CallHeading: FC<CallHeadingProps> = (props) => (
 type CallArgumentProps = {
   value: unknown;
   depth?: number;
+  inlineSingleEntry?: boolean;
 };
 
-export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0 }) => {
+export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0, inlineSingleEntry = false }) => {
   if (value === null) return <ObjectViewNull />;
   if (typeof value === 'boolean') return <ObjectViewBoolean value={value} />;
   if (typeof value === 'number') {
@@ -40,13 +41,16 @@ export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0 }) => {
 
   const isArray = Array.isArray(value);
   const entries = Object.entries(value);
+  const inline = inlineSingleEntry && entries.length === 1;
+  const multiline = entries.length > 0 && !inline;
+  const inlinePadding = inline && !isArray ? ' ' : '';
   return (
     <>
       {isArray ? '[' : '{'}
-      {entries.length > 0 && '\n'}
+      {multiline ? '\n' : inlinePadding}
       {entries.map(([name, item]) => (
         <span key={name}>
-          {'  '.repeat(depth + 1)}
+          {multiline && '  '.repeat(depth + 1)}
           {!isArray && (
             <>
               <span className="property">{formatPropertyName(name)}</span>
@@ -54,11 +58,10 @@ export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0 }) => {
             </>
           )}
           <CallArgument value={item} depth={depth + 1} />
-          <ObjectSymbol>,</ObjectSymbol>
-          {'\n'}
+          {multiline && <><ObjectSymbol>,</ObjectSymbol>{'\n'}</>}
         </span>
       ))}
-      {entries.length > 0 && '  '.repeat(depth)}
+      {multiline ? '  '.repeat(depth) : inlinePadding}
       {isArray ? ']' : '}'}
     </>
   );

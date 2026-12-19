@@ -48,12 +48,11 @@ export const knownPermissionNames = [
   'window-placement',
 ] as const;
 
-export const queryPermission = async (name: string): Promise<PermissionStatus> => {
-  const descriptor = {
-    name: name as PermissionName,
-    ...(name === 'push' ? { userVisibleOnly: true } : {}),
-    ...(name === 'fullscreen' ? { allowWithoutGesture: true } : {}),
-  };
+export const permissionDescriptor = (name: string) => ({
+  name: name as PermissionName,
+  ...(name === 'push' ? { userVisibleOnly: true } : {}),
+  ...(name === 'fullscreen' ? { allowWithoutGesture: true } : {}),
+});
 
-  return navigator.permissions.query(descriptor);
-};
+export const queryPermission = async (name: string): Promise<PermissionStatus> =>
+  navigator.permissions.query(permissionDescriptor(name));

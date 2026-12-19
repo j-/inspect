@@ -24,8 +24,8 @@ in the user agent as accurately as possible.
 - Expose API availability, permission states, and browser errors.
 - Reuse `PermissionPanel` for `navigator.permissions.query()` inspections.
   Verify descriptor support in the browser separately from API and Permissions
-  Policy support. Use `collapseUnsupported` for optional queries to keep the
-  native rejection accessible in the disclosure.
+  Policy support. Permission panels start collapsed, with the query and status
+  icon in the header and the native result or rejection in the panel body.
 - Show pending, fulfilled, and rejected promises.
 - Refresh live values on browser events where possible.
 - Require user interaction for permission prompts and side effects.

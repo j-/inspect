@@ -1,3 +1,4 @@
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -27,6 +28,7 @@ import { Viewer } from '#/viewer/Viewer';
 export type ObjectViewerPanelProps = Omit<PaperProps, 'resource'> & {
   id: string;
   heading?: ReactNode;
+  collapsible?: boolean;
   name?: string;
   resource?: Resource;
   result?: { value: unknown } | { error: unknown };
@@ -263,6 +265,7 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
 export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   id,
   heading,
+  collapsible = false,
   name,
   resource,
   result,
@@ -274,51 +277,77 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   useGetThisObject,
   ...props
 }) => {
+  const panelHeading = heading && (
+    <Typography component="h6" variant="body1" color="text.secondary" fontWeight={500} sx={{ minWidth: 0, flex: 1 }}>
+      {heading}
+    </Typography>
+  );
+  const content = (
+    <ErrorBoundary
+      fallbackRender={({ error, resetErrorBoundary }) => (
+        <Stack gap={2}>
+          <Stack direction="row" gap={1}>
+            <Button
+              size="small"
+              variant="outlined"
+              color="error"
+              onClick={resetErrorBoundary}
+            >
+              {resource?.label ?? 'Re-evaluate'}
+            </Button>
+          </Stack>
+
+          <Box color="error.main">
+            <strong>Error:</strong> {(error as Error).message}
+          </Box>
+        </Stack>
+      )}
+    >
+      <ClientOnly>
+        <ObjectViewerPanelInner
+          id={id}
+          name={name}
+          resource={resource}
+          result={result}
+          actions={actions}
+          onClear={onClear}
+          defaultIsExpanded={defaultIsExpanded}
+          filterKeys={filterKeys}
+          getComment={getComment}
+          useGetThisObject={useGetThisObject}
+        />
+      </ClientOnly>
+    </ErrorBoundary>
+  );
+
   return (
     <Paper sx={{ p: 2 }} {...props}>
-      <Stack gap={1}>
-        {heading && (
-          <Typography component="h6" variant="body1" color="text.secondary" fontWeight={500} sx={{ minWidth: 0 }}>
-            {heading}
-          </Typography>
-        )}
-
-        <ErrorBoundary
-          fallbackRender={({ error, resetErrorBoundary }) => (
-            <Stack gap={2}>
-              <Stack direction="row" gap={1}>
-                <Button
-                  size="small"
-                  variant="outlined"
-                  color="error"
-                  onClick={resetErrorBoundary}
-                >
-                  {resource?.label ?? 'Re-evaluate'}
-                </Button>
-              </Stack>
-
-              <Box color="error.main">
-                <strong>Error:</strong> {(error as Error).message}
-              </Box>
-            </Stack>
-          )}
-        >
-          <ClientOnly>
-            <ObjectViewerPanelInner
-              id={id}
-              name={name}
-              resource={resource}
-              result={result}
-              actions={actions}
-              onClear={onClear}
-              defaultIsExpanded={defaultIsExpanded}
-              filterKeys={filterKeys}
-              getComment={getComment}
-              useGetThisObject={useGetThisObject}
-            />
-          </ClientOnly>
-        </ErrorBoundary>
-      </Stack>
+      {collapsible && panelHeading ? (
+        <Box component="details" sx={{ '&[open] > summary > svg': { transform: 'rotate(180deg)' } }}>
+          <Box
+            component="summary"
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 1,
+              typography: 'body1',
+              cursor: 'pointer',
+              borderRadius: 1,
+              '&::-webkit-details-marker': { display: 'none' },
+              '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+            }}
+          >
+            <ExpandMoreIcon fontSize="inherit" color="action" sx={{ width: '1lh', height: '1lh', flexShrink: 0 }} />
+            {panelHeading}
+          </Box>
+          <Box sx={{ pt: 1 }}>{content}</Box>
+        </Box>
+      ) : (
+        <Stack gap={1}>
+          {panelHeading}
+          {content}
+        </Stack>
+      )}
     </Paper>
   );
 };
