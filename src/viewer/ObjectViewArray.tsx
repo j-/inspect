@@ -7,6 +7,7 @@ import { ObjectSymbol } from './ObjectSymbol';
 import { useCanCollapse, useIsCollapsed, useViewerContext } from './providers';
 import type { RenderValueFunction } from './types';
 import { getArrayName } from './utils';
+import { codeTypography } from '#/theme';
 
 export type ObjectViewArrayProps = {
   value: unknown[];
@@ -60,7 +61,7 @@ export const ObjectViewArray: FC<ObjectViewArrayProps> = ({ value, renderValue }
                   key={i + '//'}
                   component="div"
                   color="hsl(150, 40%, 40%)"
-                  fontFamily="monospace"
+                  style={codeTypography}
                 >
                   {'// '}{comment}
                 </Typography>

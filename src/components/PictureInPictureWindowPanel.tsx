@@ -1,47 +1,17 @@
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
-import Box from '@mui/material/Box';
+import inconsolataCss from '@fontsource-variable/inconsolata/standard.css?url';
 import CssBaseline from '@mui/material/CssBaseline';
 import Stack from '@mui/material/Stack';
 import { ThemeProvider } from '@mui/material/styles';
-import type { PropsWithChildren } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ActionSectionProps } from './ActionSection';
+import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { getPictureInPictureWindow } from '#/pictureInPicture';
 import { eager, onEvent } from '#/resource';
-import { codeTheme, theme } from '#/theme';
+import { theme } from '#/theme';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
-
-function CodeHeading({ children }: PropsWithChildren) {
-  return (
-    <ThemeProvider theme={codeTheme}>
-      <Box
-        component="code"
-        sx={{
-          display: 'block',
-          overflowX: 'auto',
-          whiteSpace: 'pre',
-          fontFamily: 'monospace',
-          fontSize: (theme) => theme.typography.body1.fontSize,
-          lineHeight: 1.5,
-          '& .method': { color: 'secondary.dark' },
-          '& .property': { color: 'primary.dark' },
-        }}
-      >
-        {children}
-      </Box>
-    </ThemeProvider>
-  );
-}
-
-export function PictureInPictureHeading({ children }: PropsWithChildren) {
-  return (
-    <CodeHeading>
-      window.<span className="property">documentPictureInPicture</span>{children}
-    </CodeHeading>
-  );
-}
 
 const pictureInPictureDisplayModeQuery = '(display-mode: picture-in-picture)';
 
@@ -84,11 +54,7 @@ export function PictureInPictureWindowPanel({ pipWindow, id }: PictureInPictureW
     <ObjectViewerPanel
       key={pipWindow ? 'open' : 'closed'}
       id={id}
-      heading={(
-        <PictureInPictureHeading>
-          .<span className="property">window</span>
-        </PictureInPictureHeading>
-      )}
+      heading={<CodeHeading code="window.documentPictureInPicture.window" />}
       name="window"
       resource={onEvent(getPictureInPictureWindow, () => pipWindow, 'resize', 'focus', 'blur')}
       actions={pipWindow ? pictureInPictureWindowActions : undefined}
@@ -101,6 +67,10 @@ export function PictureInPictureWindowPanel({ pipWindow, id }: PictureInPictureW
 export function showPictureInPictureInspector(pipWindow: Window) {
   const { document } = pipWindow;
   document.title = 'Inspect Picture-in-Picture';
+  const stylesheet = document.createElement('link');
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = inconsolataCss;
+  document.head.append(stylesheet);
   const container = document.createElement('main');
   document.body.append(container);
 

@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { observeDataTransfers, type TransferInspection } from '#/dataTransfer';
 
@@ -62,7 +63,7 @@ function RouteComponent() {
           <ObjectViewerPanel
             id={pathname}
             name={inspection.receiver}
-            heading={<code>{`${inspection.receiver} (${inspection.type})`}</code>}
+            heading={<CodeHeading>{inspection.receiver} ({inspection.type})</CodeHeading>}
             result={{ value: inspection.value }}
             sx={{ p: 2, minWidth: 0, overflowX: 'auto' }}
           />

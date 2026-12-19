@@ -1,6 +1,7 @@
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { memo } from 'react';
+import { codeTypography } from '#/theme';
 
 export type ObjectViewURLProps = {
   value: string;
@@ -15,7 +16,7 @@ const unwrapDoubleQuotes = (input: string): string => {
 export const ObjectViewURL = memo<ObjectViewURLProps>(({ value }) => (
   <Typography
     component="span"
-    fontFamily="monospace"
+    style={codeTypography}
     color="primary"
     sx={{ whiteSpace: 'pre-wrap' }}
   >

@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -14,7 +15,7 @@ function RouteComponent() {
     <Stack gap={4}>
       <ObjectViewerPanel
         id={pathname + '#layoutMap'}
-        heading="navigator.keyboard.getLayoutMap()"
+        heading={<CallHeading code="navigator.keyboard.getLayoutMap()" />}
         resource={eager(() => navigator.keyboard.getLayoutMap())}
       />
 

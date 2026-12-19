@@ -1,4 +1,5 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { lazy } from '#/resource';
 
@@ -12,7 +13,7 @@ function RouteComponent() {
   return (
     <ObjectViewerPanel
       id={pathname}
-      heading="window.showOpenFilePicker()"
+      heading={<CallHeading code="window.showOpenFilePicker()" />}
       resource={lazy(() => window.showOpenFilePicker())}
     />
   );

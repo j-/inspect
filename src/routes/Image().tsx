@@ -3,6 +3,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager, makeValueSubscription } from '#/resource';
 
@@ -92,7 +93,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname}
-        heading="new Image(100, 100)"
+        heading={<CallHeading code="new Image(100, 100)" />}
         resource={sampleImage}
         filterKeys={(_thisObject, _fullPath, key) => !(key in HTMLElement.prototype)}
       />

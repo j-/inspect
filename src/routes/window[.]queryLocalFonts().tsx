@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { lazy } from '#/resource';
@@ -17,7 +18,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname}
-        heading="window.queryLocalFonts()"
+        heading={<CallHeading code="window.queryLocalFonts()" />}
         resource={lazy(() => (window as any).queryLocalFonts())}
       />
     </Stack>

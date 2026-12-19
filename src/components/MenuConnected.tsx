@@ -9,7 +9,10 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useMatchRoute, useRouter } from '@tanstack/react-router';
 import { useMemo, type FC } from 'react';
+import highlightedRoutes from 'virtual:highlighted-route-names';
 import { AppLink } from './AppLink';
+import { CodeFragment, syntaxColors } from './CodeHeading';
+import { compactFontStretch } from '#/theme';
 
 type MenuConnectedProps = {
   query: string;
@@ -109,11 +112,14 @@ export const MenuConnected: FC<MenuConnectedProps> = ({ query, onQueryChange, on
                   py: 0.5,
                   px: 1,
                   borderRadius: 1,
-                  fontSize: '0.875rem',
+                  fontSize: '0.9375rem',
                   lineHeight: 1.35,
-                  letterSpacing: '-0.015em',
+                  fontFamily: '"Roboto Variable", Roboto, sans-serif',
+                  fontStretch: compactFontStretch,
+                  letterSpacing: 'normal',
                   textDecoration: 'none',
                   overflowWrap: 'anywhere',
+                  ...syntaxColors,
                   '&:hover': { bgcolor: 'action.hover' },
                 },
                 Boolean(matchRoute({ to: path, fuzzy: true })) && {
@@ -122,7 +128,7 @@ export const MenuConnected: FC<MenuConnectedProps> = ({ query, onQueryChange, on
                 },
               ]}
             >
-              {path}
+              <CodeFragment code={highlightedRoutes[path] ?? path} />
             </AppLink>
           </ListItem>
         ))}

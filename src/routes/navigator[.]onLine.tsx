@@ -1,4 +1,5 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { onEvent } from '#/resource';
 
@@ -12,7 +13,7 @@ function RouteComponent() {
   return (
     <ObjectViewerPanel
       id={pathname}
-      heading="navigator.onLine"
+      heading={<CodeHeading code="navigator.onLine" />}
       resource={onEvent(() => navigator.onLine, () => window, 'online', 'offline')}
     />
   );

@@ -2,6 +2,8 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useMemo, useRef, useState } from 'react';
+import { CallHeading } from '#/components/CallHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager, type Resource } from '#/resource';
 
@@ -49,7 +51,7 @@ function RouteComponent() {
 
   return (
     <Stack gap={4}>
-      <ObjectViewerPanel id={pathname} heading="navigator.getBattery()" resource={batteryResource} />
+      <ObjectViewerPanel id={pathname} heading={<CallHeading code="navigator.getBattery()" />} resource={batteryResource} />
 
       {events.length > 0 && (
         <Button size="small" variant="outlined" sx={{ alignSelf: 'start' }} onClick={() => setEvents([])}>
@@ -61,7 +63,7 @@ function RouteComponent() {
         <ObjectViewerPanel
           key={id}
           id={`${pathname}#event-${id}`}
-          heading={<><code>{type}</code> event</>}
+          heading={<CodeHeading>{type} event</CodeHeading>}
           name="event"
           resource={resource}
           defaultIsExpanded={(_, path) => path.length === 0}

@@ -1,6 +1,7 @@
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
-import fontsourceVariableRobotoCss from '@fontsource-variable/roboto?url';
+import inconsolataCss from '@fontsource-variable/inconsolata/standard.css?url';
+import robotoCss from '@fontsource-variable/roboto/standard.css?url';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import { TanStackDevtools } from '@tanstack/react-devtools';
@@ -26,11 +27,16 @@ export const Route = createRootRoute({
     links: [
       {
         rel: 'stylesheet',
-        href: fontsourceVariableRobotoCss,
+        href: robotoCss,
+      },
+      {
+        rel: 'stylesheet',
+        href: inconsolataCss,
       },
     ],
   }),
   shellComponent: RootDocument,
+  wrapInSuspense: true,
   notFoundComponent: () => <div>Not found</div>,
 });
 

@@ -1,4 +1,5 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -12,7 +13,7 @@ function RouteComponent() {
   return (
     <ObjectViewerPanel
       id={pathname}
-      heading="window.performance"
+      heading={<CodeHeading code="window.performance" />}
       name="window.performance"
       resource={eager(() => window.performance)}
     />

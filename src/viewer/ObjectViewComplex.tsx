@@ -2,6 +2,7 @@ import Typography from '@mui/material/Typography';
 import { memo } from 'react';
 import { ObjectSymbol } from './ObjectSymbol';
 import { getName } from './utils';
+import { codeTypography } from '#/theme';
 
 export type ObjectViewComplexProps = {
   value: unknown;
@@ -13,7 +14,7 @@ export const ObjectViewComplex = memo<ObjectViewComplexProps>(({ value }) => (
 
     <Typography
       component="span"
-      fontFamily="monospace"
+      style={codeTypography}
       color="secondary"
     >
       {getName(value)}

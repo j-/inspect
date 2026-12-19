@@ -1,5 +1,12 @@
 import { createTheme } from '@mui/material/styles';
 
+export const compactFontStretch = '95%';
+export const codeTypography = {
+  fontFamily: '"Inconsolata Variable", monospace',
+  fontStretch: compactFontStretch,
+  letterSpacing: 'normal',
+} as const;
+
 export const theme = createTheme({
   colorSchemes: {
     // dark: true,
@@ -10,6 +17,11 @@ export const theme = createTheme({
     },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        'code, pre, kbd, samp': codeTypography,
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {
@@ -42,6 +54,6 @@ export const theme = createTheme({
 export const codeTheme = createTheme({
   typography: {
     htmlFontSize: 14,
-    body1: { fontSize: '0.75rem' },
+    body1: { fontSize: '0.875rem' },
   },
 });

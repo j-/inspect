@@ -3,13 +3,12 @@ import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
-import { ThemeProvider } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { lazy } from '#/resource';
-import { codeTheme } from '#/theme';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
 
@@ -178,50 +177,34 @@ type ShareHeadingProps = {
 };
 
 const ShareHeading: FC<ShareHeadingProps> = ({ method, data }) => (
-  <ThemeProvider theme={codeTheme}>
-    <Box
-      component="code"
-      sx={{
-        display: 'block',
-        overflowX: 'auto',
-        whiteSpace: 'pre',
-        fontFamily: 'monospace',
-        fontSize: (theme) => theme.typography.body1.fontSize,
-        lineHeight: 1.5,
-        '& .method': { color: 'secondary.dark' },
-        '& .property': { color: 'primary.dark' },
-      }}
-    >
-      navigator.<span className="method">{method}</span>(
-      {Object.keys(data).length === 0 ? null : (
-        <>
-          {'{\n'}
-          {textFields.map((name) => {
-            const value = data[name];
-            return value === undefined ? null : (
-              <span key={name}>
-                {'  '}
-                <span className="property">{name}</span>
-                {': '}
-                <ObjectViewString value={value} />
-                <ObjectSymbol>,</ObjectSymbol>
-                {'\n'}
-              </span>
-            );
-          })}
-          {data.files && (
-            <>
+  <CallHeading receiver="navigator" method={method}>
+    {Object.keys(data).length === 0 ? null : (
+      <>
+        {'{\n'}
+        {textFields.map((name) => {
+          const value = data[name];
+          return value === undefined ? null : (
+            <span key={name}>
               {'  '}
-              <span className="property">files</span>
+              <span className="property">{name}</span>
               {': '}
-              <ObjectSymbol>{data.files.length ? 'selectedFiles' : '[]'},</ObjectSymbol>
+              <CallArgument value={value} />
+              <ObjectSymbol>,</ObjectSymbol>
               {'\n'}
-            </>
-          )}
-          {'}'}
-        </>
-      )}
-      {')'}
-    </Box>
-  </ThemeProvider>
+            </span>
+          );
+        })}
+        {data.files && (
+          <>
+            {'  '}
+            <span className="property">files</span>
+            {': '}
+            <ObjectSymbol>{data.files.length ? 'selectedFiles' : '[]'},</ObjectSymbol>
+            {'\n'}
+          </>
+        )}
+        {'}'}
+      </>
+    )}
+  </CallHeading>
 );

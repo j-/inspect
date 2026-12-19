@@ -4,9 +4,11 @@ import Typography from '@mui/material/Typography';
 import { ClientOnly, useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
+import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { PermissionPanel } from './PermissionPanel';
 import { eager, lazy, onEvent } from '#/resource';
+import { codeTypography } from '#/theme';
 
 type DeviceApi = 'usb' | 'hid' | 'bluetooth';
 
@@ -38,7 +40,7 @@ export const DeviceApiInspector: FC<DeviceApiInspectorProps> = ({ api }) => {
 
   return (
     <Stack gap={4}>
-      <ObjectViewerPanel id={pathname} heading={name} name={name} resource={resource} />
+      <ObjectViewerPanel id={pathname} heading={<CodeHeading>{name}</CodeHeading>} name={name} resource={resource} />
       <ClientOnly>
         <DeviceApiDetails key={api} api={api} id={pathname} />
       </ClientOnly>
@@ -186,7 +188,7 @@ const DeviceRequestPanel: FC<DeviceRequestPanelProps> = ({ id, name, defaultOpti
         error={!options}
         helperText={!options && 'Enter a JSON object.'}
         onChange={(event) => setInput(event.target.value)}
-        sx={{ '& textarea': { fontFamily: 'monospace' } }}
+        sx={{ '& textarea': { ...codeTypography } }}
       />
       <ObjectViewerPanel
         id={id}

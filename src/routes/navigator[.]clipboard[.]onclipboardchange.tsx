@@ -2,6 +2,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useState, type FC } from 'react';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -26,7 +27,7 @@ function ClipboardChangeEventItem({
   return (
     <ObjectViewerPanel
       id={pathname + '#' + event.timeStamp}
-      heading={`clipboardchange event (${event.timeStamp})`}
+      heading={<CodeHeading code="clipboardchange"> event ({event.timeStamp})</CodeHeading>}
       name="event"
       resource={eager(() => event)}
       actions={[
@@ -88,7 +89,7 @@ const ClipboardChanges: FC = () => {
     <Stack gap={4}>
       <ObjectViewerPanel
         id={pathname}
-        heading="'onclipboardchange' in navigator.clipboard"
+        heading={<CodeHeading code="'onclipboardchange' in navigator.clipboard" />}
         resource={eager(() => supportsClipboardChange)}
         actions={[
           {

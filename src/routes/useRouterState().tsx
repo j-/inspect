@@ -1,4 +1,5 @@
 import { createFileRoute, useLocation, useRouterState } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -13,7 +14,7 @@ function RouteComponent() {
   return (
     <ObjectViewerPanel
       id={pathname}
-      heading="useRouterState()"
+      heading={<CallHeading code="useRouterState()" />}
       name="useRouterState()"
       resource={eager(() => routerState)}
     />

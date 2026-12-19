@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel.tsx';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { lazy } from '#/resource.ts';
@@ -17,7 +18,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname}
-        heading="Notification.requestPermission()"
+        heading={<CallHeading code="Notification.requestPermission()" />}
         resource={lazy(
           () => Notification.requestPermission(),
         )}

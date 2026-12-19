@@ -10,8 +10,14 @@ in the user agent as accurately as possible.
 - Inspect live browser objects and native return values.
 - Preserve JavaScript types and distinguish getters, setters, and methods.
 - Show the call with the arguments actually passed.
-- Match the function-call headings on `navigator.locks`. Reuse `CallHeading`
-  for calls and `CallArgument` for formatted literal arguments.
+- Format JavaScript in headings using the shared code style. Use
+  `<CodeHeading code="navigator.contacts" />` for expressions and
+  `<CallHeading code="navigator.contacts.getProperties()" />` for static calls.
+  The Vite transform highlights literal `code` props at build time, so the
+  client bundle stays free of the tokenizer.
+- For calls with live arguments, use `CallHeading` with `receiver` and
+  `method`, and render actual argument values with `CallArgument`. Use
+  `CodeFragment` for static JavaScript within a dynamic heading.
 - Give read-only calls a regular `ObjectViewerPanel` even when the API or method
   is absent. Evaluate the displayed call and show the native return value,
   including `null` or `undefined`, or the browser error.

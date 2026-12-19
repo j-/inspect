@@ -8,6 +8,7 @@ import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { RequestOptionField } from '#/components/RequestOptionField';
 import { eager, lazy } from '#/resource';
@@ -49,7 +50,7 @@ const RouteComponent: FC = () => {
     <Stack gap={4}>
       <ObjectViewerPanel
         id={pathname}
-        heading={<code>navigator.contacts</code>}
+        heading={<CodeHeading code="navigator.contacts" />}
         name="navigator.contacts"
         resource={contactsResource}
       />

@@ -4,6 +4,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
+import highlightCodeHeadings, { highlightRouteNames } from './highlightCodeHeadings';
 
 const config = defineConfig({
   base: '/inspect/',
@@ -26,7 +27,8 @@ const config = defineConfig({
         enabled: false,
       },
     }),
-    viteReact(),
+    highlightRouteNames(),
+    viteReact({ babel: { plugins: [highlightCodeHeadings] } }),
   ],
 });
 

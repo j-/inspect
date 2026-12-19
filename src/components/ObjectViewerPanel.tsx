@@ -17,7 +17,7 @@ import {
 import { ErrorBoundary } from 'react-error-boundary';
 import { ActionSection, type ActionSectionProps } from './ActionSection';
 import type { Resource, ResourceState } from '#/resource';
-import { codeTheme } from '#/theme';
+import { codeTheme, codeTypography } from '#/theme';
 import { ObjectViewPromiseStatus } from '#/viewer/ObjectViewPromise';
 import type { FilterKeysPredicate, IsExpandedFunction } from '#/viewer/types';
 import type { PathCommentFunction } from '#/viewer/types';
@@ -227,7 +227,7 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
       )}
 
       {(isSuccess || promiseStatus) && (
-        <Box sx={{ lineHeight: '1.2em', fontFamily: 'monospace' }}>
+        <Box sx={{ lineHeight: '1.2em', ...codeTypography }}>
           <ErrorBoundary
             key={viewerKey}
             fallbackRender={({ error }) => (
@@ -278,7 +278,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
     <Paper sx={{ p: 2 }} {...props}>
       <Stack gap={1}>
         {heading && (
-          <Typography variant="h6">
+          <Typography component="h6" variant="body1" color="text.secondary" fontWeight={500} sx={{ minWidth: 0 }}>
             {heading}
           </Typography>
         )}

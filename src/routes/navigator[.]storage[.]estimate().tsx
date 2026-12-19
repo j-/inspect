@@ -1,4 +1,5 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -12,7 +13,7 @@ function RouteComponent() {
   return (
     <ObjectViewerPanel
       id={pathname}
-      heading="navigator.storage.estimate()"
+      heading={<CallHeading code="navigator.storage.estimate()" />}
       resource={eager(() => navigator.storage.estimate())}
     />
   );

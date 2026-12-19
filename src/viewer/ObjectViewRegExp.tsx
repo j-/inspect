@@ -1,5 +1,6 @@
 import Typography from '@mui/material/Typography';
 import { memo } from 'react';
+import { codeTypography } from '#/theme';
 
 export type ObjectViewRegExpProps = {
   value: RegExp;
@@ -8,7 +9,7 @@ export type ObjectViewRegExpProps = {
 export const ObjectViewRegExp = memo<ObjectViewRegExpProps>(({ value }) => (
   <Typography
     component="span"
-    fontFamily="monospace"
+    style={codeTypography}
     color="hsl(300, 40%, 40%)"
     sx={{ whiteSpace: 'pre-wrap' }}
   >

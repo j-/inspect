@@ -1,17 +1,14 @@
-import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import { ThemeProvider } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
-import { useState, type FC, type PropsWithChildren } from 'react';
+import { useState, type FC } from 'react';
 import type { ActionSectionProps } from '#/components/ActionSection';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager, lazy } from '#/resource';
-import { codeTheme } from '#/theme';
-import { ObjectViewNumber } from '#/viewer/ObjectViewNumber';
-import { ObjectViewString } from '#/viewer/ObjectViewString';
 
 export const Route = createFileRoute('/window.crypto')({
   component: RouteComponent,
@@ -73,7 +70,7 @@ function RouteComponent() {
 
   return (
     <Stack gap={4}>
-      <ObjectViewerPanel id={pathname} heading={<CryptoHeading />} name="window.crypto" resource={cryptoResource} />
+      <ObjectViewerPanel id={pathname} heading={<CodeHeading code="window.crypto" />} name="window.crypto" resource={cryptoResource} />
       <ClientOnly><CryptoActions id={pathname} /></ClientOnly>
     </Stack>
   );
@@ -93,7 +90,7 @@ const CryptoActions: FC<CryptoPanelProps> = ({ id }) => {
       {typeof crypto.randomUUID === 'function' ? (
         <ObjectViewerPanel
           id={`${id}#randomUUID`}
-          heading={<CryptoHeading>.<span className="method">randomUUID</span>()</CryptoHeading>}
+          heading={<CallHeading code="window.crypto.randomUUID()" />}
           resource={randomUUIDResource}
         />
       ) : <Unavailable name="window.crypto.randomUUID()" />}
@@ -127,9 +124,9 @@ const RandomValuesPanel: FC<CryptoPanelProps> = ({ id }) => {
         key={byteLength}
         id={id}
         heading={(
-          <CryptoHeading>
-            .<span className="method">getRandomValues</span>(new Uint8Array(<ObjectViewNumber value={byteLength} />))
-          </CryptoHeading>
+          <CallHeading receiver="window.crypto" method="getRandomValues">
+            <CodeFragment code="new Uint8Array(" /><CallArgument value={byteLength} />{')'}
+          </CallHeading>
         )}
         resource={lazy(
           () => window.crypto.getRandomValues(new Uint8Array(byteLength)),
@@ -173,10 +170,10 @@ const DigestPanel: FC<CryptoPanelProps> = ({ id }) => {
         key={JSON.stringify([algorithm, text])}
         id={id}
         heading={(
-          <CryptoHeading>
-            .subtle.<span className="method">digest</span>(<ObjectViewString value={algorithm} />,
-            {' '}new TextEncoder().<span className="method">encode</span>(<span className="string">{JSON.stringify(text)}</span>))
-          </CryptoHeading>
+          <CallHeading receiver="window.crypto.subtle" method="digest">
+            <CallArgument value={algorithm} />{', '}
+            <CodeFragment code="new TextEncoder().encode(" /><CallArgument value={text} />{')'}
+          </CallHeading>
         )}
         resource={lazy(
           () => window.crypto.subtle.digest(algorithm, new TextEncoder().encode(text)),
@@ -192,24 +189,4 @@ type UnavailableProps = { name: string };
 
 const Unavailable: FC<UnavailableProps> = ({ name }) => (
   <Typography role="status"><code>{name}</code> is unavailable.</Typography>
-);
-
-const CryptoHeading: FC<PropsWithChildren> = ({ children }) => (
-  <ThemeProvider theme={codeTheme}>
-    <Box
-      component="code"
-      sx={{
-        display: 'block',
-        overflowX: 'auto',
-        whiteSpace: 'pre',
-        fontFamily: 'monospace',
-        fontSize: (theme) => theme.typography.body1.fontSize,
-        lineHeight: 1.5,
-        '& .method': { color: 'secondary.dark' },
-        '& .string': { color: 'primary.main' },
-      }}
-    >
-      window.crypto{children}
-    </Box>
-  </ThemeProvider>
 );

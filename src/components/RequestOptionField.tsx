@@ -2,7 +2,7 @@ import MenuItem from '@mui/material/MenuItem';
 import { ThemeProvider } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import type { ReactNode } from 'react';
-import { codeTheme } from '#/theme';
+import { codeTheme, codeTypography } from '#/theme';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
 
 type RequestOptionFieldProps = {
@@ -45,13 +45,13 @@ export function RequestOptionField({
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         sx={(theme) => ({
-          fontFamily: 'monospace',
+          ...codeTypography,
           fontSize: theme.typography.body1.fontSize,
           width,
           maxWidth: '100%',
           flexShrink: 0,
           '& .MuiSelect-select': { py: 0.5 },
-          '& input.MuiInputBase-input': { py: 0.5, height: '1.5em', fontFamily: 'monospace' },
+          '& input.MuiInputBase-input': { py: 0.5, height: '1.5em', ...codeTypography },
           '& input::placeholder': { color: 'text.secondary', opacity: 1 },
           ...(isUnset && {
             '& .MuiSelect-select .MuiTypography-root': { color: 'text.secondary' },

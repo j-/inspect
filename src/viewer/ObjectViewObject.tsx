@@ -18,6 +18,7 @@ import {
   renderFullPath,
 } from './utils';
 import { getPictureInPictureWindowKeys } from '#/pictureInPicture';
+import { codeTypography } from '#/theme';
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
 const isComplex = (value: unknown, types: Function[]) => (
@@ -141,7 +142,7 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
                   key={i + '//'}
                   component="span"
                   color="hsl(150, 40%, 40%)"
-                  fontFamily="monospace"
+                  style={codeTypography}
                 >
                   {' // '}{comment}
                 </Typography>

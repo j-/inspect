@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react';
 import { CallHeading } from '#/components/CallHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { RequestOptionField } from '#/components/RequestOptionField';
 import { eager } from '#/resource';
@@ -21,7 +22,7 @@ const RouteComponent: FC = () => {
     <Stack gap={8}>
       <ObjectViewerPanel
         id={pathname}
-        heading="navigator.locks"
+        heading={<CodeHeading code="navigator.locks" />}
         name="navigator.locks"
         resource={eager(() => navigator.locks)}
         actions={[
@@ -181,7 +182,7 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
       />
 
       {callbackResource && (
-        <ObjectViewerPanel id={`${id}#callback`} heading={<code>callback(lock)</code>} name="lock" resource={callbackResource} />
+        <ObjectViewerPanel id={`${id}#callback`} heading={<CallHeading code="callback(lock)" />} name="lock" resource={callbackResource} />
       )}
 
       <Stack direction="row" gap={1} flexWrap="wrap">

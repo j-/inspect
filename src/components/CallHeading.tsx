@@ -1,7 +1,5 @@
-import Box from '@mui/material/Box';
-import { ThemeProvider } from '@mui/material/styles';
 import { type FC, type ReactNode } from 'react';
-import { codeTheme } from '#/theme';
+import { CodeFragment, CodeHeading, type HighlightedCode } from './CodeHeading';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { ObjectViewNull } from '#/viewer/ObjectViewNull';
@@ -10,30 +8,18 @@ import { ObjectViewString } from '#/viewer/ObjectViewString';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
 import { canRenderUnquotedPropertyKey } from '#/viewer/utils';
 
-type CallHeadingProps = {
-  receiver: string;
+type CallHeadingProps = { code: HighlightedCode } | {
+  receiver: HighlightedCode;
   method: string;
   children?: ReactNode;
 };
 
-export const CallHeading: FC<CallHeadingProps> = ({ receiver, method, children }) => (
-  <ThemeProvider theme={codeTheme}>
-    <Box
-      component="code"
-      sx={{
-        display: 'block',
-        overflowX: 'auto',
-        whiteSpace: 'pre',
-        fontFamily: 'monospace',
-        fontSize: (theme) => theme.typography.body1.fontSize,
-        lineHeight: 1.5,
-        '& .method': { color: 'secondary.dark' },
-        '& .property': { color: 'primary.dark' },
-      }}
-    >
-      {receiver}.<span className="method">{method}</span>({children})
-    </Box>
-  </ThemeProvider>
+export const CallHeading: FC<CallHeadingProps> = (props) => (
+  'code' in props ? <CodeHeading code={props.code} /> : (
+    <CodeHeading>
+      <CodeFragment code={props.receiver} />.<span className="method">{props.method}</span>({props.children})
+    </CodeHeading>
+  )
 );
 
 type CallArgumentProps = {

@@ -9,7 +9,7 @@ import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { MediaConstraintsBuilder, parseMediaConstraints, type MediaOption } from '#/components/MediaConstraintsBuilder';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { makeValueSubscription, polling } from '#/resource';
-import { codeTheme } from '#/theme';
+import { codeTheme, codeTypography } from '#/theme';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
 
@@ -69,7 +69,7 @@ const MediaOptionSelect: FC<MediaOptionSelectProps> = ({ id, name, value, onChan
       value={value}
       onChange={(event) => onChange(event.target.value as MediaOptionValue)}
       sx={(theme) => ({
-        fontFamily: 'monospace',
+        ...codeTypography,
         fontSize: theme.typography.body1.fontSize,
         width: 'calc(9ch + 48px)',
         flexShrink: 0,

@@ -1,4 +1,5 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { polling } from '#/resource';
 
@@ -12,7 +13,7 @@ function RouteComponent() {
   return (
     <ObjectViewerPanel
       id={pathname}
-      heading="navigator.userActivation"
+      heading={<CodeHeading code="navigator.userActivation" />}
       name="navigator.userActivation"
       resource={polling(() => navigator.userActivation, 100)}
     />

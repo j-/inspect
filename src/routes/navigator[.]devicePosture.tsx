@@ -2,6 +2,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FC } from 'react';
+import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager, onEvent } from '#/resource';
 
@@ -21,7 +22,7 @@ function RouteComponent() {
     <Stack gap={4}>
       <ObjectViewerPanel
         id={pathname}
-        heading={<code>navigator.devicePosture</code>}
+        heading={<CodeHeading code="navigator.devicePosture" />}
         name="navigator.devicePosture"
         resource={postureResource}
       />
@@ -53,7 +54,7 @@ const DevicePostureChanges: FC<DevicePostureChangesProps> = ({ id }) => {
   return (
     <ObjectViewerPanel
       id={`${id}#change`}
-      heading={<><code>navigator.devicePosture</code> <code>"change"</code> event</>}
+      heading={<CodeHeading code="navigator.devicePosture">{' '}<CodeFragment code={'"change"'} /> event</CodeHeading>}
       name="event"
       resource={changeResource}
       defaultIsExpanded={(_, path) => path.length === 0}

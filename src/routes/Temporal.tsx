@@ -1,5 +1,7 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -14,14 +16,14 @@ function RouteComponent() {
     <Stack gap={4}>
       <ObjectViewerPanel
         id={pathname}
-        heading="Temporal"
+        heading={<CodeHeading code="Temporal" />}
         name="Temporal"
         resource={eager(() => Temporal)}
       />
 
       <ObjectViewerPanel
         id={pathname + '#Now'}
-        heading="Temporal.Now"
+        heading={<CodeHeading code="Temporal.Now" />}
         name="Temporal.Now"
         resource={eager(() => Temporal.Now)}
         actions={[
@@ -54,7 +56,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#Duration'}
-        heading="new Temporal.Duration(1, 2, 0, 3)"
+        heading={<CallHeading code="new Temporal.Duration(1, 2, 0, 3)" />}
         name="new Temporal.Duration(1, 2, 0, 3)"
         resource={eager(() => new Temporal.Duration(1, 2, 0, 3))}
         actions={[
@@ -87,7 +89,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#Temporal.Now.instant'}
-        heading="Temporal.Now.instant()"
+        heading={<CallHeading code="Temporal.Now.instant()" />}
         name="Temporal.Now.instant()"
         resource={eager(() => Temporal.Now.instant())}
         actions={[
@@ -112,7 +114,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#Instant'}
-        heading="new Temporal.Instant(0n)"
+        heading={<CallHeading code="new Temporal.Instant(0n)" />}
         name="new Temporal.Instant(0n)"
         resource={eager(() => new Temporal.Instant(0n))}
         actions={[
@@ -145,7 +147,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#PlainDate'}
-        heading="new Temporal.PlainDate(2000, 1, 1)"
+        heading={<CallHeading code="new Temporal.PlainDate(2000, 1, 1)" />}
         name="new Temporal.PlainDate(2000, 1, 1)"
         resource={eager(() => new Temporal.PlainDate(2000, 1, 1))}
         actions={[
@@ -174,7 +176,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#PlainTime'}
-        heading="new Temporal.PlainTime(12, 0, 0)"
+        heading={<CallHeading code="new Temporal.PlainTime(12, 0, 0)" />}
         name="new Temporal.PlainTime(12, 0, 0)"
         resource={eager(() => new Temporal.PlainTime(12, 0, 0))}
         actions={[
@@ -195,7 +197,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#PlainDateTime'}
-        heading="new Temporal.PlainDateTime(2000, 1, 1, 12, 0, 0)"
+        heading={<CallHeading code="new Temporal.PlainDateTime(2000, 1, 1, 12, 0, 0)" />}
         name="new Temporal.PlainDateTime(2000, 1, 1, 12, 0, 0)"
         resource={eager(() => new Temporal.PlainDateTime(2000, 1, 1, 12, 0, 0))}
         actions={[
@@ -228,7 +230,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#PlainYearMonth'}
-        heading="new Temporal.PlainYearMonth(2000, 1)"
+        heading={<CallHeading code="new Temporal.PlainYearMonth(2000, 1)" />}
         name="new Temporal.PlainYearMonth(2000, 1)"
         resource={eager(() => new Temporal.PlainYearMonth(2000, 1))}
         actions={[
@@ -257,7 +259,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#PlainMonthDay'}
-        heading="new Temporal.PlainMonthDay(1, 1)"
+        heading={<CallHeading code="new Temporal.PlainMonthDay(1, 1)" />}
         name="new Temporal.PlainMonthDay(1, 1)"
         resource={eager(() => new Temporal.PlainMonthDay(1, 1))}
         actions={[
@@ -278,7 +280,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname + '#ZonedDateTime'}
-        heading="new Temporal.ZonedDateTime(0n, 'UTC')"
+        heading={<CallHeading code="new Temporal.ZonedDateTime(0n, 'UTC')" />}
         name="new Temporal.ZonedDateTime(0n, 'UTC')"
         resource={eager(() => new Temporal.ZonedDateTime(0n, 'UTC'))}
         actions={[

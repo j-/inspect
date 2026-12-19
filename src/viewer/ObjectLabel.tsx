@@ -1,5 +1,6 @@
 import Typography from '@mui/material/Typography';
 import { memo, type PropsWithChildren } from 'react';
+import { codeTypography } from '#/theme';
 
 export const ObjectLabel = memo<PropsWithChildren>(({ children }) => {
   if (!children) {
@@ -9,7 +10,7 @@ export const ObjectLabel = memo<PropsWithChildren>(({ children }) => {
   return (
     <Typography
       component="span"
-      fontFamily="monospace"
+      style={codeTypography}
       fontStyle="italic"
       color="hsl(150, 40%, 40%)"
       sx={{ userSelect: 'none' }}

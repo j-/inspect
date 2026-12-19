@@ -5,6 +5,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { onEvent } from '#/resource';
@@ -180,7 +181,7 @@ const SensorPanel: FC<SensorPanelProps> = ({ id, name }) => {
         {status.kind === 'error' ? status.message : sensorStatusLabels[status.kind]}
       </Typography>
 
-      <ObjectViewerPanel id={id} heading={<code>{name}</code>} name="sensor" resource={displayedSensor} />
+      <ObjectViewerPanel id={id} heading={<CodeHeading>{name}</CodeHeading>} name="sensor" resource={displayedSensor} />
     </Stack>
   );
 };

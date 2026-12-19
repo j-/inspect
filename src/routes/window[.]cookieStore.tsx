@@ -1,14 +1,12 @@
-import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import { ThemeProvider } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FC } from 'react';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager, lazy, onEvent } from '#/resource';
-import { codeTheme } from '#/theme';
-import { ObjectViewString } from '#/viewer/ObjectViewString';
 
 export const Route = createFileRoute('/window.cookieStore')({
   component: RouteComponent,
@@ -104,25 +102,13 @@ type CookieStoreHeadingProps = {
 };
 
 const CookieStoreHeading: FC<CookieStoreHeadingProps> = ({ method, name, event }) => (
-  <ThemeProvider theme={codeTheme}>
-    <Box
-      component="code"
-      sx={{
-        display: 'block',
-        overflowX: 'auto',
-        whiteSpace: 'pre',
-        fontFamily: 'monospace',
-        fontSize: (theme) => theme.typography.body1.fontSize,
-        lineHeight: 1.5,
-        '& .method': { color: 'secondary.dark' },
-        '& .event': { color: 'primary.dark' },
-      }}
-    >
-      window.cookieStore
-      {method && (
-        <>.<span className="method">{method}</span>({name !== undefined && <ObjectViewString value={name} />})</>
-      )}
-      {event && <> <span className="event">{JSON.stringify(event)}</span> event</>}
-    </Box>
-  </ThemeProvider>
+  method ? (
+    <CallHeading receiver="window.cookieStore" method={method}>
+      {name !== undefined && <CallArgument value={name} />}
+    </CallHeading>
+  ) : (
+    <CodeHeading code="window.cookieStore">
+      {event && <>{' '}<CallArgument value={event} /> event</>}
+    </CodeHeading>
+  )
 );

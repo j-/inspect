@@ -1,11 +1,12 @@
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore, type FC } from 'react';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import {
   PictureInPictureDisplayModePanel,
-  PictureInPictureHeading,
   pictureInPictureRequestResultActions,
   PictureInPictureWindowPanel,
   showPictureInPictureInspector,
@@ -18,7 +19,6 @@ import {
 } from '#/pictureInPicture';
 import { lazy, onEvent } from '#/resource';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
-import { ObjectViewNumber } from '#/viewer/ObjectViewNumber';
 
 export const Route = createFileRoute('/window.documentPictureInPicture')({
   component: RouteComponent,
@@ -84,7 +84,7 @@ function RouteComponent() {
     <Stack gap={4}>
       <ObjectViewerPanel
         id={`${pathname}#api`}
-        heading={<PictureInPictureHeading />}
+        heading={<CodeHeading code="window.documentPictureInPicture" />}
         name="window.documentPictureInPicture"
         resource={onEvent(() => window.documentPictureInPicture, () => pipWindow, 'resize')}
         defaultIsExpanded={(_, path) => path.length === 0}
@@ -137,28 +137,12 @@ function RouteComponent() {
   );
 }
 
-function RequestHeading({ options }: { options: DocumentPictureInPictureOptions }) {
-  const entries = Object.entries(options);
+type RequestHeadingProps = {
+  options: DocumentPictureInPictureOptions;
+};
 
-  return (
-    <PictureInPictureHeading>
-      .<span className="method">requestWindow</span>(
-      {entries.length > 0 && (
-        <>
-          {'{\n'}
-          {entries.map(([name, value]) => (
-            <span key={name}>
-              {'  '}
-              <span className="property">{name}</span>
-              {': '}
-              {typeof value === 'number' ? <ObjectViewNumber value={value} /> : <ObjectViewBoolean value={value} />}
-              {',\n'}
-            </span>
-          ))}
-          {'}'}
-        </>
-      )}
-      {')'}
-    </PictureInPictureHeading>
-  );
-}
+const RequestHeading: FC<RequestHeadingProps> = ({ options }) => (
+  <CallHeading receiver="window.documentPictureInPicture" method="requestWindow">
+    {Object.keys(options).length > 0 && <CallArgument value={options} />}
+  </CallHeading>
+);

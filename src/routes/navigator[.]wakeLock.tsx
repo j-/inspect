@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { eager } from '#/resource';
@@ -17,7 +18,7 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname}
-        heading="navigator.wakeLock"
+        heading={<CodeHeading code="navigator.wakeLock" />}
         name="navigator.wakeLock"
         resource={eager(() => navigator.wakeLock)}
         actions={[

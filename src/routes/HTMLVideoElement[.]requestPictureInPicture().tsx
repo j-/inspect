@@ -5,6 +5,8 @@ import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import sampleVideoUrl from '#/assets/picture-in-picture.mp4?url';
+import { CallHeading } from '#/components/CallHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { lazy, onEvent } from '#/resource';
 
@@ -52,12 +54,12 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={`${pathname}#requestPictureInPicture`}
-        heading="video.requestPictureInPicture()"
+        heading={<CallHeading code="video.requestPictureInPicture()" />}
         resource={lazy(requestPictureInPicture, 'video.requestPictureInPicture()')}
       />
       <ObjectViewerPanel
         id={`${pathname}#pictureInPictureEnabled`}
-        heading="document.pictureInPictureEnabled"
+        heading={<CodeHeading code="document.pictureInPictureEnabled" />}
         name="document.pictureInPictureEnabled"
         resource={onEvent(
           () => (document as PictureInPictureDocument).pictureInPictureEnabled,
@@ -68,7 +70,7 @@ function RouteComponent() {
       />
       <ObjectViewerPanel
         id={`${pathname}#pictureInPictureElement`}
-        heading="document.pictureInPictureElement"
+        heading={<CodeHeading code="document.pictureInPictureElement" />}
         name="document.pictureInPictureElement"
         resource={onEvent(
           () => (document as PictureInPictureDocument).pictureInPictureElement,
@@ -80,7 +82,7 @@ function RouteComponent() {
       />
       <ObjectViewerPanel
         id={`${pathname}#exitPictureInPicture`}
-        heading="document.exitPictureInPicture()"
+        heading={<CallHeading code="document.exitPictureInPicture()" />}
         resource={lazy(() => document.exitPictureInPicture(), 'document.exitPictureInPicture()')}
       />
     </Stack>

@@ -5,6 +5,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useId, useState, type FC, type ReactNode } from 'react';
+import { codeTypography } from '#/theme';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 
 export type MediaOption = 'audio' | 'video';
@@ -77,7 +78,7 @@ export const MediaConstraintsBuilder: FC<MediaConstraintsBuilderProps> = ({
           error={!constraints}
           helperText={!constraints ? 'Enter a valid JSON object to run the request.' : undefined}
           onChange={(event) => onChange(event.target.value)}
-          slotProps={{ input: { sx: { fontFamily: 'monospace' } } }}
+          slotProps={{ input: { sx: { ...codeTypography } } }}
         />
       ) : (
         <>

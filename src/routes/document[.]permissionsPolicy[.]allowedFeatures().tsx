@@ -1,4 +1,5 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -14,7 +15,7 @@ function RouteComponent() {
   return (
     <ObjectViewerPanel
       id={pathname}
-      heading="document.permissionsPolicy.allowedFeatures()"
+      heading={<CallHeading code="document.permissionsPolicy.allowedFeatures()" />}
       name="document.permissionsPolicy.allowedFeatures()"
       resource={eager(() => document.permissionsPolicy!.allowedFeatures())}
     />

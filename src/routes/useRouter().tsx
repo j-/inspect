@@ -1,4 +1,5 @@
 import { createFileRoute, useLocation, useRouter } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
 
@@ -13,7 +14,7 @@ function RouteComponent() {
   return (
     <ObjectViewerPanel
       id={pathname}
-      heading="useRouter()"
+      heading={<CallHeading code="useRouter()" />}
       name="useRouter()"
       resource={eager(() => router)}
       defaultIsExpanded={(_, thisPath) => thisPath.length < 3}

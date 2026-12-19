@@ -10,6 +10,7 @@ import {
   renderSymbolKey,
   type PropertyKind,
 } from './utils';
+import { codeTypography } from '#/theme';
 
 type ObjectPropertyProps = {
   name?: PropertyKey;
@@ -33,7 +34,7 @@ export const ObjectProperty: FC<ObjectPropertyProps> = ({
           <Typography
             component="span"
             color="primary"
-            fontFamily="monospace"
+            style={codeTypography}
           >
             {'get '}
           </Typography>
@@ -43,7 +44,7 @@ export const ObjectProperty: FC<ObjectPropertyProps> = ({
           <Typography
             component="span"
             color="primary"
-            fontFamily="monospace"
+            style={codeTypography}
           >
             {'set '}
           </Typography>
@@ -55,7 +56,7 @@ export const ObjectProperty: FC<ObjectPropertyProps> = ({
           <Typography
             component="span"
             color={isFunction ? 'textDisabled' : 'inherit'}
-            fontFamily="monospace"
+            style={codeTypography}
           >
             {String(name)}
           </Typography>

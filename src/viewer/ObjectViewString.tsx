@@ -1,6 +1,7 @@
 import Typography from '@mui/material/Typography';
 import { memo } from 'react';
 import { ObjectViewURL } from './ObjectViewURL';
+import { codeTypography } from '#/theme';
 
 export type ObjectViewStringProps = {
   value: string;
@@ -20,7 +21,7 @@ export const ObjectViewString = memo<ObjectViewStringProps>(({ value }) => (
     <ObjectViewURL value={value} /> :
     <Typography
       component="span"
-      fontFamily="monospace"
+      style={codeTypography}
       color="primary"
       sx={{ whiteSpace: 'pre-wrap' }}
     >

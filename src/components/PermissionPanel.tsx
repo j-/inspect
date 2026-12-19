@@ -3,6 +3,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import Box from '@mui/material/Box';
 import { useMemo, useState, type FC, type ReactNode } from 'react';
+import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { queryPermission } from '#/permissions';
 import { reactive } from '#/resource';
@@ -51,16 +52,11 @@ export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name, heading, c
   const panel = (
     <ObjectViewerPanel
       id={id}
-      heading={heading ? (
-        <Box component="span" sx={{ display: 'flex', alignItems: 'start' }}>
+      heading={(
+        <Box component="span" sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
           {indicator}
-          {heading}
+          {heading ?? <CodeHeading><ObjectViewString value={name} /> permission</CodeHeading>}
         </Box>
-      ) : (
-        <>
-          {indicator}
-          <ObjectViewString value={name} /> permission
-        </>
       )}
       resource={resource}
     />
