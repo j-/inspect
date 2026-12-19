@@ -1,1 +1,0 @@
-import{j as e}from"./main-Bazp5DF7.js";import{u as r}from"./useLocation-B_4nknuB.js";import{O as t}from"./ObjectViewerPanel-XfjWQkIE.js";import{e as n}from"./resource---4lg9Y8.js";function s(){const{pathname:o}=r();return e.jsx(t,{id:o,heading:"window.viewport",name:"window.viewport",resource:n(()=>window.viewport)})}export{s as component};

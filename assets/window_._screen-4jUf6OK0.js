@@ -1,1 +1,0 @@
-import{j as o}from"./main-Bazp5DF7.js";import{u as n}from"./useLocation-B_4nknuB.js";import{O as r}from"./ObjectViewerPanel-XfjWQkIE.js";import{e as t}from"./resource---4lg9Y8.js";function c(){const{pathname:e}=n();return o.jsx(r,{id:e,heading:"window.screen",name:"window.screen",resource:t(()=>window.screen)})}export{c as component};

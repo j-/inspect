@@ -1,0 +1,1 @@
+import{j as o}from"./main-BN3vCVy6.js";import{D as t}from"./DeviceApiInspector-nIcPXhic.js";import"./useLocation-CDB-RKBy.js";import"./CallHeading-mOU5L132.js";import"./ObjectViewerPanel-Ds9eUH7L.js";import"./PermissionPanel-D36kcAJe.js";import"./resource---4lg9Y8.js";function a(){return o.jsx(t,{api:"hid"})}export{a as component};

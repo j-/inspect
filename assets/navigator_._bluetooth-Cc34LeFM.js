@@ -1,1 +1,0 @@
-import{j as o}from"./main-Bazp5DF7.js";import{D as t}from"./DeviceApiInspector-i8xc3WtC.js";import"./useLocation-B_4nknuB.js";import"./CallHeading-nvQbaOs3.js";import"./ObjectViewerPanel-XfjWQkIE.js";import"./PermissionPanel-DK552SQ9.js";import"./resource---4lg9Y8.js";function u(){return o.jsx(t,{api:"bluetooth"})}export{u as component};
