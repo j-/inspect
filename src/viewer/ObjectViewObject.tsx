@@ -129,13 +129,9 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({
                   isComplex(property.value, complexTypes) ? <ObjectViewComplex value={property.value} /> :
                   renderValue(property.value, key)
                 }
-              </Box>,
 
-              i < arr.length - 1 ? (
-                <ObjectSymbol key={i + ','}>
-                  {','}
-                </ObjectSymbol>
-              ) : null,
+                {i < arr.length - 1 && <ObjectSymbol>{','}</ObjectSymbol>}
+              </Box>,
 
               comment ? (
                 <Typography

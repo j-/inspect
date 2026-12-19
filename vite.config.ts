@@ -12,6 +12,22 @@ const config = defineConfig({
     // Bundle Router Core so Rollup can tree-shake TanStack Start's re-exports.
     noExternal: ['@tanstack/router-core'],
   },
+  environments: {
+    client: {
+      build: {
+        rollupOptions: {
+          output: {
+            onlyExplicitManualChunks: true,
+            manualChunks(id) {
+              if (id === '\0commonjsHelpers.js' || /\/node_modules\/(?:react|react-dom|scheduler)\//.test(id)) {
+                return 'react-runtime';
+              }
+            },
+          },
+        },
+      },
+    },
+  },
   test: {
     testTransformMode: { ssr: ['**/*.test.tsx'] },
   },

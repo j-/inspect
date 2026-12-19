@@ -5,7 +5,7 @@ import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import TextField from '@mui/material/TextField';
+import OutlinedInput from '@mui/material/OutlinedInput';
 import Typography from '@mui/material/Typography';
 import { useMatchRoute, useRouter } from '@tanstack/react-router';
 import { useMemo, type FC } from 'react';
@@ -77,21 +77,17 @@ export const MenuConnected: FC<MenuConnectedProps> = ({ query, onQueryChange, on
           borderColor: 'divider',
         }}
       >
-        <TextField
+        <OutlinedInput
           type="search"
           size="small"
           placeholder="Search APIs"
           fullWidth
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          slotProps={{
-            htmlInput: { 'aria-label': 'Search APIs' },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>
-              ),
-            },
-          }}
+          inputProps={{ 'aria-label': 'Search APIs' }}
+          startAdornment={(
+            <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>
+          )}
         />
         {onClose && (
           <IconButton size="small" aria-label="Close navigation" onClick={onClose}>

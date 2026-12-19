@@ -229,7 +229,15 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
       )}
 
       {(isSuccess || promiseStatus) && (
-        <Box sx={{ lineHeight: '1.2em', ...codeTypography }}>
+        <Box
+          sx={{
+            lineHeight: '1.2em',
+            minWidth: 0,
+            overflowX: 'auto',
+            overscrollBehaviorX: 'contain',
+            ...codeTypography,
+          }}
+        >
           <ErrorBoundary
             key={viewerKey}
             fallbackRender={({ error }) => (
@@ -275,6 +283,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   filterKeys,
   getComment,
   useGetThisObject,
+  sx = [],
   ...props
 }) => {
   const panelHeading = heading && (
@@ -321,7 +330,13 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   );
 
   return (
-    <Paper sx={{ p: 2 }} {...props}>
+    <Paper
+      {...props}
+      sx={[
+        { p: 2, minWidth: 0, maxWidth: '100%', overflowWrap: 'anywhere' },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
       {collapsible && panelHeading ? (
         <Box component="details" sx={{ '&[open] > summary > svg': { transform: 'rotate(180deg)' } }}>
           <Box
