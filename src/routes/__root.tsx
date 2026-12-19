@@ -1,15 +1,12 @@
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import fontsourceVariableRobotoCss from '@fontsource-variable/roboto?url';
-import Box from '@mui/material/Box';
 import CssBaseline from '@mui/material/CssBaseline';
-import Paper from '@mui/material/Paper';
-import Stack from '@mui/material/Stack';
 import { ThemeProvider } from '@mui/material/styles';
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
-import { MenuConnected } from '#/components/MenuConnected';
+import { AppLayout } from '#/components/AppLayout';
 import { theme } from '#/theme';
 
 export const Route = createRootRoute({
@@ -50,35 +47,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <ThemeProvider theme={theme}>
             <CssBaseline />
 
-            <Stack
-              component="main"
-              gap={4}
-              direction={{
-                sm: 'column',
-                lg: 'row',
-              }}
-              sx={{
-                m: 4,
-              }}
-            >
-              <Paper
-                sx={(theme) => ({
-                  p: 2,
-                  maxWidth: '60ch',
-                  alignSelf: 'start',
-                  [theme.breakpoints.up('lg')]: {
-                    position: 'sticky',
-                    top: theme.spacing(4),
-                  },
-                })}
-              >
-                <MenuConnected />
-              </Paper>
-
-              <Box flex={1}>
-                {children}
-              </Box>
-            </Stack>
+            <AppLayout>{children}</AppLayout>
           </ThemeProvider>
         </CacheProvider>
 

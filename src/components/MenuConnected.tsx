@@ -1,47 +1,137 @@
+import CloseIcon from '@mui/icons-material/Close';
+import SearchIcon from '@mui/icons-material/Search';
 import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useMatchRoute, useRouter } from '@tanstack/react-router';
 import { useMemo, type FC } from 'react';
 import { AppLink } from './AppLink';
 
-export const MenuConnected: FC = () => {
-  const { routesById } = useRouter();
+type MenuConnectedProps = {
+  query: string;
+  onQueryChange: (query: string) => void;
+  onClose?: () => void;
+};
 
+const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const matchesSubsequence = (name: string, term: string) => {
+  let index = 0;
+  for (const character of term) {
+    const match = name.indexOf(character, index);
+    if (match < 0) return false;
+    index = match + 1;
+  }
+  return true;
+};
+
+const matchRank = (name: string, query: string, terms: string[]) => {
+  if (name === query) return 0;
+  if (name.includes(query)) return 1;
+  if (terms.every((term) => name.includes(term))) return 2;
+  if (terms.every((term) => matchesSubsequence(name, term))) return 3;
+  return Infinity;
+};
+
+export const MenuConnected: FC<MenuConnectedProps> = ({ query, onQueryChange, onClose }) => {
+  const { routesById } = useRouter();
   const matchRoute = useMatchRoute();
 
   const allPaths = useMemo(() => {
     const allRoutes = Object.values(routesById);
-    const allPaths = new Set(allRoutes.map((route) => route.fullPath));
-    return allPaths;
+    return [...new Set(allRoutes.map((route) => route.fullPath))];
   }, [routesById]);
 
+  const shownPaths = useMemo(() => {
+    const terms = query.split(/\s+/).map(normalize).filter(Boolean);
+    if (terms.length === 0) return allPaths;
+
+    const normalizedQuery = terms.join('');
+    return allPaths
+      .map((path) => ({ path, rank: matchRank(normalize(path), normalizedQuery, terms) }))
+      .filter(({ rank }) => Number.isFinite(rank))
+      .sort((a, b) => a.rank - b.rank)
+      .map(({ path }) => path);
+  }, [allPaths, query]);
+
   return (
-    <Box component="ul" sx={{ listStyleType: 'disc', pl: 2, m: 0 }}>
-      {[...allPaths].map((path) => (
-        <Box component="li" key={path}>
-          <AppLink
-            to={path}
-            sx={[
-              {
-                display: 'block',
-                textDecoration: 'none',
-                '&:hover': {
-                  backgroundColor: 'action.hover',
+    <Box component="nav" aria-label="Inspector routes">
+      <Box
+        sx={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.5,
+          p: 1,
+          bgcolor: 'background.paper',
+          borderBottom: 1,
+          borderColor: 'divider',
+        }}
+      >
+        <TextField
+          type="search"
+          size="small"
+          placeholder="Search APIs"
+          fullWidth
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          slotProps={{
+            htmlInput: { 'aria-label': 'Search APIs' },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>
+              ),
+            },
+          }}
+        />
+        {onClose && (
+          <IconButton size="small" aria-label="Close navigation" onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
+        )}
+      </Box>
+      <List dense sx={{ px: 1 }}>
+        {shownPaths.map((path) => (
+          <ListItem key={path} disablePadding>
+            <AppLink
+              to={path}
+              onClick={onClose}
+              sx={[
+                {
+                  display: 'block',
+                  width: '100%',
+                  py: 0.5,
+                  px: 1,
+                  borderRadius: 1,
+                  fontSize: '0.875rem',
+                  lineHeight: 1.35,
+                  letterSpacing: '-0.015em',
+                  textDecoration: 'none',
+                  overflowWrap: 'anywhere',
+                  '&:hover': { bgcolor: 'action.hover' },
                 },
-                borderRadius: 1,
-                px: 0.5,
-              },
-              matchRoute({ to: path, fuzzy: true }) && {
-                backgroundColor: 'action.selected',
-                '&:hover': {
-                  backgroundColor: 'action.selected',
+                Boolean(matchRoute({ to: path, fuzzy: true })) && {
+                  bgcolor: 'action.selected',
+                  '&:hover': { bgcolor: 'action.selected' },
                 },
-              },
-            ]}
-          >
-            {path}
-          </AppLink>
-        </Box>
-      ))}
+              ]}
+            >
+              {path}
+            </AppLink>
+          </ListItem>
+        ))}
+      </List>
+      {shownPaths.length === 0 && (
+        <Typography role="status" variant="body2" color="text.secondary" sx={{ px: 2 }}>
+          No matching APIs
+        </Typography>
+      )}
     </Box>
   );
 };
