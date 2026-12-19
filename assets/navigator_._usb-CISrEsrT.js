@@ -1,1 +1,0 @@
-import{j as o}from"./main-BUY3N8r_.js";import{D as t}from"./DeviceApiInspector-BbPYhSUs.js";import"./useLocation-Dpi7Rkg5.js";import"./CallHeading-CDqYNAt-.js";import"./ObjectViewerPanel-fAdAnucd.js";import"./PermissionPanel-DD60L4-F.js";import"./resource---4lg9Y8.js";function u(){return o.jsx(t,{api:"usb"})}export{u as component};
