@@ -1,1 +1,0 @@
-import{j as o,C as a}from"./main-BN3vCVy6.js";import{u as r}from"./useLocation-CDB-RKBy.js";import{O as t}from"./ObjectViewerPanel-Ds9eUH7L.js";import{e as n}from"./resource---4lg9Y8.js";function c(){const{pathname:e}=r();return o.jsx(t,{id:e,heading:o.jsx(a,{code:["navigator"]}),name:"navigator",resource:n(()=>navigator)})}export{c as component};

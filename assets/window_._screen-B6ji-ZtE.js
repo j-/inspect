@@ -1,1 +1,0 @@
-import{j as e,C as n}from"./main-BN3vCVy6.js";import{u as r}from"./useLocation-CDB-RKBy.js";import{O as t}from"./ObjectViewerPanel-Ds9eUH7L.js";import{e as s}from"./resource---4lg9Y8.js";function c(){const{pathname:o}=r();return e.jsx(t,{id:o,heading:e.jsx(n,{code:["window.",["screen","property"]]}),name:"window.screen",resource:s(()=>window.screen)})}export{c as component};
