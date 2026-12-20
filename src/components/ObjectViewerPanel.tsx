@@ -10,6 +10,7 @@ import { ClientOnly } from '@tanstack/react-router';
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FC,
@@ -34,7 +35,7 @@ export type ObjectViewerPanelProps = Omit<PaperProps, 'resource'> & {
   name?: string;
   resource?: Resource;
   result?: { value: unknown } | { error: unknown };
-  actions?: ActionSectionProps[];
+  actions?: ActionSectionProps[] | ((value: unknown) => ActionSectionProps[]);
   onClear?: () => void;
   defaultIsExpanded?: IsExpandedFunction;
   filterKeys?: FilterKeysPredicate;
@@ -141,6 +142,11 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
   const isPending = state.status === 'pending';
   const isSuccess = state.status === 'success';
   const isError = state.status === 'error';
+  const resourceValue = isSuccess ? state.value : undefined;
+  const resolvedActions = useMemo(() => {
+    if (typeof actions !== 'function') return actions;
+    return isSuccess ? actions(resourceValue) : undefined;
+  }, [actions, isSuccess, resourceValue]);
   const promiseStatus = state.status !== 'idle' && state.fromPromise
     ? isPending ? 'pending' : isError ? 'rejected' : 'fulfilled'
     : undefined;
@@ -257,13 +263,13 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
         </Box>
       )}
 
-      {actions && (resource == null || state.status === 'success') && (
-        <Stack gap={1}>
-          {actions.map((action, index) => (
+      {resolvedActions && resolvedActions.length > 0 && (resource == null || isSuccess) && (
+        <Stack key={viewerKey} gap={1}>
+          {resolvedActions.map((action, index) => (
             <ActionSection
               key={index}
               {...action}
-              resourceValue={state.status === 'success' ? state.value : undefined}
+              resourceValue={resourceValue}
             />
           ))}
         </Stack>

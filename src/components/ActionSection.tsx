@@ -9,12 +9,14 @@ import { ObjectViewerPanel } from './ObjectViewerPanel';
 export type ActionSectionProps = {
   buttonProps: ButtonProps;
   resource: (value: unknown) => Resource;
+  actions?: ActionSectionProps[];
 };
 
 export const ActionSection: FC<ActionSectionProps & { resourceValue?: unknown }> = ({
   buttonProps,
   resource,
   resourceValue,
+  actions,
 }) => {
   const id = useId();
   const [show, setShow] = useState(false);
@@ -42,6 +44,7 @@ export const ActionSection: FC<ActionSectionProps & { resourceValue?: unknown }>
         <ObjectViewerPanel
           id={id}
           resource={resolvedResource}
+          actions={actions}
           elevation={0}
           sx={{
             p: 1,
