@@ -1,0 +1,28 @@
+import Box from '@mui/material/Box';
+import type { FC } from 'react';
+
+type PanelErrorProps = {
+  error: unknown;
+  operation?: string;
+};
+
+const describeException = (error: unknown) => {
+  try {
+    if (error instanceof Error || error instanceof DOMException) {
+      return { name: String(error.name), message: String(error.message) };
+    }
+    return { name: 'Thrown', message: String(error) };
+  } catch {
+    return { name: 'Thrown', message: 'Could not display thrown value' };
+  }
+};
+
+export const PanelError: FC<PanelErrorProps> = ({ error, operation }) => {
+  const { name, message } = describeException(error);
+  return (
+    <Box role="alert" color="error.main">
+      {operation && <><code>{operation}</code> failed. </>}
+      <strong>{name}:</strong>{' '}{message}
+    </Box>
+  );
+};
