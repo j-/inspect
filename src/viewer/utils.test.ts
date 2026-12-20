@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -167,6 +168,63 @@ describe('allKeys', () => {
 });
 
 describe('orderedKeys', () => {
+  it('filters built-in methods from objects and functions in another realm', () => {
+    const { plain, fn } = runInNewContext('({ plain: { answer: 42 }, fn: function run() {} })');
+    expect(fn).not.toBeInstanceOf(Function);
+    expect(orderedKeys(plain)).toEqual(values('answer'));
+    expect(orderedKeys(fn)).toEqual([]);
+    expect(orderedKeys(fn.apply)).toEqual([]);
+  });
+
+  it('still filters foreign intrinsics if their constructors are shadowed', () => {
+    const fn = runInNewContext(`
+      const hidden = { get() { throw new Error('unexpected read'); } };
+      Object.defineProperty(Object.prototype, 'constructor', hidden);
+      Object.defineProperty(Function.prototype, 'constructor', hidden);
+      Object.defineProperty(Function.prototype, 'extra', { value: 42 });
+      () => {}
+    `);
+    expect(orderedKeys(fn)).toEqual([{ key: 'extra', kind: 'value', own: false, enumerable: false }]);
+  });
+
+  it('keeps foreign inherited overrides, accessors and symbol keys without reading them', () => {
+    const object = runInNewContext(`
+      class Example {
+        get constructorName() { throw new Error('unexpected read'); }
+        toString() { return 'custom'; }
+        [Symbol.iterator]() {}
+      }
+      new Example()
+    `);
+    expect(orderedKeys(object)).toEqual([
+      { key: 'constructorName', kind: 'get', own: false, enumerable: false },
+      { key: Symbol.iterator, kind: 'value', own: false, enumerable: false },
+      { key: 'toString', kind: 'value', own: false, enumerable: false },
+    ]);
+  });
+
+  it('keeps custom properties on a foreign function and its parent class', () => {
+    const child = runInNewContext(`
+      class Parent { static bind() {} }
+      class Child extends Parent { static detail = 42; }
+      Child
+    `);
+    expect(orderedKeys(child)).toEqual([
+      ...values('detail'),
+      { key: 'bind', kind: 'value', own: false, enumerable: false },
+    ]);
+  });
+
+  it('preserves overrides on custom null-prototype objects without reading constructor accessors', () => {
+    let reads = 0;
+    const prototype = Object.create(null, {
+      constructor: { get() { reads++; } },
+      toString: { value: () => 'custom' },
+    });
+    expect(ownKeysProto(Object.create(prototype))).toEqual(['toString']);
+    expect(reads).toBe(0);
+  });
+
   it('returns an empty array for an empty null-prototype object', () => {
     expect(orderedKeys(Object.create(null))).toEqual([]);
   });

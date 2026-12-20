@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import type { FC } from 'react';
+import { isError } from '#/viewer/builtins';
 
 type PanelErrorProps = {
   error: unknown;
@@ -8,7 +9,7 @@ type PanelErrorProps = {
 
 const describeException = (error: unknown) => {
   try {
-    if (error instanceof Error || error instanceof DOMException) {
+    if (isError(error)) {
       return { name: String(error.name), message: String(error.message) };
     }
     return { name: 'Thrown', message: String(error) };

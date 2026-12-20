@@ -1,3 +1,7 @@
+import { isDOMReference } from './builtins';
+
+export { isDate, isError, isMap, isObject, isRegExp, isSet } from './builtins';
+
 export const isNull = (value: unknown): value is null =>
   value === null;
 
@@ -19,9 +23,6 @@ export const isBigInt = (value: unknown): value is bigint =>
 export const isArray = (value: unknown): value is unknown[] =>
   Array.isArray(value);
 
-export const isError = (value: unknown): value is Error =>
-  value instanceof Error;
-
 // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
 export const isFunction = (value: unknown): value is Function =>
   typeof value === 'function';
@@ -42,42 +43,17 @@ export const getName = (value: unknown, defaultName = 'Object') => {
 
 export const getErrorName = (err: unknown) => getName(err, 'Error');
 
-export const isMap = (value: unknown): value is Map<unknown, unknown> =>
-  value instanceof Map;
-
-export const isSet = (value: unknown): value is Set<unknown> =>
-  value instanceof Set;
-
 export const isSymbol = (value: unknown): value is symbol =>
   typeof value === 'symbol';
 
-export const isObject = (value: unknown): value is object =>
-  typeof value === 'object' && value !== null;
-
 export const isComplex = (value: unknown): boolean =>
-  getName(value) === 'FiberNode' ||
-  [
-    globalThis.CSSStyleSheet,
-    globalThis.Document,
-    globalThis.Element,
-    globalThis.HTMLAllCollection,
-    globalThis.HTMLCollection,
-    globalThis.Node,
-    globalThis.NodeList,
-    globalThis.Window,
-  ].some((cls) => typeof cls === 'function' && value instanceof cls);
+  getName(value) === 'FiberNode' || isDOMReference(value);
 
 export const isNaN = (value: unknown): value is typeof NaN =>
   typeof value === 'number' && globalThis.isNaN(value);
 
 export const isInfinity = (value: unknown): value is typeof Infinity =>
   typeof value === 'number' && (value === Infinity || value === -Infinity);
-
-export const isDate = (value: unknown): value is Date =>
-  value instanceof Date;
-
-export const isRegExp = (value: unknown): value is RegExp =>
-  value instanceof RegExp;
 
 export const forInKeys = (obj: object): string[] => {
   const keys: string[] = [];
@@ -92,9 +68,9 @@ export const ownKeys = (obj: object) => Reflect.ownKeys(obj);
 // Always uninteresting, even if overridden (e.g. every class's own constructor).
 const ALWAYS_NOISE_KEYS = ['constructor'];
 
-// Members every plain object inherits from Object.prototype; uninteresting
-// unless a more specific prototype has overridden them with its own value.
-const OBJECT_PROTOTYPE_NOISE_KEYS = [
+// Filter these keys only on the built-in prototypes. Subclasses and instances
+// can override them, and either prototype can have extra application properties.
+const OBJECT_PROTOTYPE_NOISE_KEYS = new Set<PropertyKey>([
   '__proto__',
   '__defineGetter__',
   '__defineSetter__',
@@ -106,16 +82,43 @@ const OBJECT_PROTOTYPE_NOISE_KEYS = [
   'toLocaleString',
   'toString',
   'valueOf',
-];
+]);
+
+const FUNCTION_PROTOTYPE_NOISE_KEYS = new Set<PropertyKey>([
+  'length', 'name', 'arguments', 'caller', 'apply', 'bind', 'call', 'toString', Symbol.hasInstance,
+]);
+
+const prototypeNoiseKeys = (prototype: object) => {
+  if (prototype === Object.prototype) return OBJECT_PROTOTYPE_NOISE_KEYS;
+  if (prototype === Function.prototype) return FUNCTION_PROTOTYPE_NOISE_KEYS;
+
+  // Built-in methods inherit from their own realm's Function.prototype, which
+  // in turn inherits from Object.prototype. Neither lookup needs a constructor.
+  if (typeof prototype === 'function') {
+    const hasInstance = Object.getOwnPropertyDescriptor(prototype, Symbol.hasInstance)?.value;
+    if (typeof hasInstance === 'function' && Object.getPrototypeOf(hasInstance) === prototype) {
+      return FUNCTION_PROTOTYPE_NOISE_KEYS;
+    }
+  } else if (Object.getPrototypeOf(prototype) === null) {
+    for (const key of OBJECT_PROTOTYPE_NOISE_KEYS) {
+      const method = Object.getOwnPropertyDescriptor(prototype, key)?.value;
+      if (typeof method !== 'function') continue;
+      const functionPrototype = Object.getPrototypeOf(method);
+      if (functionPrototype && Object.getPrototypeOf(functionPrototype) === prototype) {
+        return OBJECT_PROTOTYPE_NOISE_KEYS;
+      }
+    }
+  }
+};
 
 export const ownKeysProto = (obj: object): PropertyKey[] => {
   const keys = new Set<PropertyKey>();
   try {
     for (let prototype = Object.getPrototypeOf(obj); prototype; prototype = Object.getPrototypeOf(prototype)) {
-      if (prototype === Function.prototype) continue;
+      const noiseKeys = prototypeNoiseKeys(prototype);
       for (const key of ownKeys(prototype)) {
         if (ALWAYS_NOISE_KEYS.includes(String(key))) continue;
-        if (prototype === Object.prototype && OBJECT_PROTOTYPE_NOISE_KEYS.includes(String(key))) continue;
+        if (noiseKeys?.has(key)) continue;
         keys.add(key);
       }
     }
@@ -207,7 +210,7 @@ export const isPrimaryKey = (descriptor: KeyDescriptor): boolean => (
 );
 
 export const orderedKeys = (obj: object): KeyDescriptor[] => {
-  const excludedKeys = obj instanceof Function ? EXCLUDED_FUNCTION_KEYS : null;
+  const excludedKeys = isFunction(obj) ? EXCLUDED_FUNCTION_KEYS : null;
   const all = allKeys(obj)
     .filter((key) => !excludedKeys?.has(String(key)))
     .flatMap((key) => describeKey(obj, key));

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { runInNewContext } from 'node:vm';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
@@ -18,9 +19,7 @@ it('preserves synchronous exception names and leaves rejected Promises inspectab
     .mockImplementationOnce(() => { throw new TypeError('invalid input'); })
     .mockImplementationOnce(() => { throw error; })
     .mockRejectedValueOnce(error);
-  const { container } = render(
-    <ObjectViewerPanel id="errors" resource={lazy(evaluate)} filterKeys={(_, _path, key) => key === 'message'} />,
-  );
+  const { container } = render(<ObjectViewerPanel id="errors" resource={lazy(evaluate)} />);
 
   click('Evaluate');
   expect(container.textContent).toContain('TypeError: invalid input');
@@ -30,7 +29,16 @@ it('preserves synchronous exception names and leaves rejected Promises inspectab
   await act(async () => { click('Re-evaluate'); });
   expect(screen.getByText('Promise(rejected):')).toBeTruthy();
   expect(document.getElementById('error.message')).toBeTruthy();
-  expect(document.getElementById('error.name')).toBeNull();
+  expect(document.getElementById('error.name')).toBeTruthy();
+  expect(document.getElementById('error.code')).toBeTruthy();
+  expect(document.getElementById('error.toString.apply')).toBeNull();
+});
+
+it('preserves the name and message of a synchronous error from another realm', () => {
+  const error = runInNewContext('new TypeError("invalid input")');
+  expect(error).not.toBeInstanceOf(Error);
+  render(<ObjectViewerPanel id="foreign-error" result={{ error }} />);
+  expect(screen.getByRole('alert').textContent).toBe('TypeError: invalid input');
 });
 
 it('handles supplied values and errors without adding evaluation controls', () => {

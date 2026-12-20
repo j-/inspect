@@ -135,7 +135,7 @@ export const ObjectView: FC = () => {
     return <ObjectViewSet value={value} renderValue={renderChild('set')} />;
   }
 
-  if (isComplex(value) && thisPath.length > 0) {
+  if (thisPath.length > 0 && isComplex(value)) {
     return (
       <ObjectViewComplex value={value} />
     );
