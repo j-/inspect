@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lazyReactive } from '#/resource';
 import { ObjectViewPromise } from '#/viewer/ObjectViewPromise';
+import { ObjectViewString } from '#/viewer/ObjectViewString';
 import { Viewer } from '#/viewer/Viewer';
 
 afterEach(cleanup);
@@ -17,6 +18,21 @@ const deferred = () => {
   });
   return { promise, resolve, reject };
 };
+
+describe('string literals', () => {
+  it.each([
+    ['', '""'],
+    ['a', '"a"'],
+    ['end  ', 'd  "'],
+    ['say "hi"', '\\""'],
+    ['hello 👋🏽', '👋🏽"'],
+    ['https://example.com/', '/"'],
+  ])('keeps the closing quote attached without changing %j', (value, ending) => {
+    const { container } = render(<ObjectViewString value={value} />);
+    expect(container.textContent).toBe(JSON.stringify(value));
+    expect(screen.getByText(ending, { collapseWhitespace: false }).style.whiteSpace).toBe('pre');
+  });
+});
 
 describe('live inspection', () => {
   it('refreshes a lazy result on events without calling its API again', async () => {
