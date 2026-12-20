@@ -7,34 +7,23 @@ import Stack from '@mui/material/Stack';
 import { ThemeProvider } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import { ClientOnly } from '@tanstack/react-router';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FC,
-  type ReactNode,
-} from 'react';
+import { useMemo, type FC, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ActionSection, type ActionSectionProps } from './ActionSection';
+import { useResourceEvaluation } from './useResourceEvaluation';
 import type { Resource, ResourceState } from '#/resource';
 import { codeTheme, codeTypography } from '#/theme';
 import { ObjectViewPromiseStatus } from '#/viewer/ObjectViewPromise';
-import { observePromise } from '#/viewer/observePromise';
 import type { FilterKeysPredicate, IsExpandedFunction } from '#/viewer/types';
 import type { PathCommentFunction } from '#/viewer/types';
 import { Viewer } from '#/viewer/Viewer';
 
 const panelHeadingFontSize = { xs: '0.875rem', sm: '1rem' };
 
-export type ObjectViewerPanelProps = Omit<PaperProps, 'resource'> & {
+type PanelContentProps = {
   id: string;
-  heading?: ReactNode;
-  collapsible?: boolean;
   name?: string;
-  resource?: Resource;
-  result?: { value: unknown } | { error: unknown };
+  result?: { value: unknown } | { error: unknown } | ResourceState;
   actions?: ActionSectionProps[] | ((value: unknown) => ActionSectionProps[]);
   onClear?: () => void;
   defaultIsExpanded?: IsExpandedFunction;
@@ -43,11 +32,47 @@ export type ObjectViewerPanelProps = Omit<PaperProps, 'resource'> & {
   useGetThisObject?: () => unknown;
 };
 
-const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
+export type ObjectViewerPanelProps = Omit<PaperProps, 'resource'> & PanelContentProps & {
+  heading?: ReactNode;
+  collapsible?: boolean;
+  resource?: Resource;
+};
+
+type ResourceContentProps = PanelContentProps & { resource: Resource };
+
+const ResourceContent: FC<ResourceContentProps> = ({ resource, ...props }) => {
+  const { state, viewerKey, evaluate } = useResourceEvaluation(resource);
+  return (
+    <PanelContent
+      {...props}
+      result={props.result ?? state}
+      viewerKey={viewerKey}
+      onEvaluate={() => void evaluate(resource)}
+      label={resource.label}
+    />
+  );
+};
+
+const getPanelState = (result: PanelContentProps['result']) => {
+  if (!result) return { status: 'idle' } as const;
+  if ('status' in result) return result;
+  if ('error' in result) return { status: 'error', error: result.error, fromPromise: false } as const;
+  return { status: 'success', value: result.value, fromPromise: false } as const;
+};
+
+type PanelControls = {
+  viewerKey?: number;
+  onEvaluate?: () => void;
+  label?: string;
+};
+
+const PanelContent: FC<PanelContentProps & PanelControls> = ({
   id,
   name,
-  resource,
   result,
+  viewerKey,
+  onEvaluate,
+  label,
   actions,
   onClear,
   defaultIsExpanded,
@@ -55,100 +80,16 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
   getComment,
   useGetThisObject,
 }) => {
-  const [resourceState, setState] = useState<ResourceState>(() =>
-    resource?.autoEvaluate ? { status: 'pending' } : { status: 'idle' },
-  );
-  const [viewerKey, setViewerKey] = useState(0);
-  const evaluationRef = useRef<symbol | null>(null);
-  const valueCleanupRef = useRef<(() => void) | undefined>(undefined);
-  const doEvaluateRef = useRef<((remount?: boolean) => Promise<void>) | undefined>(undefined);
-
-  // Keep the current viewer visible during background updates so its
-  // expansion and hover state survive refreshes.
-  const doEvaluate = useCallback(async (remount = true) => {
-    if (!resource) return;
-    const evaluation = Symbol();
-    evaluationRef.current = evaluation;
-
-    // Tear down any subscription attached to the previous value.
-    valueCleanupRef.current?.();
-    valueCleanupRef.current = undefined;
-
-    try {
-      const result = resource.evaluate();
-      const observation = observePromise(result);
-      if (observation && remount) setState({ status: 'pending', fromPromise: true });
-      const settlement = observation && await observation;
-
-      if (evaluation !== evaluationRef.current) return;
-      if (settlement?.status === 'rejected') {
-        setState({ status: 'error', error: settlement.result, fromPromise: true, evaluatedAt: Date.now() });
-        return;
-      }
-      const value = settlement ? settlement.result : result;
-
-      if (resource.createValueSubscription) {
-        // Create a stable wrapper so removeEventListener can match the same ref.
-        const trigger = () => doEvaluateRef.current?.(false);
-        const refresh = () => {
-          if (evaluation === evaluationRef.current) setState((current) => ({ ...current }));
-        };
-        valueCleanupRef.current = resource.createValueSubscription(value, trigger, refresh);
-      }
-
-      setState({ status: 'success', value, fromPromise: !!settlement, evaluatedAt: Date.now() });
-      if (remount) setViewerKey((k) => k + 1);
-    } catch (error) {
-      if (evaluation !== evaluationRef.current) return;
-      setState({ status: 'error', error, evaluatedAt: Date.now() });
-    }
-  }, [resource]);
-
-  // Keep the ref in sync so value-subscription triggers always call the latest
-  // version of doEvaluate (important if resource ever changes).
-  useEffect(() => {
-    doEvaluateRef.current = doEvaluate;
-  }, [doEvaluate]);
-
-  // Tear down the value subscription when the component unmounts.
-  useEffect(() => {
-    return () => {
-      evaluationRef.current = null;
-      valueCleanupRef.current?.();
-    };
-  }, []);
-
-  // Manual re-evaluation — shows the pending state first, then evaluates.
-  // Not called from effects.
-  const runEvaluate = useCallback(() => {
-    setState({ status: 'pending' });
-    void doEvaluate();
-  }, [doEvaluate]);
-
-  useEffect(() => {
-    if (resource?.autoEvaluate) {
-      // State is already initialized to 'pending'. Schedule via queueMicrotask
-      // so setState isn't called synchronously within the effect body.
-      queueMicrotask(() => void doEvaluate());
-    }
-    return resource?.createSubscription?.(() => void doEvaluate(false));
-  }, [doEvaluate, resource]);
-
-  const state = result
-    ? 'error' in result
-      ? { ...result, status: 'error' as const, fromPromise: false }
-      : { ...result, status: 'success' as const, fromPromise: false }
-    : resourceState;
-  const hasResource = resource != null;
+  const state = getPanelState(result);
   const isIdle = state.status === 'idle';
   const isPending = state.status === 'pending';
   const isSuccess = state.status === 'success';
   const isError = state.status === 'error';
   const resourceValue = isSuccess ? state.value : undefined;
   const resolvedActions = useMemo(() => {
-    if (typeof actions !== 'function') return actions;
-    return isSuccess ? actions(resourceValue) : undefined;
-  }, [actions, isSuccess, resourceValue]);
+    if (!isSuccess) return !result && Array.isArray(actions) ? actions : undefined;
+    return typeof actions === 'function' ? actions(resourceValue) : actions;
+  }, [actions, isSuccess, resourceValue, result]);
   const promiseStatus = state.status !== 'idle' && state.fromPromise
     ? isPending ? 'pending' : isError ? 'rejected' : 'fulfilled'
     : undefined;
@@ -166,24 +107,16 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
 
   return (
     <Stack gap={2}>
-      {hasResource && (
+      {(onEvaluate || onClear) && (
         <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-          {isIdle ? (
+          {onEvaluate && (
             <Button
               size="small"
               variant="outlined"
-              onClick={runEvaluate}
-            >
-              {resource.label ?? 'Evaluate'}
-            </Button>
-          ) : (
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={runEvaluate}
+              onClick={onEvaluate}
               disabled={isPending}
             >
-              {resource.label ?? 'Re-evaluate'}
+              {label ?? (isIdle ? 'Evaluate' : 'Re-evaluate')}
             </Button>
           )}
 
@@ -265,7 +198,7 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
         </Box>
       )}
 
-      {resolvedActions && resolvedActions.length > 0 && (resource == null || isSuccess) && (
+      {resolvedActions && resolvedActions.length > 0 && (
         <Stack key={viewerKey} gap={1}>
           {resolvedActions.map((action, index) => (
             <ActionSection
@@ -307,6 +240,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
       {heading}
     </Typography>
   );
+  const contentProps = { id, name, result, actions, onClear, defaultIsExpanded, filterKeys, getComment, useGetThisObject };
   const content = (
     <ErrorBoundary
       fallbackRender={({ error, resetErrorBoundary }) => (
@@ -316,9 +250,9 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
               size="small"
               variant="outlined"
               color="error"
-              onClick={resetErrorBoundary}
+              onClick={resource ? resetErrorBoundary : onClear ?? resetErrorBoundary}
             >
-              {resource?.label ?? 'Re-evaluate'}
+              {resource ? resource.label ?? 'Re-evaluate' : onClear ? 'Clear' : 'Retry'}
             </Button>
           </Stack>
 
@@ -329,18 +263,9 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
       )}
     >
       <ClientOnly>
-        <ObjectViewerPanelInner
-          id={id}
-          name={name}
-          resource={resource}
-          result={result}
-          actions={actions}
-          onClear={onClear}
-          defaultIsExpanded={defaultIsExpanded}
-          filterKeys={filterKeys}
-          getComment={getComment}
-          useGetThisObject={useGetThisObject}
-        />
+        {resource
+          ? <ResourceContent {...contentProps} resource={resource} />
+          : <PanelContent {...contentProps} />}
       </ClientOnly>
     </ErrorBoundary>
   );

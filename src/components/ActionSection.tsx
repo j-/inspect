@@ -2,9 +2,10 @@ import Box from '@mui/material/Box';
 import type { ButtonProps } from '@mui/material/Button';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import { useId, useMemo, useState, type FC } from 'react';
+import { useId, type FC } from 'react';
 import type { Resource } from '../resource';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
+import { useResourceEvaluation } from './useResourceEvaluation';
 
 export type ActionSectionProps = {
   buttonProps: ButtonProps;
@@ -19,11 +20,7 @@ export const ActionSection: FC<ActionSectionProps & { resourceValue?: unknown }>
   actions,
 }) => {
   const id = useId();
-  const [show, setShow] = useState(false);
-  const resolvedResource = useMemo(
-    () => resource(resourceValue),
-    [resource, resourceValue],
-  );
+  const { state, viewerKey, runAction, clear } = useResourceEvaluation();
 
   return (
     <Stack gap={1} width="100%">
@@ -35,22 +32,23 @@ export const ActionSection: FC<ActionSectionProps & { resourceValue?: unknown }>
           size="small"
           onClick={(e) => {
             buttonProps.onClick?.(e);
-            setShow(true);
+            runAction(resource(resourceValue));
           }}
         />
       </Box>
 
-      {show && (
+      {state.status !== 'idle' && (
         <ObjectViewerPanel
+          key={viewerKey}
           id={id}
-          resource={resolvedResource}
+          result={state}
           actions={actions}
           elevation={0}
           sx={{
             p: 1,
             bgcolor: 'grey.50',
           }}
-          onClear={() => setShow(false)}
+          onClear={clear}
         />
       )}
     </Stack>
