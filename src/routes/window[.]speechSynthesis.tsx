@@ -1,0 +1,202 @@
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FC } from 'react';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
+import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { lazy, onEvent } from '#/resource';
+
+const getSpeechSynthesis = () => window.speechSynthesis;
+
+const playbackMethods = ['pause', 'resume', 'cancel'] as const;
+const utteranceEvents = ['start', 'pause', 'resume', 'end', 'error'] as const;
+
+type SpeakPanelProps = {
+  id: string;
+  voices: SpeechSynthesisVoice[];
+  onPlaybackChange: () => void;
+};
+
+type SpeechAttempt = {
+  utterance: SpeechSynthesisUtterance;
+  event?: SpeechSynthesisEvent;
+};
+
+const SpeakPanel: FC<SpeakPanelProps> = ({ id, voices, onPlaybackChange }) => {
+  const voiceListId = useId();
+  const [text, setText] = useState('Hello, world!');
+  const [voiceInput, setVoiceInput] = useState('');
+  const [attempt, setAttempt] = useState<SpeechAttempt | null>(null);
+  const subscriptionsRef = useRef(new Set<AbortController>());
+  const voiceQuery = voiceInput.trim();
+  const voice = voiceQuery === '' ? undefined : (
+    voices.find(({ voiceURI }) => voiceURI === voiceQuery) ?? voices.find(({ name }) => name === voiceQuery)
+  );
+  const voiceIndex = voice ? voices.indexOf(voice) : -1;
+  const latestEvent = attempt?.event;
+
+  useEffect(() => {
+    const subscriptions = subscriptionsRef.current;
+    return () => {
+      for (const subscription of subscriptions) subscription.abort();
+      subscriptions.clear();
+    };
+  }, []);
+
+  const speak = () => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (voice) utterance.voice = voice;
+    const subscription = new AbortController();
+    const subscriptions = subscriptionsRef.current;
+    const unsubscribe = () => {
+      subscription.abort();
+      subscriptions.delete(subscription);
+    };
+    const onUtteranceEvent = (event: SpeechSynthesisEvent) => {
+      setAttempt((current) => current?.utterance === utterance ? { utterance, event } : current);
+      onPlaybackChange();
+      if (event.type === 'end' || event.type === 'error') unsubscribe();
+    };
+    subscriptions.add(subscription);
+    for (const type of utteranceEvents) {
+      utterance.addEventListener(type, onUtteranceEvent, { signal: subscription.signal });
+    }
+
+    try {
+      setAttempt({ utterance });
+      const result = window.speechSynthesis.speak(utterance);
+      onPlaybackChange();
+      return result;
+    } catch (error) {
+      unsubscribe();
+      setAttempt(null);
+      throw error;
+    }
+  };
+
+  return (
+    <Stack gap={1}>
+      <TextField
+        id={id + '/text'}
+        label={<code>text</code>}
+        size="small"
+        multiline
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <TextField
+        id={id + '/voice'}
+        label={<code>voice</code>}
+        size="small"
+        placeholder="Browser default"
+        value={voiceInput}
+        onChange={(event) => setVoiceInput(event.target.value)}
+        helperText={voiceQuery && !voice ? 'No matching voice. speak() will use the browser default.' : undefined}
+        slotProps={{
+          inputLabel: { shrink: true },
+          htmlInput: { list: voiceListId },
+        }}
+      />
+      <datalist id={voiceListId}>
+        {voices.map(({ voiceURI, name, lang }) => (
+          <option key={voiceURI} value={voiceURI} label={`${name} (${lang})`} />
+        ))}
+      </datalist>
+      <ObjectViewerPanel
+        key={JSON.stringify([text, voice?.voiceURI, voiceIndex])}
+        id={id}
+        heading={(
+          <CallHeading receiver="window.speechSynthesis" method="speak">
+            {voice && <CodeFragment code={'\n  Object.assign('} />}
+            <CodeFragment code="new SpeechSynthesisUtterance(" />
+            <CallArgument value={text} />
+            {')'}
+            {voice && (
+              <>
+                <CodeFragment code={', {\n    voice: voices['} />
+                <CallArgument value={voiceIndex} />
+                {'],\n  })\n'}
+              </>
+            )}
+          </CallHeading>
+        )}
+        resource={{ autoEvaluate: false, evaluate: speak, label: 'speak()' }}
+      />
+      {attempt && (
+        <Typography variant="body2" color="text.secondary" role="status">
+          {latestEvent ? (
+            <>
+              {'Utterance event '}<code>{latestEvent.type}</code>
+              {'error' in latestEvent && <> <code>{String(latestEvent.error)}</code></>}
+            </>
+          ) : (
+            <>Waiting for a speech event. Use <code>resume()</code> for paused speech or <code>cancel()</code> to clear a stalled queue.</>
+          )}
+        </Typography>
+      )}
+      {latestEvent && (
+        <ObjectViewerPanel
+          id={id + '/event'}
+          heading="SpeechSynthesisUtterance event"
+          result={{ value: latestEvent }}
+        />
+      )}
+    </Stack>
+  );
+};
+
+const RouteComponent: FC = () => {
+  const { pathname } = useLocation();
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [playback] = useState(() => new EventTarget());
+  const refreshPlayback = useCallback(() => {
+    playback.dispatchEvent(new Event('change'));
+  }, [playback]);
+  const synthesisResource = useMemo(() => onEvent(getSpeechSynthesis, () => playback, 'change'), [playback]);
+  const voicesResource = useMemo(() => onEvent(() => {
+    try {
+      const availableVoices = window.speechSynthesis.getVoices();
+      setVoices(availableVoices);
+      return availableVoices;
+    } catch (error) {
+      setVoices([]);
+      throw error;
+    }
+  }, getSpeechSynthesis, 'voiceschanged'), []);
+
+  return (
+    <Stack gap={4}>
+      <ObjectViewerPanel
+        id={pathname}
+        heading={<CodeHeading code="window.speechSynthesis" />}
+        name="window.speechSynthesis"
+        resource={synthesisResource}
+      />
+      <SpeakPanel id={pathname + '#speak'} voices={voices} onPlaybackChange={refreshPlayback} />
+      {playbackMethods.map((method) => (
+        <ObjectViewerPanel
+          key={method}
+          id={pathname + '#' + method}
+          heading={<CallHeading receiver="window.speechSynthesis" method={method} />}
+          resource={lazy(() => {
+            const result = window.speechSynthesis[method]();
+            refreshPlayback();
+            return result;
+          }, method + '()')}
+        />
+      ))}
+      <ObjectViewerPanel
+        id={pathname + '#getVoices'}
+        heading={<CallHeading code="window.speechSynthesis.getVoices()" />}
+        resource={voicesResource}
+        collapsible
+      />
+    </Stack>
+  );
+};
+
+export const Route = createFileRoute('/window.speechSynthesis')({
+  component: RouteComponent,
+});

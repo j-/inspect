@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WindowDotvisualViewportRouteImport } from './routes/window[.]visualViewport'
 import { Route as WindowDotviewportRouteImport } from './routes/window[.]viewport'
+import { Route as WindowDotspeechSynthesisRouteImport } from './routes/window[.]speechSynthesis'
 import { Route as WindowDotshowOpenFilePickerRouteImport } from './routes/window[.]showOpenFilePicker()'
 import { Route as WindowDotscreenRouteImport } from './routes/window[.]screen'
 import { Route as WindowDotqueryLocalFontsRouteImport } from './routes/window[.]queryLocalFonts()'
@@ -78,6 +79,12 @@ const WindowDotviewportRoute = WindowDotviewportRouteImport.update({
   path: '/window.viewport',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WindowDotspeechSynthesisRoute =
+  WindowDotspeechSynthesisRouteImport.update({
+    id: '/window.speechSynthesis',
+    path: '/window.speechSynthesis',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const WindowDotshowOpenFilePickerRoute =
   WindowDotshowOpenFilePickerRouteImport.update({
     id: '/window.showOpenFilePicker()',
@@ -439,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
   '/window.showOpenFilePicker()': typeof WindowDotshowOpenFilePickerRoute
+  '/window.speechSynthesis': typeof WindowDotspeechSynthesisRoute
   '/window.viewport': typeof WindowDotviewportRoute
   '/window.visualViewport': typeof WindowDotvisualViewportRoute
 }
@@ -499,6 +507,7 @@ export interface FileRoutesByTo {
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
   '/window.showOpenFilePicker()': typeof WindowDotshowOpenFilePickerRoute
+  '/window.speechSynthesis': typeof WindowDotspeechSynthesisRoute
   '/window.viewport': typeof WindowDotviewportRoute
   '/window.visualViewport': typeof WindowDotvisualViewportRoute
 }
@@ -560,6 +569,7 @@ export interface FileRoutesById {
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
   '/window.showOpenFilePicker()': typeof WindowDotshowOpenFilePickerRoute
+  '/window.speechSynthesis': typeof WindowDotspeechSynthesisRoute
   '/window.viewport': typeof WindowDotviewportRoute
   '/window.visualViewport': typeof WindowDotvisualViewportRoute
 }
@@ -622,6 +632,7 @@ export interface FileRouteTypes {
     | '/window.queryLocalFonts()'
     | '/window.screen'
     | '/window.showOpenFilePicker()'
+    | '/window.speechSynthesis'
     | '/window.viewport'
     | '/window.visualViewport'
   fileRoutesByTo: FileRoutesByTo
@@ -682,6 +693,7 @@ export interface FileRouteTypes {
     | '/window.queryLocalFonts()'
     | '/window.screen'
     | '/window.showOpenFilePicker()'
+    | '/window.speechSynthesis'
     | '/window.viewport'
     | '/window.visualViewport'
   id:
@@ -742,6 +754,7 @@ export interface FileRouteTypes {
     | '/window.queryLocalFonts()'
     | '/window.screen'
     | '/window.showOpenFilePicker()'
+    | '/window.speechSynthesis'
     | '/window.viewport'
     | '/window.visualViewport'
   fileRoutesById: FileRoutesById
@@ -803,6 +816,7 @@ export interface RootRouteChildren {
   WindowDotqueryLocalFontsRoute: typeof WindowDotqueryLocalFontsRoute
   WindowDotscreenRoute: typeof WindowDotscreenRoute
   WindowDotshowOpenFilePickerRoute: typeof WindowDotshowOpenFilePickerRoute
+  WindowDotspeechSynthesisRoute: typeof WindowDotspeechSynthesisRoute
   WindowDotviewportRoute: typeof WindowDotviewportRoute
   WindowDotvisualViewportRoute: typeof WindowDotvisualViewportRoute
 }
@@ -821,6 +835,13 @@ declare module '@tanstack/react-router' {
       path: '/window.viewport'
       fullPath: '/window.viewport'
       preLoaderRoute: typeof WindowDotviewportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/window.speechSynthesis': {
+      id: '/window.speechSynthesis'
+      path: '/window.speechSynthesis'
+      fullPath: '/window.speechSynthesis'
+      preLoaderRoute: typeof WindowDotspeechSynthesisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/window.showOpenFilePicker()': {
@@ -1287,6 +1308,7 @@ const rootRouteChildren: RootRouteChildren = {
   WindowDotqueryLocalFontsRoute: WindowDotqueryLocalFontsRoute,
   WindowDotscreenRoute: WindowDotscreenRoute,
   WindowDotshowOpenFilePickerRoute: WindowDotshowOpenFilePickerRoute,
+  WindowDotspeechSynthesisRoute: WindowDotspeechSynthesisRoute,
   WindowDotviewportRoute: WindowDotviewportRoute,
   WindowDotvisualViewportRoute: WindowDotvisualViewportRoute,
 }
