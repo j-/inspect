@@ -38,6 +38,43 @@ it('uses the same descriptors for captured and live properties while preserving 
   expect(live.read(live.keys[0])?.value).toBe(replacement);
 });
 
+it('preserves nested snapshots when the viewer modules reload', async () => {
+  const kind = vi.fn(() => 'file');
+  class Item {
+    get kind() { return kind(); }
+  }
+  const item = new ObjectSnapshot(new Item());
+  const items = new ObjectSnapshot([item]);
+  kind.mockReturnValue('expired');
+
+  vi.resetModules();
+  const { inspectObject: inspectReloaded } = await import('./inspectObject');
+  const { ObjectSnapshot: ReloadedSnapshot } = await import('./ObjectSnapshot');
+  expect(ReloadedSnapshot).not.toBe(ObjectSnapshot);
+
+  const list = inspectReloaded(items);
+  expect(list.name).toBe('Array');
+  expect(list.length).toBe(1);
+  expect(list.keys).toEqual(items.keys);
+  expect(list.read(list.keys[0])?.value).toBe(item);
+
+  const nested = inspectReloaded(item);
+  expect(nested.name).toBe('Item');
+  expect(nested.keys.map(({ key, kind }) => [key, kind])).toEqual([['kind', 'get']]);
+  expect(nested.keys.map(nested.read)).toEqual([{ value: 'file' }]);
+  expect(kind).toHaveBeenCalledTimes(1);
+});
+
+it('inspects ordinary objects with snapshot-like properties normally', () => {
+  const read = vi.fn();
+  const object = { name: 'DataTransfer', keys: [], properties: new Map(), read };
+  const inspection = inspectObject(object);
+
+  expect(inspection.name).toBe('Object');
+  expect(inspection.keys.map(({ key }) => key)).toEqual(['keys', 'name', 'properties', 'read']);
+  expect(read).not.toHaveBeenCalled();
+});
+
 it('restricts Picture-in-Picture properties before applying the viewer filter', () => {
   const history = vi.fn();
   const document = vi.fn();

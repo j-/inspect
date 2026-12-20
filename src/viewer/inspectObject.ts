@@ -23,7 +23,7 @@ export const inspectObject = (
   object: object,
   { path = [], filterKeys, keys }: InspectionOptions = {},
 ): ObjectInspection => {
-  const snapshot = object instanceof ObjectSnapshot ? object : undefined;
+  const snapshot = ObjectSnapshot.is(object) ? object : undefined;
   const allowedKeys = getPictureInPictureWindowKeys(object);
   const descriptors = keys ?? snapshot?.keys ?? orderedKeys(object);
   const length: unknown = snapshot
