@@ -1,7 +1,11 @@
+import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
+import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager } from '#/resource';
+import { PermissionPanel } from '#/components/PermissionPanel';
+import { eager, onEvent } from '#/resource';
 
 export const Route = createFileRoute('/navigator.keyboard')({
   component: RouteComponent,
@@ -9,13 +13,68 @@ export const Route = createFileRoute('/navigator.keyboard')({
 
 function RouteComponent() {
   const { pathname } = useLocation();
+  const lockRequested = useRef(false);
+
+  useEffect(() => () => {
+    if (lockRequested.current) navigator.keyboard?.unlock?.();
+  }, []);
+
+  const lock = () => {
+    const request = navigator.keyboard.lock();
+    lockRequested.current = true;
+    void request.catch(() => { lockRequested.current = false; });
+    return request;
+  };
+
+  const unlock = () => {
+    const result = navigator.keyboard.unlock();
+    lockRequested.current = false;
+    return result;
+  };
 
   return (
-    <ObjectViewerPanel
-      id={pathname}
-      heading={<CodeHeading code="navigator.keyboard" />}
-      name="navigator.keyboard"
-      resource={eager(() => navigator.keyboard)}
-    />
+    <Stack gap={4}>
+      <PermissionPanel id={pathname + '#keyboard-lock'} name="keyboard-lock" />
+
+      <ObjectViewerPanel
+        id={pathname}
+        heading={<CodeHeading code="navigator.keyboard" />}
+        name="navigator.keyboard"
+        resource={eager(() => navigator.keyboard)}
+      />
+
+      <ObjectViewerPanel
+        id={pathname + '#layoutMap'}
+        heading={<CallHeading code="navigator.keyboard.getLayoutMap()" />}
+        resource={onEvent(
+          () => navigator.keyboard.getLayoutMap(),
+          () => navigator.keyboard,
+          'layoutchange',
+        )}
+      />
+
+      <ObjectViewerPanel
+        id={pathname + '#lock'}
+        heading={<CallHeading code="navigator.keyboard.lock()" />}
+        resource={{ autoEvaluate: false, evaluate: lock, label: 'lock()' }}
+      />
+
+      <ObjectViewerPanel
+        id={pathname + '#unlock'}
+        heading={<CallHeading code="navigator.keyboard.unlock()" />}
+        resource={{ autoEvaluate: false, evaluate: unlock, label: 'unlock()' }}
+      />
+
+      <ObjectViewerPanel
+        id={pathname + '#layoutMapEntries'}
+        collapsible
+        heading={<CallHeading code="Array.from((await navigator.keyboard.getLayoutMap()).entries())" />}
+        resource={onEvent(
+          async () => Array.from((await navigator.keyboard.getLayoutMap()).entries()),
+          () => navigator.keyboard,
+          'layoutchange',
+        )}
+      />
+    </Stack>
   );
 }

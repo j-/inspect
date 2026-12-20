@@ -38,7 +38,6 @@ import { Route as NavigatorDotmediaDevicesDotgetSupportedConstraintsRouteImport 
 import { Route as NavigatorDotmediaDevicesDotenumerateDevicesRouteImport } from './routes/navigator[.]mediaDevices[.]enumerateDevices()'
 import { Route as NavigatorDotmediaDevicesRouteImport } from './routes/navigator[.]mediaDevices'
 import { Route as NavigatorDotlocksRouteImport } from './routes/navigator[.]locks'
-import { Route as NavigatorDotkeyboardDotgetLayoutMapRouteImport } from './routes/navigator[.]keyboard[.]getLayoutMap()'
 import { Route as NavigatorDotkeyboardRouteImport } from './routes/navigator[.]keyboard'
 import { Route as NavigatorDothidRouteImport } from './routes/navigator[.]hid'
 import { Route as NavigatorDotgetGamepadsRouteImport } from './routes/navigator[.]getGamepads()'
@@ -224,12 +223,6 @@ const NavigatorDotlocksRoute = NavigatorDotlocksRouteImport.update({
   path: '/navigator.locks',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NavigatorDotkeyboardDotgetLayoutMapRoute =
-  NavigatorDotkeyboardDotgetLayoutMapRouteImport.update({
-    id: '/navigator.keyboard.getLayoutMap()',
-    path: '/navigator.keyboard.getLayoutMap()',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const NavigatorDotkeyboardRoute = NavigatorDotkeyboardRouteImport.update({
   id: '/navigator.keyboard',
   path: '/navigator.keyboard',
@@ -411,7 +404,6 @@ export interface FileRoutesByFullPath {
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
   '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
-  '/navigator.keyboard.getLayoutMap()': typeof NavigatorDotkeyboardDotgetLayoutMapRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
   '/navigator.mediaDevices': typeof NavigatorDotmediaDevicesRoute
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
@@ -471,7 +463,6 @@ export interface FileRoutesByTo {
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
   '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
-  '/navigator.keyboard.getLayoutMap()': typeof NavigatorDotkeyboardDotgetLayoutMapRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
   '/navigator.mediaDevices': typeof NavigatorDotmediaDevicesRoute
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
@@ -532,7 +523,6 @@ export interface FileRoutesById {
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
   '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
-  '/navigator.keyboard.getLayoutMap()': typeof NavigatorDotkeyboardDotgetLayoutMapRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
   '/navigator.mediaDevices': typeof NavigatorDotmediaDevicesRoute
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
@@ -594,7 +584,6 @@ export interface FileRouteTypes {
     | '/navigator.getGamepads()'
     | '/navigator.hid'
     | '/navigator.keyboard'
-    | '/navigator.keyboard.getLayoutMap()'
     | '/navigator.locks'
     | '/navigator.mediaDevices'
     | '/navigator.mediaDevices.enumerateDevices()'
@@ -654,7 +643,6 @@ export interface FileRouteTypes {
     | '/navigator.getGamepads()'
     | '/navigator.hid'
     | '/navigator.keyboard'
-    | '/navigator.keyboard.getLayoutMap()'
     | '/navigator.locks'
     | '/navigator.mediaDevices'
     | '/navigator.mediaDevices.enumerateDevices()'
@@ -714,7 +702,6 @@ export interface FileRouteTypes {
     | '/navigator.getGamepads()'
     | '/navigator.hid'
     | '/navigator.keyboard'
-    | '/navigator.keyboard.getLayoutMap()'
     | '/navigator.locks'
     | '/navigator.mediaDevices'
     | '/navigator.mediaDevices.enumerateDevices()'
@@ -775,7 +762,6 @@ export interface RootRouteChildren {
   NavigatorDotgetGamepadsRoute: typeof NavigatorDotgetGamepadsRoute
   NavigatorDothidRoute: typeof NavigatorDothidRoute
   NavigatorDotkeyboardRoute: typeof NavigatorDotkeyboardRoute
-  NavigatorDotkeyboardDotgetLayoutMapRoute: typeof NavigatorDotkeyboardDotgetLayoutMapRoute
   NavigatorDotlocksRoute: typeof NavigatorDotlocksRoute
   NavigatorDotmediaDevicesRoute: typeof NavigatorDotmediaDevicesRoute
   NavigatorDotmediaDevicesDotenumerateDevicesRoute: typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
@@ -1010,13 +996,6 @@ declare module '@tanstack/react-router' {
       path: '/navigator.locks'
       fullPath: '/navigator.locks'
       preLoaderRoute: typeof NavigatorDotlocksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/navigator.keyboard.getLayoutMap()': {
-      id: '/navigator.keyboard.getLayoutMap()'
-      path: '/navigator.keyboard.getLayoutMap()'
-      fullPath: '/navigator.keyboard.getLayoutMap()'
-      preLoaderRoute: typeof NavigatorDotkeyboardDotgetLayoutMapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.keyboard': {
@@ -1254,8 +1233,6 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotgetGamepadsRoute: NavigatorDotgetGamepadsRoute,
   NavigatorDothidRoute: NavigatorDothidRoute,
   NavigatorDotkeyboardRoute: NavigatorDotkeyboardRoute,
-  NavigatorDotkeyboardDotgetLayoutMapRoute:
-    NavigatorDotkeyboardDotgetLayoutMapRoute,
   NavigatorDotlocksRoute: NavigatorDotlocksRoute,
   NavigatorDotmediaDevicesRoute: NavigatorDotmediaDevicesRoute,
   NavigatorDotmediaDevicesDotenumerateDevicesRoute:
