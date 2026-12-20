@@ -1,51 +1,34 @@
-import { memo } from 'react';
+import { type FC } from 'react';
 import { ObjectLabel } from './ObjectLabel';
 import { ObjectSymbol } from './ObjectSymbol';
-import { ObjectViewArray } from './ObjectViewArray';
+import { ArrayContents } from './ObjectViewArray';
+import { useIsCollapsed } from './providers';
 import type { RenderValueFunction } from './types';
 
 export type ObjectViewSetProps = {
-  value: Set<any>;
+  value: Set<unknown>;
   renderValue: RenderValueFunction;
 };
 
-export const ObjectViewSet = memo<ObjectViewSetProps>(({
-  value: parent,
-  renderValue,
-}) => {
-  if (parent.size === 0) {
-    return (
-      <>
-        <ObjectLabel>
-          {'size' in parent ? `Set(${parent.size})` : 'Set'}{' '}
-        </ObjectLabel>
-
-        <ObjectSymbol>
-          {'()'}
-        </ObjectSymbol>
-      </>
-    );
-  }
-
+export const ObjectViewSet: FC<ObjectViewSetProps> = ({ value, renderValue }) => {
+  const [isCollapsed, setIsCollapsed] = useIsCollapsed();
+  const { size } = value;
   return (
     <>
-      <ObjectLabel>
-        {'size' in parent ? `Set(${parent.size})` : 'Set'}{' '}
-      </ObjectLabel>
-
-      <ObjectSymbol>
-        {'('}
-      </ObjectSymbol>
-
-      <ObjectViewArray value={Array.from(parent.values())} renderValue={(value, i) => (
-        renderValue(value, i)
-      )} />
-
-      <ObjectSymbol>
-        {')'}
-      </ObjectSymbol>
+      <ObjectLabel>{`Set(${size}) `}</ObjectLabel>
+      <ObjectSymbol>{'('}</ObjectSymbol>
+      {size > 0 && (
+        <ArrayContents
+          name="Array"
+          length={size}
+          items={isCollapsed ? null : Array.from(value.values())}
+          onToggle={() => setIsCollapsed((c) => !c)}
+          renderValue={renderValue}
+        />
+      )}
+      <ObjectSymbol>{')'}</ObjectSymbol>
     </>
   );
-});
+};
 
 ObjectViewSet.displayName = 'ObjectViewSet';

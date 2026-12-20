@@ -20,12 +20,8 @@ import { ObjectViewSymbol } from './ObjectViewSymbol';
 import { ObjectViewUndefined } from './ObjectViewUndefined';
 import { ObjectViewUnknown } from './ObjectViewUnknown';
 import { observePromise } from './observePromise';
-import {
-  PartViewerProvider,
-  RootViewerProvider,
-  useIsRecursive,
-  useViewerContext,
-} from './providers';
+import { isAncestor, PartViewerProvider, RootViewerProvider, useViewerContext } from './providers';
+import type { RenderValueFunction, ViewerPathStepType } from './types';
 import {
   isArray,
   isBigInt,
@@ -46,40 +42,16 @@ import {
   isUndefined,
 } from './utils';
 
+const renderChild = (type: ViewerPathStepType): RenderValueFunction => (value, key) => (
+  <PartViewerProvider value={value} step={{ type, key }}>
+    <ObjectView />
+  </PartViewerProvider>
+);
+
 export const ObjectView: FC = () => {
-  const { rootObject, thisPath, useGetThisObject } = useViewerContext();
+  const context = useViewerContext();
+  const { thisPath, useGetThisObject } = context;
   const value = useGetThisObject();
-  const isRecursive = useIsRecursive();
-
-  const resolvesToRecursiveValue = (promiseValue: unknown) => {
-    if (!isObject(promiseValue)) {
-      return false;
-    }
-
-    try {
-      let checkObject = rootObject;
-
-      for (const step of thisPath) {
-        if (checkObject === promiseValue) {
-          return true;
-        }
-
-        checkObject = step.selector(checkObject);
-      }
-
-      return checkObject === promiseValue;
-    } catch {
-      return false;
-    }
-  };
-
-  if (isRecursive) {
-    return (
-      <ObjectSymbol>
-        {'↻'}
-      </ObjectSymbol>
-    );
-  }
 
   if (isNull(value)) {
     return <ObjectViewNull />;
@@ -113,21 +85,14 @@ export const ObjectView: FC = () => {
     return <ObjectViewString value={value} />;
   }
 
+  if (isSymbol(value)) {
+    return <ObjectViewSymbol value={value} />;
+  }
+
+  if (isAncestor(value, context)) return <ObjectSymbol>↻</ObjectSymbol>;
+
   if (isFunction(value)) {
-    return (
-      <ObjectViewFunction
-        value={value}
-        renderValue={(propertyValue, thisKey) => (
-          <PartViewerProvider
-            thisType="object"
-            thisKey={thisKey}
-            selector={() => propertyValue}
-          >
-            <ObjectView />
-          </PartViewerProvider>
-        )}
-      />
-    );
+    return <ObjectViewFunction value={value} renderValue={renderChild('object')} />;
   }
 
   if (isDate(value)) {
@@ -143,96 +108,31 @@ export const ObjectView: FC = () => {
     return (
       <ObjectViewPromise
         observation={observation}
-        renderValue={(promiseValue, state) => {
-          if (resolvesToRecursiveValue(promiseValue)) {
-            return (
-              <ObjectSymbol>
-                {'↻'}
-              </ObjectSymbol>
-            );
-          }
-
-          return (
-            <RootViewerProvider
-              id={thisPath.map(({ key }) => String(key)).join('.')}
-              object={promiseValue}
-              name={state === 'rejected' ? 'error' : 'result'}
-              useGetThisObject={useGetThisObject}
-            >
-              <ObjectView />
-            </RootViewerProvider>
-          );
-        }}
+        renderValue={(promiseValue, state) => (
+          <RootViewerProvider
+            id={thisPath.map(({ key }) => String(key)).join('.')}
+            object={promiseValue}
+            name={state === 'rejected' ? 'error' : 'result'}
+            parent={context}
+            useGetThisObject={useGetThisObject}
+          >
+            <ObjectView />
+          </RootViewerProvider>
+        )}
       />
     );
   }
 
   if (isArray(value)) {
-    return (
-      <ObjectViewArray
-        value={value}
-        renderValue={(_, index) => (
-          <PartViewerProvider
-            thisType="array"
-            thisKey={index}
-            selector={(prevObject) => (
-              (prevObject as unknown[])[index as number]
-            )}
-          >
-            <ObjectView />
-          </PartViewerProvider>
-        )}
-      />
-    );
+    return <ObjectViewArray value={value} renderValue={renderChild('array')} />;
   }
 
   if (isMap(value)) {
-    return (
-      <ObjectViewMap
-        value={value}
-        renderValue={(entry, index) => {
-          const [mapKey] = entry as [unknown, unknown];
-
-          return (
-            <PartViewerProvider
-              thisType="map"
-              thisKey={index}
-              selector={(prevObject) => {
-                const map = prevObject as Map<unknown, unknown>;
-                return [mapKey, map.get(mapKey)];
-              }}
-            >
-              <ObjectView />
-            </PartViewerProvider>
-          );
-        }}
-      />
-    );
+    return <ObjectViewMap value={value} renderValue={renderChild('map')} />;
   }
 
   if (isSet(value)) {
-    return (
-      <ObjectViewSet
-        value={value}
-        renderValue={(_, key) => (
-          <PartViewerProvider
-            thisType="set"
-            thisKey={key}
-            selector={(prevObject) => (
-              Array.from((prevObject as Set<unknown>).values())[key as number]
-            )}
-          >
-            <ObjectView />
-          </PartViewerProvider>
-        )}
-      />
-    );
-  }
-
-  if (isSymbol(value)) {
-    return (
-      <ObjectViewSymbol value={value} />
-    );
+    return <ObjectViewSet value={value} renderValue={renderChild('set')} />;
   }
 
   if (isComplex(value) && thisPath.length > 0) {
@@ -242,20 +142,7 @@ export const ObjectView: FC = () => {
   }
 
   if (isObject(value)) {
-    return (
-      <ObjectViewObject
-        value={value}
-        renderValue={(propertyValue, thisKey) => (
-          <PartViewerProvider
-            thisType="object"
-            thisKey={thisKey}
-            selector={() => propertyValue}
-          >
-            <ObjectView />
-          </PartViewerProvider>
-        )}
-      />
-    );
+    return <ObjectViewObject value={value} renderValue={renderChild('object')} />;
   }
 
   return <ObjectViewUnknown />;

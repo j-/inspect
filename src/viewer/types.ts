@@ -13,7 +13,6 @@ export type ViewerPathStepType = 'object' | 'array' | 'set' | 'map';
 export type ViewerPathStep = {
   type: ViewerPathStepType;
   key: KeyType;
-  selector: (prevObject: unknown) => unknown;
 };
 
 export type RenderValueFunction = <T, U extends KeyType>(

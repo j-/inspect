@@ -40,9 +40,6 @@ export const getName = (value: unknown, defaultName = 'Object') => {
   }
 };
 
-export const getArrayName = (value: unknown[]) =>
-  `${getName(value)}(${value.length})`;
-
 export const getErrorName = (err: unknown) => getName(err, 'Error');
 
 export const isMap = (value: unknown): value is Map<unknown, unknown> =>

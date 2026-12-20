@@ -14,23 +14,20 @@ import type {
 } from './types';
 import { getStorageNS, renderSymbolKey } from './utils';
 
-export type ViewerContextType<T, U = T> = {
+export type ViewerContextType = {
   id: string;
-  rootObject: T;
   rootName: string;
+  thisObject: unknown;
   thisPath: ViewerPathStep[];
+  // A Promise result starts a new display path but keeps the same ancestry.
+  parent?: ViewerContextType;
   defaultIsExpanded?: IsExpandedFunction;
   filterKeys?: FilterKeysPredicate;
   getComment?: PathCommentFunction;
-  useGetThisObject: () => U;
-} & (
-  | { root: true; thisObject: T; thisKey: undefined; }
-  | { root: boolean; thisObject: U; thisKey: string | number | symbol; }
-);
+  useGetThisObject: () => unknown;
+};
 
-export const ViewerContext = createContext<ViewerContextType<unknown> | null>(
-  null,
-);
+export const ViewerContext = createContext<ViewerContextType | null>(null);
 
 export const useViewerContext = () => {
   const context = useContext(ViewerContext);
@@ -42,36 +39,16 @@ export const useViewerContext = () => {
   return context;
 };
 
-export const useIsRecursive = () => {
-  const { thisObject, rootObject, thisPath } = useViewerContext();
-
-  const result = (() => {
-    try {
-      let checkObject = rootObject;
-
-      for (const step of thisPath) {
-        if (checkObject === thisObject) return true;
-        checkObject = step.selector(checkObject);
-      }
-
-      return false;
-    } catch {
-      return null;
-    }
-  })();
-
-  return result;
+export const isAncestor = (value: unknown, context: ViewerContextType) => {
+  for (let ancestor = context.parent; ancestor; ancestor = ancestor.parent) {
+    if (ancestor.thisObject === value) return true;
+  }
+  return false;
 };
 
-export const useCanCollapse = () => {
-  const { root } = useViewerContext();
-  return !root;
-};
+export const useCanCollapse = () => useViewerContext().thisPath.length > 0;
 
-export const useGetThisObject =() => {
-  const { thisObject } = useViewerContext();
-  return thisObject;
-};
+export const useGetThisObject = () => useViewerContext().thisObject;
 
 export const useIsCollapsed = () => {
   const { id, thisPath, thisObject, defaultIsExpanded } = useViewerContext();
@@ -93,69 +70,49 @@ export const useIsCollapsed = () => {
   });
 };
 
-export type RootViewerProviderProps<T> = PropsWithChildren<{
+export type RootViewerProviderProps = PropsWithChildren<{
   id: string;
-  object: T;
+  object: unknown;
   name?: string;
+  parent?: ViewerContextType;
   defaultIsExpanded?: IsExpandedFunction;
   filterKeys?: FilterKeysPredicate;
   getComment?: PathCommentFunction;
   useGetThisObject?: typeof useGetThisObject;
 }>;
 
-export const RootViewerProvider = <T,>({
-  id,
+export const RootViewerProvider: FC<RootViewerProviderProps> = ({
   children,
-  object: rootObject,
+  object,
   name = 'result',
-  defaultIsExpanded,
-  filterKeys,
-  getComment,
-  useGetThisObject: useGetThisObjectProp = useGetThisObject,
-}: RootViewerProviderProps<T>) => {
-  return (
-    <ViewerContext.Provider value={{
-      id,
-      root: true,
-      rootObject: rootObject,
-      rootName: name,
-      thisObject: rootObject,
-      thisKey: undefined,
-      thisPath: [],
-      defaultIsExpanded,
-      filterKeys,
-      getComment,
-      useGetThisObject: useGetThisObjectProp,
-    }}>
-      {children}
-    </ViewerContext.Provider>
-  );
-};
+  useGetThisObject: getObject = useGetThisObject,
+  ...options
+}) => (
+  <ViewerContext.Provider value={{
+    ...options,
+    rootName: name,
+    thisObject: object,
+    thisPath: [],
+    useGetThisObject: getObject,
+  }}>
+    {children}
+  </ViewerContext.Provider>
+);
 
 export type PartViewerProviderProps = PropsWithChildren<{
-  thisType: ViewerPathStep['type'];
-  thisKey: string | number | symbol;
-  selector: (prevObject: unknown) => unknown;
+  step: ViewerPathStep;
+  value: unknown;
 }>;
 
-export const PartViewerProvider: FC<PartViewerProviderProps> = ({
-  children,
-  thisType,
-  thisKey,
-  selector,
-}) => {
-  const context = useViewerContext();
+export const PartViewerProvider: FC<PartViewerProviderProps> = ({ children, step, value }) => {
+  const parent = useViewerContext();
 
   return (
     <ViewerContext.Provider value={{
-      ...context,
-      root: false,
-      thisObject: selector(context.thisObject),
-      thisKey,
-      thisPath: [
-        ...context.thisPath,
-        { type: thisType, key: thisKey, selector },
-      ],
+      ...parent,
+      parent,
+      thisObject: value,
+      thisPath: [...parent.thisPath, step],
     }}>
       {children}
     </ViewerContext.Provider>
