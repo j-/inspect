@@ -29,7 +29,6 @@ import { Route as SensorsRouteImport } from './routes/sensors'
 import { Route as NavigatorDotwakeLockRouteImport } from './routes/navigator[.]wakeLock'
 import { Route as NavigatorDotuserActivationRouteImport } from './routes/navigator[.]userActivation'
 import { Route as NavigatorDotusbRouteImport } from './routes/navigator[.]usb'
-import { Route as NavigatorDotstorageDotestimateRouteImport } from './routes/navigator[.]storage[.]estimate()'
 import { Route as NavigatorDotstorageRouteImport } from './routes/navigator[.]storage'
 import { Route as NavigatorDotshareRouteImport } from './routes/navigator[.]share()'
 import { Route as NavigatorDotpermissionsRouteImport } from './routes/navigator[.]permissions'
@@ -176,12 +175,6 @@ const NavigatorDotusbRoute = NavigatorDotusbRouteImport.update({
   path: '/navigator.usb',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NavigatorDotstorageDotestimateRoute =
-  NavigatorDotstorageDotestimateRouteImport.update({
-    id: '/navigator.storage.estimate()',
-    path: '/navigator.storage.estimate()',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const NavigatorDotstorageRoute = NavigatorDotstorageRouteImport.update({
   id: '/navigator.storage',
   path: '/navigator.storage',
@@ -428,7 +421,6 @@ export interface FileRoutesByFullPath {
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
-  '/navigator.storage.estimate()': typeof NavigatorDotstorageDotestimateRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
@@ -489,7 +481,6 @@ export interface FileRoutesByTo {
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
-  '/navigator.storage.estimate()': typeof NavigatorDotstorageDotestimateRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
@@ -551,7 +542,6 @@ export interface FileRoutesById {
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
-  '/navigator.storage.estimate()': typeof NavigatorDotstorageDotestimateRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
@@ -614,7 +604,6 @@ export interface FileRouteTypes {
     | '/navigator.permissions'
     | '/navigator.share()'
     | '/navigator.storage'
-    | '/navigator.storage.estimate()'
     | '/navigator.usb'
     | '/navigator.userActivation'
     | '/navigator.wakeLock'
@@ -675,7 +664,6 @@ export interface FileRouteTypes {
     | '/navigator.permissions'
     | '/navigator.share()'
     | '/navigator.storage'
-    | '/navigator.storage.estimate()'
     | '/navigator.usb'
     | '/navigator.userActivation'
     | '/navigator.wakeLock'
@@ -736,7 +724,6 @@ export interface FileRouteTypes {
     | '/navigator.permissions'
     | '/navigator.share()'
     | '/navigator.storage'
-    | '/navigator.storage.estimate()'
     | '/navigator.usb'
     | '/navigator.userActivation'
     | '/navigator.wakeLock'
@@ -798,7 +785,6 @@ export interface RootRouteChildren {
   NavigatorDotpermissionsRoute: typeof NavigatorDotpermissionsRoute
   NavigatorDotshareRoute: typeof NavigatorDotshareRoute
   NavigatorDotstorageRoute: typeof NavigatorDotstorageRoute
-  NavigatorDotstorageDotestimateRoute: typeof NavigatorDotstorageDotestimateRoute
   NavigatorDotusbRoute: typeof NavigatorDotusbRoute
   NavigatorDotuserActivationRoute: typeof NavigatorDotuserActivationRoute
   NavigatorDotwakeLockRoute: typeof NavigatorDotwakeLockRoute
@@ -961,13 +947,6 @@ declare module '@tanstack/react-router' {
       path: '/navigator.usb'
       fullPath: '/navigator.usb'
       preLoaderRoute: typeof NavigatorDotusbRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/navigator.storage.estimate()': {
-      id: '/navigator.storage.estimate()'
-      path: '/navigator.storage.estimate()'
-      fullPath: '/navigator.storage.estimate()'
-      preLoaderRoute: typeof NavigatorDotstorageDotestimateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.storage': {
@@ -1289,7 +1268,6 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotpermissionsRoute: NavigatorDotpermissionsRoute,
   NavigatorDotshareRoute: NavigatorDotshareRoute,
   NavigatorDotstorageRoute: NavigatorDotstorageRoute,
-  NavigatorDotstorageDotestimateRoute: NavigatorDotstorageDotestimateRoute,
   NavigatorDotusbRoute: NavigatorDotusbRoute,
   NavigatorDotuserActivationRoute: NavigatorDotuserActivationRoute,
   NavigatorDotwakeLockRoute: NavigatorDotwakeLockRoute,

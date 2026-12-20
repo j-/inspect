@@ -1,16 +1,41 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { useState } from 'react';
+import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { eager } from '#/resource';
+import { eager, lazy, onEvent } from '#/resource';
+import type { PathCommentFunction } from '#/viewer/types';
 
 export const Route = createFileRoute('/navigator.storage')({
   component: RouteComponent,
 });
 
+const byteUnits = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
+
+const estimateComment: PathCommentFunction = (path, key, value) => {
+  const isTotal = path.length === 0 && (key === 'quota' || key === 'usage');
+  if (!isTotal && path[0] !== 'usageDetails') return null;
+  if (typeof value !== 'number') return null;
+
+  let size = value;
+  let unit = 0;
+  while (size >= 1024 && unit < byteUnits.length - 1) {
+    size /= 1024;
+    unit++;
+  }
+  return `${size.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${byteUnits[unit]}`;
+};
+
 function RouteComponent() {
   const { pathname } = useLocation();
+  const [storageEvents] = useState(() => new EventTarget());
+
+  const persist = () => navigator.storage.persist().then((granted) => {
+    storageEvents.dispatchEvent(new Event('persist'));
+    return granted;
+  });
 
   return (
     <Stack gap={4}>
@@ -21,6 +46,31 @@ function RouteComponent() {
         heading={<CodeHeading code="navigator.storage" />}
         name="navigator.storage"
         resource={eager(() => navigator.storage)}
+      />
+
+      <ObjectViewerPanel
+        id={pathname + '#estimate'}
+        heading={<CallHeading code="navigator.storage.estimate()" />}
+        resource={onEvent(() => navigator.storage.estimate(), () => storageEvents, 'persist')}
+        getComment={estimateComment}
+      />
+
+      <ObjectViewerPanel
+        id={pathname + '#persisted'}
+        heading={<CallHeading code="navigator.storage.persisted()" />}
+        resource={onEvent(() => navigator.storage.persisted(), () => storageEvents, 'persist')}
+      />
+
+      <ObjectViewerPanel
+        id={pathname + '#persist'}
+        heading={<CallHeading code="navigator.storage.persist()" />}
+        resource={lazy(persist, 'persist()')}
+      />
+
+      <ObjectViewerPanel
+        id={pathname + '#getDirectory'}
+        heading={<CallHeading code="navigator.storage.getDirectory()" />}
+        resource={lazy(() => navigator.storage.getDirectory(), 'getDirectory()')}
       />
     </Stack>
   );
