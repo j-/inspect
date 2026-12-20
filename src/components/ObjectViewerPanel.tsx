@@ -25,6 +25,8 @@ import type { PathCommentFunction } from '#/viewer/types';
 import { isPromise } from '#/viewer/utils';
 import { Viewer } from '#/viewer/Viewer';
 
+const panelHeadingFontSize = { xs: '0.875rem', sm: '1rem' };
+
 export type ObjectViewerPanelProps = Omit<PaperProps, 'resource'> & {
   id: string;
   heading?: ReactNode;
@@ -287,7 +289,13 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   ...props
 }) => {
   const panelHeading = heading && (
-    <Typography component="h6" variant="body1" color="text.secondary" fontWeight={500} sx={{ minWidth: 0, flex: 1 }}>
+    <Typography
+      component="h6"
+      variant="body1"
+      color="text.secondary"
+      fontWeight={500}
+      sx={{ fontSize: panelHeadingFontSize, minWidth: 0, flex: 1 }}
+    >
       {heading}
     </Typography>
   );
@@ -346,6 +354,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
               alignItems: 'flex-start',
               gap: 1,
               typography: 'body1',
+              fontSize: panelHeadingFontSize,
               cursor: 'pointer',
               borderRadius: 1,
               '&::-webkit-details-marker': { display: 'none' },
