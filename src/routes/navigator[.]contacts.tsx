@@ -103,7 +103,7 @@ const RouteComponent: FC = () => {
               {args[1] && <>{', '}<CallArgument value={args[1]} /></>}
             </CallHeading>
           )}
-          resource={lazy(selectContacts, 'select()')}
+          resource={lazy(selectContacts, { label: 'select()' })}
         />
       </Stack>
     </Stack>

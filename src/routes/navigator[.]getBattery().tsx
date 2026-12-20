@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager, type Resource } from '#/resource';
+import { eager, listen, type Resource } from '#/resource';
 
 export const Route = createFileRoute('/navigator.getBattery()')({
   component: RouteComponent,
@@ -35,18 +35,11 @@ function RouteComponent() {
 
   const batteryResource = useMemo<Resource<EventTarget>>(() => ({
     ...eager(getBattery),
-    createValueSubscription: (value, _evaluate, refresh) => {
-      const battery = value as EventTarget;
-      const handleEvent = (event: Event) => {
-        const entry = { id: nextEventId.current++, type: event.type, resource: eager(() => event) };
-        setEvents((current) => [entry, ...current]);
-        refresh();
-      };
-      for (const type of batteryEvents) battery.addEventListener(type, handleEvent);
-      return () => {
-        for (const type of batteryEvents) battery.removeEventListener(type, handleEvent);
-      };
-    },
+    subscribeToValue: (battery, { refresh }) => listen(battery, (event) => {
+      const entry = { id: nextEventId.current++, type: event.type, resource: eager(() => event) };
+      setEvents((current) => [entry, ...current]);
+      refresh();
+    }, ...batteryEvents),
   }), []);
 
   return (

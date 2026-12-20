@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { onEvent } from '#/resource';
+import { eager, listen } from '#/resource';
 
 // Orientation sensors require permission for each sensor used in their fusion.
 // https://w3c.github.io/sensors/#extending-the-permission-api
@@ -94,12 +94,9 @@ const SensorPanel: FC<SensorPanelProps> = ({ id, name }) => {
   // Refresh the same sensor object on events and once more when it stops.
   const displayedSensor = useMemo(() => {
     if (!sensor) return undefined;
-    return onEvent(
-      () => sensor,
-      () => running ? sensor : null,
-      'reading',
-      'activate',
-    );
+    return eager(() => sensor, {
+      subscribeToValue: (value, { refresh }) => listen(running ? value : null, refresh, 'reading', 'activate'),
+    });
   }, [sensor, running]);
 
   const stopSensor = () => {

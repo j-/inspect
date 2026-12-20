@@ -4,7 +4,7 @@ import { type FC } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { onEvent } from '#/resource';
+import { eager, listen } from '#/resource';
 
 type TorchCapabilities = MediaTrackCapabilities & {
   torch?: boolean | boolean[];
@@ -18,10 +18,9 @@ const RouteComponent: FC = () => {
       <ObjectViewerPanel
         id={pathname}
         heading={<CallHeading code="navigator.mediaDevices.enumerateDevices()" />}
-        resource={onEvent(
+        resource={eager(
           () => navigator.mediaDevices.enumerateDevices(),
-          () => navigator.mediaDevices,
-          'devicechange',
+          { subscribe: ({ reevaluate }) => listen(navigator.mediaDevices, reevaluate, 'devicechange') },
         )}
       />
 
@@ -32,15 +31,14 @@ const RouteComponent: FC = () => {
   .filter((device) => device.kind === "videoinput")
   .map((device) => [device.label, device.getCapabilities?.()?.torch])`} />
         )}
-        resource={onEvent(
+        resource={eager(
           async () => Array.from(await navigator.mediaDevices.enumerateDevices())
             .filter((device) => device.kind === 'videoinput')
             .map((device) => {
               const capabilities: TorchCapabilities | undefined = (device as InputDeviceInfo).getCapabilities?.();
               return [device.label, capabilities?.torch];
             }),
-          () => navigator.mediaDevices,
-          'devicechange',
+          { subscribe: ({ reevaluate }) => listen(navigator.mediaDevices, reevaluate, 'devicechange') },
         )}
       />
     </Stack>

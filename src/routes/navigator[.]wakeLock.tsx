@@ -6,7 +6,7 @@ import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { eager, makeValueSubscription } from '#/resource';
+import { eager, listen, type Resource } from '#/resource';
 
 export const Route = createFileRoute('/navigator.wakeLock')({
   component: RouteComponent,
@@ -48,8 +48,6 @@ function RouteComponent() {
   );
 }
 
-const subscribeToRelease = makeValueSubscription<WakeLockSentinel>('refresh', 'release');
-
 const releaseAction: ActionSectionProps = {
   buttonProps: { children: <code>result.release()</code> },
   resource: (result) => eager(() => (result as WakeLockSentinel).release()),
@@ -82,15 +80,17 @@ const WakeLockRequestPanel: FC<WakeLockRequestPanelProps> = ({ id, heading, requ
     return pending;
   };
 
+  const resource: Resource<WakeLockSentinel> = {
+    autoEvaluate: false,
+    evaluate: requestLock,
+    subscribeToValue: (sentinel, { refresh }) => listen(sentinel, refresh, 'release'),
+  };
+
   return (
     <ObjectViewerPanel
       id={id}
       heading={heading}
-      resource={{
-        autoEvaluate: false,
-        evaluate: requestLock,
-        createValueSubscription: subscribeToRelease,
-      }}
+      resource={resource}
       actions={[releaseAction]}
     />
   );

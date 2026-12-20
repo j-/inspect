@@ -5,21 +5,20 @@ import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager, makeValueSubscription } from '#/resource';
+import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/Image()')({
   component: RouteComponent,
 });
 
 function createImageResource(width: number, height: number, src: string) {
-  return {
-    ...eager(() => {
-      const image = new Image(width, height);
-      image.src = src;
-      return image;
-    }),
-    createValueSubscription: makeValueSubscription<HTMLImageElement>('refresh', 'load', 'error'),
-  };
+  return eager(() => {
+    const image = new Image(width, height);
+    image.src = src;
+    return image;
+  }, {
+    subscribeToValue: (image, { refresh }) => listen(image, refresh, 'load', 'error'),
+  });
 }
 
 const sampleImage = createImageResource(100, 100,

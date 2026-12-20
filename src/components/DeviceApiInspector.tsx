@@ -7,7 +7,7 @@ import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { PermissionPanel } from './PermissionPanel';
-import { eager, lazy, onEvent } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
 import { codeTypography } from '#/theme';
 
 type DeviceApi = 'usb' | 'hid' | 'bluetooth';
@@ -62,24 +62,24 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
   const devicesResource = useMemo(() => {
     const events = api === 'bluetooth' ? ['availabilitychanged'] : ['connect', 'disconnect'];
     // Let the call produce its own error if the API or method is missing.
-    const resource = onEvent(() => target!.getDevices!(), () => target, ...events);
-    return {
-      ...resource,
-      createSubscription: (refresh: () => void) => {
-        const unsubscribe = resource.createSubscription?.(refresh);
-        requestEvents.addEventListener('fulfilled', refresh);
+    return eager(() => target!.getDevices!(), {
+      subscribe: ({ reevaluate }) => {
+        const unsubscribeDevices = listen(target, reevaluate, ...events);
+        const unsubscribeRequests = listen(requestEvents, reevaluate, 'fulfilled');
         return () => {
-          unsubscribe?.();
-          requestEvents.removeEventListener('fulfilled', refresh);
+          unsubscribeDevices();
+          unsubscribeRequests();
         };
       },
-    };
+    });
   }, [api, target, requestEvents]);
 
   const availabilityResource = useMemo(() => {
     const getAvailability = bluetooth?.getAvailability;
     if (typeof getAvailability !== 'function') return;
-    return onEvent(() => getAvailability.call(bluetooth), () => bluetooth, 'availabilitychanged');
+    return eager(() => getAvailability.call(bluetooth), {
+      subscribe: ({ reevaluate }) => listen(bluetooth, reevaluate, 'availabilitychanged'),
+    });
   }, [bluetooth]);
 
   const devicesPanel = (
@@ -168,7 +168,7 @@ const DeviceRequestPanel: FC<DeviceRequestPanelProps> = ({ id, name, defaultOpti
     const result = requestDevice(options);
     void result.then(onFulfilled, () => {});
     return result;
-  }, 'requestDevice()');
+  }, { label: 'requestDevice()' });
 
   return (
     <Stack gap={1}>

@@ -5,7 +5,7 @@ import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { eager, lazy, onEvent } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
 import type { PathCommentFunction } from '#/viewer/types';
 
 export const Route = createFileRoute('/navigator.storage')({
@@ -51,26 +51,30 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={pathname + '#estimate'}
         heading={<CallHeading code="navigator.storage.estimate()" />}
-        resource={onEvent(() => navigator.storage.estimate(), () => storageEvents, 'persist')}
+        resource={eager(() => navigator.storage.estimate(), {
+          subscribe: ({ reevaluate }) => listen(storageEvents, reevaluate, 'persist'),
+        })}
         getComment={estimateComment}
       />
 
       <ObjectViewerPanel
         id={pathname + '#persisted'}
         heading={<CallHeading code="navigator.storage.persisted()" />}
-        resource={onEvent(() => navigator.storage.persisted(), () => storageEvents, 'persist')}
+        resource={eager(() => navigator.storage.persisted(), {
+          subscribe: ({ reevaluate }) => listen(storageEvents, reevaluate, 'persist'),
+        })}
       />
 
       <ObjectViewerPanel
         id={pathname + '#persist'}
         heading={<CallHeading code="navigator.storage.persist()" />}
-        resource={lazy(persist, 'persist()')}
+        resource={lazy(persist, { label: 'persist()' })}
       />
 
       <ObjectViewerPanel
         id={pathname + '#getDirectory'}
         heading={<CallHeading code="navigator.storage.getDirectory()" />}
-        resource={lazy(() => navigator.storage.getDirectory(), 'getDirectory()')}
+        resource={lazy(() => navigator.storage.getDirectory(), { label: 'getDirectory()' })}
       />
     </Stack>
   );

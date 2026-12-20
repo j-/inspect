@@ -17,7 +17,7 @@ import {
   rememberPictureInPictureWindow,
   subscribeToPictureInPictureResult,
 } from '#/pictureInPicture';
-import { lazy, onEvent } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { onPromiseSettled } from '#/viewer/observePromise';
 
@@ -87,7 +87,9 @@ function RouteComponent() {
         id={`${pathname}#api`}
         heading={<CodeHeading code="window.documentPictureInPicture" />}
         name="window.documentPictureInPicture"
-        resource={onEvent(() => window.documentPictureInPicture, () => pipWindow, 'resize')}
+        resource={eager(() => window.documentPictureInPicture, {
+          subscribe: ({ refresh }) => listen(pipWindow, refresh, 'resize'),
+        })}
         defaultIsExpanded={(_, path) => path.length === 0}
       />
 
@@ -122,10 +124,9 @@ function RouteComponent() {
           key={JSON.stringify(options)}
           id={`${pathname}#requestWindow`}
           heading={<RequestHeading options={options} />}
-          resource={{
-            ...lazy(requestWindow),
-            createValueSubscription: (value, _, refresh) => subscribeToPictureInPictureResult(value as Window, refresh),
-          }}
+          resource={lazy(requestWindow, {
+            subscribeToValue: (value, { refresh }) => subscribeToPictureInPictureResult(value, refresh),
+          })}
           actions={pipWindow ? pictureInPictureRequestResultActions : undefined}
           defaultIsExpanded={(_, path) => path.length === 0}
           sx={{ p: 2, minWidth: 0, overflowX: 'auto' }}

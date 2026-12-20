@@ -5,7 +5,7 @@ import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { eager, onEvent } from '#/resource';
+import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.keyboard')({
   component: RouteComponent,
@@ -46,10 +46,9 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={pathname + '#layoutMap'}
         heading={<CallHeading code="navigator.keyboard.getLayoutMap()" />}
-        resource={onEvent(
+        resource={eager(
           () => navigator.keyboard.getLayoutMap(),
-          () => navigator.keyboard,
-          'layoutchange',
+          { subscribe: ({ reevaluate }) => listen(navigator.keyboard, reevaluate, 'layoutchange') },
         )}
       />
 
@@ -69,10 +68,9 @@ function RouteComponent() {
         id={pathname + '#layoutMapEntries'}
         collapsible
         heading={<CallHeading code="Array.from((await navigator.keyboard.getLayoutMap()).entries())" />}
-        resource={onEvent(
+        resource={eager(
           async () => Array.from((await navigator.keyboard.getLayoutMap()).entries()),
-          () => navigator.keyboard,
-          'layoutchange',
+          { subscribe: ({ reevaluate }) => listen(navigator.keyboard, reevaluate, 'layoutchange') },
         )}
       />
     </Stack>

@@ -4,7 +4,7 @@ import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router
 import { useEffect, useMemo, useState, type FC } from 'react';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager, onEvent } from '#/resource';
+import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.devicePosture')({
   component: RouteComponent,
@@ -13,7 +13,9 @@ export const Route = createFileRoute('/navigator.devicePosture')({
 type DevicePostureNavigator = Navigator & { readonly devicePosture?: EventTarget };
 
 const getDevicePosture = () => (navigator as DevicePostureNavigator).devicePosture;
-const postureResource = onEvent(getDevicePosture, getDevicePosture, 'change');
+const postureResource = eager(getDevicePosture, {
+  subscribeToValue: (posture, { refresh }) => listen(posture, refresh, 'change'),
+});
 
 function RouteComponent() {
   const { pathname } = useLocation();

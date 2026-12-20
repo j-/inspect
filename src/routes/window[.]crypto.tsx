@@ -15,7 +15,7 @@ export const Route = createFileRoute('/window.crypto')({
 });
 
 const cryptoResource = eager(() => window.crypto);
-const randomUUIDResource = lazy(() => window.crypto.randomUUID(), 'window.crypto.randomUUID()');
+const randomUUIDResource = lazy(() => window.crypto.randomUUID(), { label: 'window.crypto.randomUUID()' });
 const byteLengths = [8, 16, 32, 64];
 const algorithms = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
 const { toHex: nativeToHex, toBase64: nativeToBase64 } = Uint8Array.prototype as Uint8Array & {
@@ -130,7 +130,7 @@ const RandomValuesPanel: FC<CryptoPanelProps> = ({ id }) => {
         )}
         resource={lazy(
           () => window.crypto.getRandomValues(new Uint8Array(byteLength)),
-          'window.crypto.getRandomValues()',
+          { label: 'window.crypto.getRandomValues()' },
         )}
         actions={randomValuesActions}
       />
@@ -177,7 +177,7 @@ const DigestPanel: FC<CryptoPanelProps> = ({ id }) => {
         )}
         resource={lazy(
           () => window.crypto.subtle.digest(algorithm, new TextEncoder().encode(text)),
-          'window.crypto.subtle.digest()',
+          { label: 'window.crypto.subtle.digest()' },
         )}
         actions={digestActions}
       />

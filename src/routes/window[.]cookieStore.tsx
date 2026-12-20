@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager, lazy, onEvent } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/window.cookieStore')({
   component: RouteComponent,
@@ -14,7 +14,9 @@ export const Route = createFileRoute('/window.cookieStore')({
 
 const getCookieStore = () => window.cookieStore;
 const cookieStoreResource = eager(getCookieStore);
-const cookiesResource = onEvent(() => getCookieStore().getAll(), getCookieStore, 'change');
+const cookiesResource = eager(() => getCookieStore().getAll(), {
+  subscribe: ({ reevaluate }) => listen(getCookieStore(), reevaluate, 'change'),
+});
 const queryMethods = ['get', 'getAll'] as const;
 
 function RouteComponent() {
@@ -73,7 +75,7 @@ const CookieStoreDetails: FC<CookieStoreDetailsProps> = ({ id }) => {
               heading={<CookieStoreHeading method={method} name={name} />}
               resource={lazy<CookieListItem | CookieList | null>(
                 () => store[method](name),
-                `window.cookieStore.${method}(name)`,
+                { label: `window.cookieStore.${method}(name)` },
               )}
             />
           ))}

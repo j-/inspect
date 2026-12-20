@@ -8,7 +8,7 @@ import sampleVideoUrl from '#/assets/picture-in-picture.mp4?url';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { lazy, onEvent } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/HTMLVideoElement.requestPictureInPicture()')({
   component: RouteComponent,
@@ -55,35 +55,31 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={`${pathname}#requestPictureInPicture`}
         heading={<CallHeading code="video.requestPictureInPicture()" />}
-        resource={lazy(requestPictureInPicture, 'video.requestPictureInPicture()')}
+        resource={lazy(requestPictureInPicture, { label: 'video.requestPictureInPicture()' })}
       />
       <ObjectViewerPanel
         id={`${pathname}#pictureInPictureEnabled`}
         heading={<CodeHeading code="document.pictureInPictureEnabled" />}
         name="document.pictureInPictureEnabled"
-        resource={onEvent(
+        resource={eager(
           () => (document as PictureInPictureDocument).pictureInPictureEnabled,
-          () => video,
-          'enterpictureinpicture',
-          'leavepictureinpicture',
+          { subscribe: ({ reevaluate }) => listen(video, reevaluate, 'enterpictureinpicture', 'leavepictureinpicture') },
         )}
       />
       <ObjectViewerPanel
         id={`${pathname}#pictureInPictureElement`}
         heading={<CodeHeading code="document.pictureInPictureElement" />}
         name="document.pictureInPictureElement"
-        resource={onEvent(
+        resource={eager(
           () => (document as PictureInPictureDocument).pictureInPictureElement,
-          () => video,
-          'enterpictureinpicture',
-          'leavepictureinpicture',
+          { subscribe: ({ reevaluate }) => listen(video, reevaluate, 'enterpictureinpicture', 'leavepictureinpicture') },
         )}
         defaultIsExpanded={(_, path) => path.length === 0}
       />
       <ObjectViewerPanel
         id={`${pathname}#exitPictureInPicture`}
         heading={<CallHeading code="document.exitPictureInPicture()" />}
-        resource={lazy(() => document.exitPictureInPicture(), 'document.exitPictureInPicture()')}
+        resource={lazy(() => document.exitPictureInPicture(), { label: 'document.exitPictureInPicture()' })}
       />
     </Stack>
   );

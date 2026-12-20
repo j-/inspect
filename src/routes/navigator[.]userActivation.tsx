@@ -1,7 +1,7 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { polling } from '#/resource';
+import { eager, poll } from '#/resource';
 
 export const Route = createFileRoute('/navigator.userActivation')({
   component: RouteComponent,
@@ -15,7 +15,9 @@ function RouteComponent() {
       id={pathname}
       heading={<CodeHeading code="navigator.userActivation" />}
       name="navigator.userActivation"
-      resource={polling(() => navigator.userActivation, 100)}
+      resource={eager(() => navigator.userActivation, {
+        subscribe: ({ refresh }) => poll(refresh, 100),
+      })}
     />
   );
 }

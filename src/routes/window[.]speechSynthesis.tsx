@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type FC } fro
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { lazy, onEvent } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
 
 const getSpeechSynthesis = () => window.speechSynthesis;
 
@@ -154,8 +154,10 @@ const RouteComponent: FC = () => {
   const refreshPlayback = useCallback(() => {
     playback.dispatchEvent(new Event('change'));
   }, [playback]);
-  const synthesisResource = useMemo(() => onEvent(getSpeechSynthesis, () => playback, 'change'), [playback]);
-  const voicesResource = useMemo(() => onEvent(() => {
+  const synthesisResource = useMemo(() => eager(getSpeechSynthesis, {
+    subscribe: ({ refresh }) => listen(playback, refresh, 'change'),
+  }), [playback]);
+  const voicesResource = useMemo(() => eager(() => {
     try {
       const availableVoices = window.speechSynthesis.getVoices();
       setVoices(availableVoices);
@@ -164,7 +166,9 @@ const RouteComponent: FC = () => {
       setVoices([]);
       throw error;
     }
-  }, getSpeechSynthesis, 'voiceschanged'), []);
+  }, {
+    subscribe: ({ reevaluate }) => listen(getSpeechSynthesis(), reevaluate, 'voiceschanged'),
+  }), []);
 
   return (
     <Stack gap={4}>
@@ -184,7 +188,7 @@ const RouteComponent: FC = () => {
             const result = window.speechSynthesis[method]();
             refreshPlayback();
             return result;
-          }, method + '()')}
+          }, { label: method + '()' })}
         />
       ))}
       <ObjectViewerPanel

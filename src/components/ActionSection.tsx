@@ -20,7 +20,7 @@ export const ActionSection: FC<ActionSectionProps & { resourceValue?: unknown }>
   actions,
 }) => {
   const id = useId();
-  const { state, viewerKey, runAction, clear } = useResourceEvaluation();
+  const { state, viewerKey, run, clear } = useResourceEvaluation();
 
   return (
     <Stack gap={1} width="100%">
@@ -32,7 +32,7 @@ export const ActionSection: FC<ActionSectionProps & { resourceValue?: unknown }>
           size="small"
           onClick={(e) => {
             buttonProps.onClick?.(e);
-            runAction(resource(resourceValue));
+            run(resource(resourceValue));
           }}
         />
       </Box>

@@ -5,7 +5,7 @@ import { StrictMode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ActionSection } from './ActionSection';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
-import { eager, lazy, lazyReactive, polling } from '#/resource';
+import { eager, lazy, listen, poll } from '#/resource';
 
 afterEach(() => {
   cleanup();
@@ -151,7 +151,10 @@ it('polls only after a click and disposes previous subscriptions on retry, Clear
   vi.useFakeTimers();
   const evaluate = vi.fn(() => 42);
   const { unmount } = render(
-    <ActionSection buttonProps={{ children: 'getTracks()' }} resource={() => polling(evaluate, 1000)} />,
+    <ActionSection
+      buttonProps={{ children: 'getTracks()' }}
+      resource={() => lazy(evaluate, { subscribe: ({ reevaluate }) => poll(reevaluate, 1000) })}
+    />,
   );
   const tick = () => act(() => { vi.advanceTimersByTime(1000); });
   tick();
@@ -184,7 +187,9 @@ it('refreshes live action results without repeating the call and detaches listen
   render(
     <ActionSection
       buttonProps={{ children: 'request()' }}
-      resource={() => lazyReactive(evaluate, 'change')}
+      resource={() => lazy(evaluate, {
+        subscribeToValue: (value, { refresh }) => listen(value, refresh, 'change'),
+      })}
     />,
   );
 

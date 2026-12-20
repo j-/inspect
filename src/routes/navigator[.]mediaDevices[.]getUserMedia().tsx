@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { MediaConstraintsBuilder, parseMediaConstraints, type MediaOption } from '#/components/MediaConstraintsBuilder';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { makeValueSubscription, polling } from '#/resource';
+import { lazy, listen, poll, type Resource } from '#/resource';
 import { codeTheme, codeTypography } from '#/theme';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
@@ -97,8 +97,6 @@ type MediaRequestPanelProps = {
   options: MediaOptions | null;
 };
 
-const subscribeToStream = makeValueSubscription<MediaStream>('refresh', 'active', 'addtrack', 'inactive', 'removetrack');
-
 const trackMethods = ['getTracks', 'getAudioTracks', 'getVideoTracks'] as const;
 
 type MediaRequest = {
@@ -142,20 +140,24 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
     return pending;
   };
 
+  const resource: Resource<MediaStream> | undefined = options ? {
+    autoEvaluate: false,
+    evaluate: () => requestMedia(options),
+    subscribeToValue: (stream, { refresh }) => listen(stream, refresh, 'active', 'addtrack', 'inactive', 'removetrack'),
+  } : undefined;
+
   return (
     <Stack gap={1}>
       <ObjectViewerPanel
         id={id}
         heading={<MediaRequestHeading options={options} />}
         name="navigator.mediaDevices.getUserMedia()"
-        resource={options ? {
-          autoEvaluate: false,
-          evaluate: () => requestMedia(options),
-          createValueSubscription: subscribeToStream,
-        } : undefined}
+        resource={resource}
         actions={options ? trackMethods.map((method) => ({
           buttonProps: { children: <code>result.{method}()</code> },
-          resource: (stream: unknown) => polling(() => (stream as MediaStream)[method](), 1000),
+          resource: (stream: unknown) => lazy(() => (stream as MediaStream)[method](), {
+            subscribe: ({ reevaluate }) => poll(reevaluate, 1000),
+          }),
         })) : undefined}
       />
       <Stack direction="row" gap={1} flexWrap="wrap">

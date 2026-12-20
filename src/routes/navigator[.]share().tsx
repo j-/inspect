@@ -65,7 +65,7 @@ const RouteComponent: FC = () => {
           key={`${method}/${revision}`}
           id={`${pathname}#${method}`}
           heading={<ShareHeading method={method} data={data} />}
-          resource={lazy<boolean | void>(() => evaluate(method), `navigator.${method}()`)}
+          resource={lazy<boolean | void>(() => evaluate(method), { label: `navigator.${method}()` })}
         />
       ))}
     </Stack>

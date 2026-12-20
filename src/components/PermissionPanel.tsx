@@ -8,7 +8,7 @@ import { useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { permissionDescriptor, queryPermission } from '#/permissions';
-import { reactive } from '#/resource';
+import { eager, listen } from '#/resource';
 import { onPromiseSettled } from '#/viewer/observePromise';
 
 type PermissionPanelProps = {
@@ -31,7 +31,7 @@ const permissionIcons = {
 export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name }) => {
   const [{ state }, setQueryState] = useState<QueryState>({ state: 'pending' });
 
-  const resource = useMemo(() => reactive(() => {
+  const resource = useMemo(() => eager(() => {
     let query: Promise<PermissionStatus>;
     try {
       query = queryPermission(name);
@@ -48,7 +48,12 @@ export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name }) => {
     };
     onPromiseSettled(query, (status) => update(status.state), () => update('error'));
     return query;
-  }, 'change'), [name]);
+  }, {
+    subscribeToValue: (status, { refresh }) => listen(status, () => {
+      setQueryState({ state: status.state });
+      refresh();
+    }, 'change'),
+  }), [name]);
 
   const { Icon, color } = permissionIcons[state];
   return (

@@ -1,7 +1,7 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import type { Resource } from '#/resource';
+import { eager, listen } from '#/resource';
 import type { PathCommentFunction } from '#/viewer/types';
 
 // Standard gamepad mapping per the W3C Gamepad spec
@@ -39,25 +39,21 @@ const getComment: PathCommentFunction = (path, key) => {
   return null;
 };
 
-const gamepadResource: Resource = {
-  autoEvaluate: true,
-  evaluate: () => navigator.getGamepads(),
-  createSubscription: (trigger) => {
+const gamepadResource = eager(() => navigator.getGamepads(), {
+  subscribe: ({ reevaluate }) => {
     let rafId: number;
     const loop = () => {
-      trigger();
+      reevaluate();
       rafId = requestAnimationFrame(loop);
     };
     rafId = requestAnimationFrame(loop);
-    window.addEventListener('gamepadconnected', trigger);
-    window.addEventListener('gamepaddisconnected', trigger);
+    const unsubscribe = listen(window, reevaluate, 'gamepadconnected', 'gamepaddisconnected');
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('gamepadconnected', trigger);
-      window.removeEventListener('gamepaddisconnected', trigger);
+      unsubscribe();
     };
   },
-};
+});
 
 export const Route = createFileRoute('/navigator.getGamepads()')({
   component: RouteComponent,

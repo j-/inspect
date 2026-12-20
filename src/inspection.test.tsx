@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager, lazyReactive } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
 import { Viewer } from '#/viewer/Viewer';
 
@@ -128,11 +128,13 @@ describe('live inspection', () => {
     const result = new EventTarget();
     const evaluate = vi.fn(async () => result);
     const refresh = vi.fn();
-    const resource = lazyReactive(evaluate, 'change');
+    const resource = lazy(evaluate, {
+      subscribeToValue: (value, { refresh }) => listen(value, refresh, 'change'),
+    });
 
     expect(resource.autoEvaluate).toBe(false);
     const value = await resource.evaluate();
-    const unsubscribe = resource.createValueSubscription?.(value, evaluate, refresh);
+    const unsubscribe = resource.subscribeToValue?.(value, { reevaluate: evaluate, refresh });
     result.dispatchEvent(new Event('change'));
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(evaluate).toHaveBeenCalledTimes(1);

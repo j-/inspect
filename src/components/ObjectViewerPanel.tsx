@@ -41,13 +41,13 @@ export type ObjectViewerPanelProps = Omit<PaperProps, 'resource'> & PanelContent
 type ResourceContentProps = PanelContentProps & { resource: Resource };
 
 const ResourceContent: FC<ResourceContentProps> = ({ resource, ...props }) => {
-  const { state, viewerKey, evaluate } = useResourceEvaluation(resource);
+  const { state, viewerKey, run } = useResourceEvaluation(resource);
   return (
     <PanelContent
       {...props}
       result={props.result ?? state}
       viewerKey={viewerKey}
-      onEvaluate={() => void evaluate(resource)}
+      onEvaluate={() => run(resource)}
       label={resource.label}
     />
   );

@@ -1,6 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Resource, ResourceState } from '#/resource';
+import type { Resource, ResourceState, ResourceUpdates } from '#/resource';
 import { observePromise } from '#/viewer/observePromise';
+
+// A broken listener must never change the outcome of the inspected call.
+const startSubscription = (
+  subscribe: (updates: ResourceUpdates) => () => void,
+  { refresh, reevaluate }: ResourceUpdates,
+) => {
+  let active = true;
+  let unsubscribe: () => void;
+  try {
+    unsubscribe = subscribe({
+      refresh: () => { if (active) refresh(); },
+      reevaluate: () => { if (active) reevaluate(); },
+    });
+  } catch (error) {
+    active = false;
+    console.error('Failed to subscribe to resource updates', error);
+    return;
+  }
+
+  return () => {
+    active = false;
+    try {
+      unsubscribe();
+    } catch (error) {
+      console.error('Failed to unsubscribe from resource updates', error);
+    }
+  };
+};
 
 // Panels supply a resource on mount. Actions select one in the click handler.
 export const useResourceEvaluation = (resource?: Resource) => {
@@ -8,7 +36,7 @@ export const useResourceEvaluation = (resource?: Resource) => {
     resource?.autoEvaluate ? { status: 'pending' } : { status: 'idle' },
   );
   const [viewerKey, setViewerKey] = useState(0);
-  const [action, setAction] = useState<Resource>();
+  const [manualSource, setManualSource] = useState<Resource>();
   const evaluationRef = useRef<symbol | null>(null);
   const valueCleanupRef = useRef<(() => void) | undefined>(undefined);
 
@@ -19,6 +47,10 @@ export const useResourceEvaluation = (resource?: Resource) => {
   }, []);
 
   useEffect(() => invalidate, [invalidate]);
+
+  const refresh = useCallback(() => {
+    setState((current) => current.status === 'success' ? { ...current } : current);
+  }, []);
 
   const evaluate = useCallback(async function evaluate(source: Resource, background = false) {
     invalidate();
@@ -39,23 +71,20 @@ export const useResourceEvaluation = (resource?: Resource) => {
       }
       const value = settlement ? settlement.result : result;
 
-      if (source.createValueSubscription) {
-        const trigger = () => {
-          if (evaluation === evaluationRef.current) void evaluate(source, true);
-        };
-        const refresh = () => {
-          if (evaluation === evaluationRef.current) setState((current) => ({ ...current }));
-        };
-        valueCleanupRef.current = source.createValueSubscription(value, trigger, refresh);
-      }
-
       setState({ status: 'success', value, fromPromise: !!settlement, evaluatedAt: Date.now() });
       if (!background) setViewerKey((key) => key + 1);
+      const { subscribeToValue } = source;
+      if (subscribeToValue) {
+        valueCleanupRef.current = startSubscription((updates) => subscribeToValue(value, updates), {
+          refresh,
+          reevaluate: () => void evaluate(source, true),
+        });
+      }
     } catch (error) {
       if (evaluation !== evaluationRef.current) return;
       setState({ status: 'error', error, evaluatedAt: Date.now() });
     }
-  }, [invalidate]);
+  }, [invalidate, refresh]);
 
   useEffect(() => {
     if (!resource?.autoEvaluate) return;
@@ -63,22 +92,32 @@ export const useResourceEvaluation = (resource?: Resource) => {
     queueMicrotask(() => {
       if (active) void evaluate(resource);
     });
-    return () => { active = false; };
-  }, [evaluate, resource]);
+    return () => {
+      active = false;
+      invalidate();
+    };
+  }, [evaluate, invalidate, resource]);
 
-  const source = resource ?? action;
-  useEffect(() => source?.createSubscription?.(() => void evaluate(source, true)), [evaluate, source]);
+  // Manual resources stay bound to the invocation, even when a parent rerenders.
+  const source = resource?.autoEvaluate ? resource : manualSource;
+  useEffect(() => {
+    if (!source?.subscribe) return;
+    return startSubscription(source.subscribe, {
+      refresh,
+      reevaluate: () => void evaluate(source, true),
+    });
+  }, [evaluate, refresh, source]);
 
-  const runAction = (next: Resource) => {
-    setAction(next);
+  const run = (next: Resource) => {
+    if (!resource?.autoEvaluate) setManualSource(next);
     void evaluate(next);
   };
 
   const clear = () => {
     invalidate();
-    setAction(undefined);
+    setManualSource(undefined);
     setState({ status: 'idle' });
   };
 
-  return { state, viewerKey, evaluate, runAction, clear };
+  return { state, viewerKey, run, clear };
 };

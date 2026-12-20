@@ -1,10 +1,12 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { onEvent } from '#/resource';
+import { eager, listen } from '#/resource';
 
 const getVisualViewport = () => window.visualViewport;
-const visualViewportResource = onEvent(getVisualViewport, getVisualViewport, 'resize', 'scroll');
+const visualViewportResource = eager(getVisualViewport, {
+  subscribeToValue: (viewport, { refresh }) => listen(viewport, refresh, 'resize', 'scroll'),
+});
 
 export const Route = createFileRoute('/window.visualViewport')({
   component: RouteComponent,

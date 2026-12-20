@@ -9,7 +9,7 @@ import type { ActionSectionProps } from './ActionSection';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { getPictureInPictureWindow } from '#/pictureInPicture';
-import { eager, onEvent } from '#/resource';
+import { eager, listen } from '#/resource';
 import { theme } from '#/theme';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
 
@@ -27,7 +27,9 @@ export function PictureInPictureDisplayModePanel({ id, targetWindow }: { id: str
           <span className="property">matches</span>
         </CodeHeading>
       )}
-      resource={onEvent(() => getMediaQuery().matches, getMediaQuery, 'change')}
+      resource={eager(() => getMediaQuery().matches, {
+        subscribe: ({ reevaluate }) => listen(getMediaQuery(), reevaluate, 'change'),
+      })}
     />
   );
 }
@@ -56,7 +58,9 @@ export function PictureInPictureWindowPanel({ pipWindow, id }: PictureInPictureW
       id={id}
       heading={<CodeHeading code="window.documentPictureInPicture.window" />}
       name="window"
-      resource={onEvent(getPictureInPictureWindow, () => pipWindow, 'resize', 'focus', 'blur')}
+      resource={eager(getPictureInPictureWindow, {
+        subscribeToValue: (value, { refresh }) => listen(value, refresh, 'resize', 'focus', 'blur'),
+      })}
       actions={pipWindow ? pictureInPictureWindowActions : undefined}
       defaultIsExpanded={(_, path) => path.length === 0}
       sx={{ p: 2, minWidth: 0, overflowX: 'auto' }}

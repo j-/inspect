@@ -67,14 +67,14 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={pathname + '#read'}
         heading={<CallHeading code="navigator.clipboard.read()" />}
-        resource={lazy(() => navigator.clipboard.read(), 'read()')}
+        resource={lazy(() => navigator.clipboard.read(), { label: 'read()' })}
         actions={clipboardItemActions}
       />
 
       <ObjectViewerPanel
         id={pathname + '#readText'}
         heading={<CallHeading code="navigator.clipboard.readText()" />}
-        resource={lazy(() => navigator.clipboard.readText(), 'readText()')}
+        resource={lazy(() => navigator.clipboard.readText(), { label: 'readText()' })}
         actions={textActions}
       />
     </Stack>
