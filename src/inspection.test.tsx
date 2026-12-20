@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
+import { runInNewContext } from 'node:vm';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { lazyReactive } from '#/resource';
-import { ObjectViewPromise } from '#/viewer/ObjectViewPromise';
+import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { eager, lazyReactive } from '#/resource';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
 import { Viewer } from '#/viewer/Viewer';
 
@@ -32,6 +33,94 @@ describe('string literals', () => {
     expect(container.textContent).toBe(JSON.stringify(value));
     expect(screen.getByText(ending, { collapseWhitespace: false }).style.whiteSpace).toBe('pre');
   });
+});
+
+describe.each(['panel', 'nested'] as const)('%s promise inspection', (path) => {
+  const inspect = async (value: unknown) => {
+    await act(async () => {
+      render(path === 'panel'
+        ? <ObjectViewerPanel id="test" resource={eager(() => value)} />
+        : <Viewer id="test" object={{ value }} />);
+    });
+  };
+
+  it('displays an ordinary then method without calling it', async () => {
+    const called = vi.fn();
+    await inspect({
+      message: 'ordinary object',
+      then(resolve: (value: number) => void) {
+        called();
+        resolve(42);
+      },
+    });
+
+    expect(called).not.toHaveBeenCalled();
+    expect(screen.getByText('then')).toBeTruthy();
+    expect(document.body.textContent).toContain('ordinary object');
+    expect(document.body.textContent).not.toContain('Promise(');
+  });
+
+  it('reads a then getter only to display the property', async () => {
+    const read = vi.fn(() => () => {});
+    await inspect(Object.defineProperty({}, 'then', { get: read }));
+
+    expect(screen.getByText('then')).toBeTruthy();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(document.body.textContent).not.toContain('Promise(');
+  });
+
+  it('does not mistake an inherited Promise prototype for a real Promise', async () => {
+    const impostor = Object.create(Promise.prototype);
+    impostor.message = 'still an object';
+    await inspect(impostor);
+
+    expect(document.body.textContent).toContain('still an object');
+    expect(document.body.textContent).not.toContain('Promise(');
+  });
+
+  it('shows a fulfilled Promise even when its result is undefined', async () => {
+    await inspect(Promise.resolve());
+    expect(screen.getByText('Promise(fulfilled):')).toBeTruthy();
+    expect(screen.getByText('undefined')).toBeTruthy();
+  });
+
+  it('observes a Promise from another realm without using its own then method', async () => {
+    const promise = runInNewContext('Promise.resolve(42)');
+    expect(promise).not.toBeInstanceOf(Promise);
+    const then = vi.fn();
+    Object.defineProperty(promise, 'then', { value: then });
+    await inspect(promise);
+
+    expect(then).not.toHaveBeenCalled();
+    expect(screen.getByText('Promise(fulfilled):')).toBeTruthy();
+    expect(screen.getByText('42')).toBeTruthy();
+  });
+
+  it('shows a pending Promise and its eventual rejection', async () => {
+    const request = deferred();
+    await inspect(request.promise);
+    expect(screen.getByText('Promise(pending):')).toBeTruthy();
+    await act(async () => { request.reject(new Error('denied')); });
+    expect(screen.getByText('Promise(rejected):')).toBeTruthy();
+    expect(document.body.textContent).toContain('denied');
+  });
+
+  it('preserves a rejection reason that has its own then method', async () => {
+    const called = vi.fn();
+    const reason = { message: 'original reason', then() { called(); } };
+    await inspect(Promise.reject(reason));
+
+    expect(called).not.toHaveBeenCalled();
+    expect(screen.getByText('Promise(rejected):')).toBeTruthy();
+    expect(document.body.textContent).toContain('original reason');
+  });
+});
+
+it('keeps a synchronous exception distinct from a rejected Promise', async () => {
+  const resource = eager(() => { throw new TypeError('invalid argument'); });
+  render(<ObjectViewerPanel id="throw" resource={resource} />);
+  await screen.findByText(/invalid argument/);
+  expect(document.body.textContent).not.toContain('Promise(');
 });
 
 describe('live inspection', () => {
@@ -83,19 +172,19 @@ describe('live inspection', () => {
     const first = deferred();
     const second = deferred();
     const third = deferred();
-    const { rerender } = render(<ObjectViewPromise value={first.promise} renderValue={String} />);
-    rerender(<ObjectViewPromise value={second.promise} renderValue={String} />);
+    const { rerender } = render(<Viewer id="replacement" object={first.promise} />);
+    rerender(<Viewer id="replacement" object={second.promise} />);
 
     await act(async () => { second.resolve('current result'); });
-    expect(screen.getByText('current result')).toBeTruthy();
+    expect(document.body.textContent).toContain('current result');
     await act(async () => { first.reject('stale rejection'); });
-    expect(screen.getByText('current result')).toBeTruthy();
-    expect(screen.queryByText('stale rejection')).toBeNull();
+    expect(document.body.textContent).toContain('current result');
+    expect(document.body.textContent).not.toContain('stale rejection');
 
-    rerender(<ObjectViewPromise value={third.promise} renderValue={String} />);
+    rerender(<Viewer id="replacement" object={third.promise} />);
     expect(screen.getByText(/Promise\(pending\)/)).toBeTruthy();
     await act(async () => { third.reject('current rejection'); });
     expect(screen.getByText(/Promise\(rejected\)/)).toBeTruthy();
-    expect(screen.getByText('current rejection')).toBeTruthy();
+    expect(document.body.textContent).toContain('current rejection');
   });
 });

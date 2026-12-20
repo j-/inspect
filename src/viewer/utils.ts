@@ -19,11 +19,6 @@ export const isBigInt = (value: unknown): value is bigint =>
 export const isArray = (value: unknown): value is unknown[] =>
   Array.isArray(value);
 
-export const isPromise = (value: unknown): value is Promise<unknown> =>
-  typeof value === 'object' &&
-  value !== null &&
-  typeof findPropertyDescriptor(value, 'then')?.value === 'function';
-
 export const isError = (value: unknown): value is Error =>
   value instanceof Error;
 

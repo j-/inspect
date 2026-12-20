@@ -19,6 +19,7 @@ import { ObjectViewString } from './ObjectViewString';
 import { ObjectViewSymbol } from './ObjectViewSymbol';
 import { ObjectViewUndefined } from './ObjectViewUndefined';
 import { ObjectViewUnknown } from './ObjectViewUnknown';
+import { observePromise } from './observePromise';
 import {
   PartViewerProvider,
   RootViewerProvider,
@@ -38,7 +39,6 @@ import {
   isNull,
   isNumber,
   isObject,
-  isPromise,
   isRegExp,
   isSet,
   isString,
@@ -138,10 +138,11 @@ export const ObjectView: FC = () => {
     return <ObjectViewRegExp value={value} />;
   }
 
-  if (isPromise(value)) {
+  const observation = observePromise(value);
+  if (observation) {
     return (
       <ObjectViewPromise
-        value={value}
+        observation={observation}
         renderValue={(promiseValue, state) => {
           if (resolvesToRecursiveValue(promiseValue)) {
             return (

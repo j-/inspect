@@ -1,5 +1,6 @@
 import { ObjectSnapshot } from '#/viewer/ObjectSnapshot';
-import { isObject, isPromise } from '#/viewer/utils';
+import { observePromise } from '#/viewer/observePromise';
+import { isObject } from '#/viewer/utils';
 
 type TransferCall = {
   receiver: string;
@@ -25,7 +26,7 @@ const captureCall = (
   try {
     const value = evaluate();
     // The result may settle before its viewer mounts or its disclosure opens.
-    if (isPromise(value)) void value.catch(() => {});
+    observePromise(value);
     return { receiver, method, argument, result: { value } };
   } catch (error) {
     return { receiver, method, argument, result: { error } };

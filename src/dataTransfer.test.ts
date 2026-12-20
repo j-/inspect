@@ -123,6 +123,18 @@ describe('transfer inspection', () => {
     ]);
   });
 
+  it('captures a file without calling its own then or catch methods', () => {
+    const { onChange } = startObserving();
+    const file = Object.assign(new File([], 'example.txt'), { then: vi.fn(), catch: vi.fn() });
+    fireTransfer(window, 'paste', {
+      items: new ItemList({ kind: 'file', getAsFile: () => file }),
+    });
+
+    expect(onChange.mock.lastCall?.[0]?.fileCalls[0].result).toEqual({ value: file });
+    expect(file.then).not.toHaveBeenCalled();
+    expect(file.catch).not.toHaveBeenCalled();
+  });
+
   it('restores the previous paste after leaving the window and stops on cleanup', () => {
     const { onChange, paint } = startObserving();
     const transfer = { types: ['text/html'], getData: () => '<b>clipboard</b>' };

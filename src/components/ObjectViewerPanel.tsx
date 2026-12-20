@@ -21,9 +21,9 @@ import { ActionSection, type ActionSectionProps } from './ActionSection';
 import type { Resource, ResourceState } from '#/resource';
 import { codeTheme, codeTypography } from '#/theme';
 import { ObjectViewPromiseStatus } from '#/viewer/ObjectViewPromise';
+import { observePromise } from '#/viewer/observePromise';
 import type { FilterKeysPredicate, IsExpandedFunction } from '#/viewer/types';
 import type { PathCommentFunction } from '#/viewer/types';
-import { isPromise } from '#/viewer/utils';
 import { Viewer } from '#/viewer/Viewer';
 
 const panelHeadingFontSize = { xs: '0.875rem', sm: '1rem' };
@@ -74,16 +74,18 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
     valueCleanupRef.current?.();
     valueCleanupRef.current = undefined;
 
-    let awaitingPromise = false;
     try {
       const result = resource.evaluate();
-      const fromPromise = isPromise(result);
-      awaitingPromise = fromPromise;
-      if (fromPromise && remount) setState({ status: 'pending', fromPromise });
-      const value = fromPromise ? await result : result;
-      awaitingPromise = false;
+      const observation = observePromise(result);
+      if (observation && remount) setState({ status: 'pending', fromPromise: true });
+      const settlement = observation && await observation;
 
       if (evaluation !== evaluationRef.current) return;
+      if (settlement?.status === 'rejected') {
+        setState({ status: 'error', error: settlement.result, fromPromise: true, evaluatedAt: Date.now() });
+        return;
+      }
+      const value = settlement ? settlement.result : result;
 
       if (resource.createValueSubscription) {
         // Create a stable wrapper so removeEventListener can match the same ref.
@@ -94,11 +96,11 @@ const ObjectViewerPanelInner: FC<ObjectViewerPanelProps> = ({
         valueCleanupRef.current = resource.createValueSubscription(value, trigger, refresh);
       }
 
-      setState({ status: 'success', value, fromPromise, evaluatedAt: Date.now() });
+      setState({ status: 'success', value, fromPromise: !!settlement, evaluatedAt: Date.now() });
       if (remount) setViewerKey((k) => k + 1);
     } catch (error) {
       if (evaluation !== evaluationRef.current) return;
-      setState({ status: 'error', error, fromPromise: awaitingPromise, evaluatedAt: Date.now() });
+      setState({ status: 'error', error, evaluatedAt: Date.now() });
     }
   }, [resource]);
 

@@ -35,7 +35,8 @@ const config = defineConfig({
     devtools(),
     tsconfigPaths({ projects: ['./tsconfig.json'] }),
     tailwindcss(),
-    tanstackStart({
+    // Start's server transform removes <ClientOnly> children from jsdom tests.
+    !process.env.VITEST && tanstackStart({
       prerender: {
         enabled: true,
       },
