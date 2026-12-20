@@ -12,6 +12,7 @@ import { makeValueSubscription, polling } from '#/resource';
 import { codeTheme, codeTypography } from '#/theme';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
+import { onPromiseSettled } from '#/viewer/observePromise';
 
 type MediaOptionValue = 'undefined' | 'false' | 'true' | 'custom';
 type MediaOptions = Partial<Record<MediaOption, boolean | Record<string, unknown>>>;
@@ -104,6 +105,10 @@ type MediaRequest = {
   stream?: MediaStream;
 };
 
+const stopStream = (stream: MediaStream) => {
+  stream.getTracks().forEach((track) => track.stop());
+};
+
 const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
   const activeRequest = useRef<MediaRequest | null>(null);
   const [canStop, setCanStop] = useState(false);
@@ -111,31 +116,30 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
   const stopCapture = () => {
     const request = activeRequest.current;
     activeRequest.current = null;
-    request?.stream?.getTracks().forEach((track) => track.stop());
+    if (request?.stream) stopStream(request.stream);
   };
 
   useEffect(() => stopCapture, []);
 
-  const requestMedia = async () => {
-    if (!options) throw new TypeError('Enter valid media constraints');
-
+  const requestMedia = (constraints: MediaOptions) => {
     stopCapture();
-    const request: MediaRequest = {};
-    activeRequest.current = request;
     setCanStop(false);
 
-    const stream = await (Object.keys(options).length
-      ? navigator.mediaDevices.getUserMedia(options)
-      : navigator.mediaDevices.getUserMedia());
+    const pending = Object.keys(constraints).length
+      ? navigator.mediaDevices.getUserMedia(constraints)
+      : navigator.mediaDevices.getUserMedia();
 
-    if (activeRequest.current !== request) {
-      stream.getTracks().forEach((track) => track.stop());
-      throw new DOMException('Media request was superseded', 'AbortError');
-    }
-
-    request.stream = stream;
-    setCanStop(true);
-    return stream;
+    const request: MediaRequest = {};
+    activeRequest.current = request;
+    onPromiseSettled(pending, (stream) => {
+      if (activeRequest.current !== request) {
+        stopStream(stream);
+        return;
+      }
+      request.stream = stream;
+      setCanStop(true);
+    });
+    return pending;
   };
 
   return (
@@ -146,7 +150,7 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
         name="navigator.mediaDevices.getUserMedia()"
         resource={options ? {
           autoEvaluate: false,
-          evaluate: requestMedia,
+          evaluate: () => requestMedia(options),
           createValueSubscription: subscribeToStream,
         } : undefined}
         actions={options ? trackMethods.map((method) => ({

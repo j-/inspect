@@ -37,3 +37,17 @@ export const observePromise = (value: unknown): Promise<PromiseSettlement> | und
     return;
   }
 };
+
+// Run inspector side effects separately from the Promise returned to the panel.
+export const onPromiseSettled = <T>(
+  promise: Promise<T>,
+  onFulfilled: (value: T) => void,
+  onRejected?: () => void,
+) => {
+  void observePromise(promise)?.then(({ status, result }) => {
+    if (status === 'fulfilled') onFulfilled(result as T);
+    else onRejected?.();
+  }).catch((error: unknown) => {
+    console.error('Failed to update the inspector after the Promise settled', error);
+  });
+};

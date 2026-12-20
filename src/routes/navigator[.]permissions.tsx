@@ -22,7 +22,8 @@ const discoverPermissions = async (): Promise<PermissionDiscovery> => {
     ...document.permissionsPolicy?.features?.() ?? [],
   ])].sort();
 
-  const results = await Promise.allSettled(names.map(queryPermission));
+  // A synchronous exception for one descriptor must not interrupt the scan.
+  const results = await Promise.allSettled(names.map(async (name) => queryPermission(name)));
   const supported: string[] = [];
   const rejected: [string, unknown][] = [];
   results.forEach((result, index) => {
@@ -63,13 +64,13 @@ const RouteComponent: FC = () => {
 
   return (
     <Stack gap={4}>
-      {supported.length === 0 && <Typography role="status">All permission queries were rejected.</Typography>}
+      {supported.length === 0 && <Typography role="status">All permission queries failed.</Typography>}
       {supported.map((name) => (
         <PermissionPanel key={name} id={`${pathname}#${name}`} name={name} />
       ))}
       {rejected.length > 0 && (
         <details>
-          <summary>Rejected permission queries ({rejected.length})</summary>
+          <summary>Failed permission queries ({rejected.length})</summary>
           <ObjectViewerPanel
             id={`${pathname}#rejected`}
             resource={eager(() => Object.fromEntries(rejected))}

@@ -54,5 +54,5 @@ export const permissionDescriptor = (name: string) => ({
   ...(name === 'fullscreen' ? { allowWithoutGesture: true } : {}),
 });
 
-export const queryPermission = async (name: string): Promise<PermissionStatus> =>
+export const queryPermission = (name: string): Promise<PermissionStatus> =>
   navigator.permissions.query(permissionDescriptor(name));

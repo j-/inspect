@@ -19,6 +19,7 @@ import {
 } from '#/pictureInPicture';
 import { lazy, onEvent } from '#/resource';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
+import { onPromiseSettled } from '#/viewer/observePromise';
 
 export const Route = createFileRoute('/window.documentPictureInPicture')({
   component: RouteComponent,
@@ -70,14 +71,14 @@ function RouteComponent() {
     });
   }
 
-  async function requestWindow() {
-    const api = window.documentPictureInPicture;
-    if (!api) throw new DOMException('Document Picture-in-Picture is unavailable', 'NotSupportedError');
-
-    const pipWindow = await (Object.keys(options).length ? api.requestWindow(options) : api.requestWindow());
-    rememberPictureInPictureWindow(pipWindow);
-    showPictureInPictureInspector(pipWindow);
-    return pipWindow;
+  function requestWindow() {
+    const api = window.documentPictureInPicture!;
+    const request = Object.keys(options).length ? api.requestWindow(options) : api.requestWindow();
+    onPromiseSettled(request, (pipWindow) => {
+      rememberPictureInPictureWindow(pipWindow);
+      showPictureInPictureInspector(pipWindow);
+    });
+    return request;
   }
 
   return (

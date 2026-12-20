@@ -9,11 +9,16 @@ import { CallArgument, CallHeading } from './CallHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { permissionDescriptor, queryPermission } from '#/permissions';
 import { reactive } from '#/resource';
+import { onPromiseSettled } from '#/viewer/observePromise';
 
 type PermissionPanelProps = {
   id: string;
   name: string;
 };
+
+type QueryState =
+  | { state: 'pending'; query?: Promise<PermissionStatus> }
+  | { state: PermissionState | 'error' };
 
 const permissionIcons = {
   granted: { Icon: CheckCircleIcon, color: 'success.main' },
@@ -24,17 +29,25 @@ const permissionIcons = {
 } as const;
 
 export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name }) => {
-  const [state, setState] = useState<PermissionState | 'pending' | 'error'>('pending');
+  const [{ state }, setQueryState] = useState<QueryState>({ state: 'pending' });
 
-  const resource = useMemo(() => reactive(async () => {
+  const resource = useMemo(() => reactive(() => {
+    let query: Promise<PermissionStatus>;
     try {
-      const status = await queryPermission(name);
-      setState(status.state);
-      return status;
+      query = queryPermission(name);
     } catch (error) {
-      setState('error');
+      setQueryState({ state: 'error' });
       throw error;
     }
+
+    setQueryState({ state: 'pending', query });
+    const update = (next: PermissionState | 'error') => {
+      setQueryState((current) => current.state === 'pending' && current.query === query
+        ? { state: next }
+        : current);
+    };
+    onPromiseSettled(query, (status) => update(status.state), () => update('error'));
+    return query;
   }, 'change'), [name]);
 
   const { Icon, color } = permissionIcons[state];
