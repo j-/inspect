@@ -6,49 +6,32 @@ import { ObjectSymbol } from './ObjectSymbol';
 import { ObjectViewString } from './ObjectViewString';
 import {
   canRenderUnquotedPropertyKey,
-  renderFullPath,
   renderSymbolKey,
   type PropertyKind,
 } from './utils';
 import { codeTypography } from '#/theme';
 
 type ObjectPropertyProps = {
-  name?: PropertyKey;
-  kind?: PropertyKind;
-  rootName?: string;
-  fullPath: (string | number | symbol)[];
-  isFunction?: boolean;
+  name: PropertyKey;
+  kind: PropertyKind;
+  fullPath: string;
+  isFunction: boolean;
 };
 
 export const ObjectProperty: FC<ObjectPropertyProps> = ({
   name,
-  kind = 'value',
-  rootName = 'result',
+  kind,
   fullPath,
   isFunction,
 }) => {
   return (
-    <Tooltip title={renderFullPath([rootName, ...fullPath])} followCursor>
+    <Tooltip title={fullPath} followCursor>
       <Box component="span">
-        {kind === 'get' ? (
-          <Typography
-            component="span"
-            color="primary"
-            style={codeTypography}
-          >
-            {'get '}
+        {kind !== 'value' && (
+          <Typography component="span" color="primary" style={codeTypography}>
+            {kind}{' '}
           </Typography>
-        ) : null}
-
-        {kind === 'set' ? (
-          <Typography
-            component="span"
-            color="primary"
-            style={codeTypography}
-          >
-            {'set '}
-          </Typography>
-        ) : null}
+        )}
 
         {typeof name === 'symbol' ? (
           <ObjectSymbol>{`[${renderSymbolKey(name)}]`}</ObjectSymbol>

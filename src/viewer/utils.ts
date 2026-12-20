@@ -79,15 +79,15 @@ export const isDate = (value: unknown): value is Date =>
 export const isRegExp = (value: unknown): value is RegExp =>
   value instanceof RegExp;
 
-export const forInKeys = <T>(obj: T): (keyof T)[] => {
-  const keys: (keyof T)[] = [];
+export const forInKeys = (obj: object): string[] => {
+  const keys: string[] = [];
   for (const key in obj) {
     keys.push(key);
   }
   return keys;
 };
 
-export const ownKeys = <T>(obj: T): (keyof T)[] => Reflect.ownKeys(Object(obj)) as (keyof T)[];
+export const ownKeys = (obj: object) => Reflect.ownKeys(obj);
 
 // Always uninteresting, even if overridden (e.g. every class's own constructor).
 const ALWAYS_NOISE_KEYS = ['constructor'];
@@ -108,12 +108,12 @@ const OBJECT_PROTOTYPE_NOISE_KEYS = [
   'valueOf',
 ];
 
-export const ownKeysProto = <T>(obj: T): (keyof T)[] => {
-  const keys = new Set<keyof T>();
+export const ownKeysProto = (obj: object): PropertyKey[] => {
+  const keys = new Set<PropertyKey>();
   try {
     for (let prototype = Object.getPrototypeOf(obj); prototype; prototype = Object.getPrototypeOf(prototype)) {
       if (prototype === Function.prototype) continue;
-      for (const key of ownKeys(prototype) as (keyof T)[]) {
+      for (const key of ownKeys(prototype)) {
         if (ALWAYS_NOISE_KEYS.includes(String(key))) continue;
         if (prototype === Object.prototype && OBJECT_PROTOTYPE_NOISE_KEYS.includes(String(key))) continue;
         keys.add(key);
@@ -125,7 +125,7 @@ export const ownKeysProto = <T>(obj: T): (keyof T)[] => {
   return [...keys];
 };
 
-export const allKeys = <T extends object>(obj: T): (keyof T)[] => {
+export const allKeys = (obj: object): PropertyKey[] => {
   const maybeKeys = [
     'name',
     'type',
@@ -139,8 +139,8 @@ export const allKeys = <T extends object>(obj: T): (keyof T)[] => {
     'lineNumber',
     'sourceURL',
     'fileName',
-  ] as (keyof T)[];
-  const keys = new Set<keyof T>();
+  ];
+  const keys = new Set<PropertyKey>();
   for (const key of forInKeys(obj)) keys.add(key);
   for (const key of ownKeys(obj)) keys.add(key);
   for (const key of ownKeysProto(obj)) keys.add(key);
@@ -160,8 +160,8 @@ const keyCompare = (
 
 export type PropertyKind = 'value' | 'get' | 'set';
 
-export type KeyDescriptor<T extends object = object> = {
-  key: keyof T;
+export type KeyDescriptor = {
+  key: PropertyKey;
   kind: PropertyKind;
   // Whether the key is defined directly on the object, vs inherited from the prototype chain.
   own: boolean;
@@ -181,12 +181,12 @@ const findPropertyDescriptor = (obj: unknown, key: PropertyKey): PropertyDescrip
 };
 
 // A key backed by a getter and/or setter yields one descriptor per accessor.
-export const describeKey = <T extends object>(obj: T, key: keyof T): KeyDescriptor<T>[] => {
-  const descriptor = findPropertyDescriptor(obj, key as PropertyKey);
-  const own = Object.prototype.hasOwnProperty.call(obj, key as PropertyKey);
+export const describeKey = (obj: object, key: PropertyKey): KeyDescriptor[] => {
+  const descriptor = findPropertyDescriptor(obj, key);
+  const own = Object.hasOwn(obj, key);
   const enumerable = descriptor?.enumerable ?? false;
   if (descriptor?.get || descriptor?.set) {
-    const descriptors: KeyDescriptor<T>[] = [];
+    const descriptors: KeyDescriptor[] = [];
     if (descriptor.get) descriptors.push({ key, kind: 'get', own, enumerable });
     if (descriptor.set) descriptors.push({ key, kind: 'set', own, enumerable });
     return descriptors;
@@ -202,20 +202,20 @@ const EXCLUDED_FUNCTION_KEYS = new Set(['length', 'name', 'prototype', 'argument
 // non-enumerable getters), and inherited-but-enumerable properties (e.g. Web
 // platform getters like Event.prototype.type) are "primary" — everything else
 // (typically non-enumerable prototype methods/noise) is secondary.
-export const isPrimaryKey = (descriptor: KeyDescriptor<any>): boolean => (
+export const isPrimaryKey = (descriptor: KeyDescriptor): boolean => (
   descriptor.own || descriptor.enumerable || descriptor.kind !== 'value'
 );
 
-export const orderedKeys = <T extends object>(obj: T): KeyDescriptor<T>[] => {
+export const orderedKeys = (obj: object): KeyDescriptor[] => {
   const excludedKeys = obj instanceof Function ? EXCLUDED_FUNCTION_KEYS : null;
   const all = allKeys(obj)
     .filter((key) => !excludedKeys?.has(String(key)))
     .flatMap((key) => describeKey(obj, key));
 
-  const byKey = (a: KeyDescriptor<T>, b: KeyDescriptor<T>) => keyCompare(a.key, b.key);
+  const byKey = (a: KeyDescriptor, b: KeyDescriptor) => keyCompare(a.key, b.key);
 
   // Sorts a group by data-vs-function, then alphabetically within each.
-  const sortGroup = (group: KeyDescriptor<T>[]) => {
+  const sortGroup = (group: KeyDescriptor[]) => {
     // Getters/setters are never classed as functions, since checking would require
     // invoking (and potentially throwing) the accessor.
     const fnKeys = group.filter((d) => (

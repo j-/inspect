@@ -3,9 +3,10 @@ import Typography from '@mui/material/Typography';
 import { type FC } from 'react';
 import { ObjectCollapseToggleButton } from './ObjectCollapseToggleButton';
 import { ObjectLabel } from './ObjectLabel';
-import { readProperty } from './ObjectSnapshot';
+import { ObjectPropertyValue } from './ObjectPropertyValue';
 import { ObjectSymbol } from './ObjectSymbol';
 import { useCanCollapse, useIsCollapsed, useViewerContext } from './providers';
+import { readProperty } from './readProperty';
 import type { RenderValueFunction } from './types';
 import { getName } from './utils';
 import { codeTypography } from '#/theme';
@@ -57,9 +58,7 @@ export const ArrayContents: FC<ArrayContentsProps> = ({ name, length, items, onT
           ) : null}
           <ObjectLabel>{String(i)}</ObjectLabel>
           <ObjectSymbol noSelect>{': '}</ObjectSymbol>
-          {'error' in item
-            ? <Typography component="span" color="error.main">{`Throws ${item.error}`}</Typography>
-            : renderValue(item.value, i)}
+          <ObjectPropertyValue name={i} result={item} renderValue={renderValue} />
           {i < length - 1 && <ObjectSymbol>{', '}<wbr /></ObjectSymbol>}
         </Box>,
       );
