@@ -42,7 +42,7 @@ import { Route as NavigatorDotkeyboardRouteImport } from './routes/navigator[.]k
 import { Route as NavigatorDothidRouteImport } from './routes/navigator[.]hid'
 import { Route as NavigatorDotgetGamepadsRouteImport } from './routes/navigator[.]getGamepads()'
 import { Route as NavigatorDotgetBatteryRouteImport } from './routes/navigator[.]getBattery()'
-import { Route as NavigatorDotgeolocationDotgetCurrentPositionRouteImport } from './routes/navigator[.]geolocation[.]getCurrentPosition()'
+import { Route as NavigatorDotgeolocationRouteImport } from './routes/navigator[.]geolocation'
 import { Route as NavigatorDotdevicePostureRouteImport } from './routes/navigator[.]devicePosture'
 import { Route as NavigatorDotcontactsRouteImport } from './routes/navigator[.]contacts'
 import { Route as NavigatorDotconnectionRouteImport } from './routes/navigator[.]connection'
@@ -239,12 +239,11 @@ const NavigatorDotgetBatteryRoute = NavigatorDotgetBatteryRouteImport.update({
   path: '/navigator.getBattery()',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NavigatorDotgeolocationDotgetCurrentPositionRoute =
-  NavigatorDotgeolocationDotgetCurrentPositionRouteImport.update({
-    id: '/navigator.geolocation.getCurrentPosition()',
-    path: '/navigator.geolocation.getCurrentPosition()',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const NavigatorDotgeolocationRoute = NavigatorDotgeolocationRouteImport.update({
+  id: '/navigator.geolocation',
+  path: '/navigator.geolocation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NavigatorDotdevicePostureRoute =
   NavigatorDotdevicePostureRouteImport.update({
     id: '/navigator.devicePosture',
@@ -367,7 +366,7 @@ export interface FileRoutesByFullPath {
   '/navigator.connection': typeof NavigatorDotconnectionRoute
   '/navigator.contacts': typeof NavigatorDotcontactsRoute
   '/navigator.devicePosture': typeof NavigatorDotdevicePostureRoute
-  '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
+  '/navigator.geolocation': typeof NavigatorDotgeolocationRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
   '/navigator.hid': typeof NavigatorDothidRoute
@@ -422,7 +421,7 @@ export interface FileRoutesByTo {
   '/navigator.connection': typeof NavigatorDotconnectionRoute
   '/navigator.contacts': typeof NavigatorDotcontactsRoute
   '/navigator.devicePosture': typeof NavigatorDotdevicePostureRoute
-  '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
+  '/navigator.geolocation': typeof NavigatorDotgeolocationRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
   '/navigator.hid': typeof NavigatorDothidRoute
@@ -478,7 +477,7 @@ export interface FileRoutesById {
   '/navigator.connection': typeof NavigatorDotconnectionRoute
   '/navigator.contacts': typeof NavigatorDotcontactsRoute
   '/navigator.devicePosture': typeof NavigatorDotdevicePostureRoute
-  '/navigator.geolocation.getCurrentPosition()': typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
+  '/navigator.geolocation': typeof NavigatorDotgeolocationRoute
   '/navigator.getBattery()': typeof NavigatorDotgetBatteryRoute
   '/navigator.getGamepads()': typeof NavigatorDotgetGamepadsRoute
   '/navigator.hid': typeof NavigatorDothidRoute
@@ -535,7 +534,7 @@ export interface FileRouteTypes {
     | '/navigator.connection'
     | '/navigator.contacts'
     | '/navigator.devicePosture'
-    | '/navigator.geolocation.getCurrentPosition()'
+    | '/navigator.geolocation'
     | '/navigator.getBattery()'
     | '/navigator.getGamepads()'
     | '/navigator.hid'
@@ -590,7 +589,7 @@ export interface FileRouteTypes {
     | '/navigator.connection'
     | '/navigator.contacts'
     | '/navigator.devicePosture'
-    | '/navigator.geolocation.getCurrentPosition()'
+    | '/navigator.geolocation'
     | '/navigator.getBattery()'
     | '/navigator.getGamepads()'
     | '/navigator.hid'
@@ -645,7 +644,7 @@ export interface FileRouteTypes {
     | '/navigator.connection'
     | '/navigator.contacts'
     | '/navigator.devicePosture'
-    | '/navigator.geolocation.getCurrentPosition()'
+    | '/navigator.geolocation'
     | '/navigator.getBattery()'
     | '/navigator.getGamepads()'
     | '/navigator.hid'
@@ -701,7 +700,7 @@ export interface RootRouteChildren {
   NavigatorDotconnectionRoute: typeof NavigatorDotconnectionRoute
   NavigatorDotcontactsRoute: typeof NavigatorDotcontactsRoute
   NavigatorDotdevicePostureRoute: typeof NavigatorDotdevicePostureRoute
-  NavigatorDotgeolocationDotgetCurrentPositionRoute: typeof NavigatorDotgeolocationDotgetCurrentPositionRoute
+  NavigatorDotgeolocationRoute: typeof NavigatorDotgeolocationRoute
   NavigatorDotgetBatteryRoute: typeof NavigatorDotgetBatteryRoute
   NavigatorDotgetGamepadsRoute: typeof NavigatorDotgetGamepadsRoute
   NavigatorDothidRoute: typeof NavigatorDothidRoute
@@ -970,11 +969,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NavigatorDotgetBatteryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/navigator.geolocation.getCurrentPosition()': {
-      id: '/navigator.geolocation.getCurrentPosition()'
-      path: '/navigator.geolocation.getCurrentPosition()'
-      fullPath: '/navigator.geolocation.getCurrentPosition()'
-      preLoaderRoute: typeof NavigatorDotgeolocationDotgetCurrentPositionRouteImport
+    '/navigator.geolocation': {
+      id: '/navigator.geolocation'
+      path: '/navigator.geolocation'
+      fullPath: '/navigator.geolocation'
+      preLoaderRoute: typeof NavigatorDotgeolocationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.devicePosture': {
@@ -1135,8 +1134,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotconnectionRoute: NavigatorDotconnectionRoute,
   NavigatorDotcontactsRoute: NavigatorDotcontactsRoute,
   NavigatorDotdevicePostureRoute: NavigatorDotdevicePostureRoute,
-  NavigatorDotgeolocationDotgetCurrentPositionRoute:
-    NavigatorDotgeolocationDotgetCurrentPositionRoute,
+  NavigatorDotgeolocationRoute: NavigatorDotgeolocationRoute,
   NavigatorDotgetBatteryRoute: NavigatorDotgetBatteryRoute,
   NavigatorDotgetGamepadsRoute: NavigatorDotgetGamepadsRoute,
   NavigatorDothidRoute: NavigatorDothidRoute,
