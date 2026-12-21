@@ -31,7 +31,6 @@ const TransferCalls: FC<TransferCallsProps> = ({ id, calls }) => (
           </CallHeading>
         )}
         result={result}
-        sx={{ p: 2, minWidth: 0, overflowX: 'auto' }}
       />
     );
   })
@@ -65,7 +64,6 @@ function RouteComponent() {
             name={inspection.receiver}
             heading={<CodeHeading>{inspection.receiver} ({inspection.type})</CodeHeading>}
             result={{ value: inspection.value }}
-            sx={{ p: 2, minWidth: 0, overflowX: 'auto' }}
           />
           <TransferCalls id={pathname} calls={inspection.dataCalls} />
           {inspection.fileCalls.length > 0 && (

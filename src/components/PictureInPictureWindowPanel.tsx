@@ -63,7 +63,6 @@ export function PictureInPictureWindowPanel({ pipWindow, id }: PictureInPictureW
       })}
       actions={pipWindow ? pictureInPictureWindowActions : undefined}
       defaultIsExpanded={(_, path) => path.length === 0}
-      sx={{ p: 2, minWidth: 0, overflowX: 'auto' }}
     />
   );
 }

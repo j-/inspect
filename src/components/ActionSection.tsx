@@ -1,7 +1,6 @@
-import Box from '@mui/material/Box';
-import type { ButtonProps } from '@mui/material/Button';
-import Button from '@mui/material/Button';
+import Button, { type ButtonProps } from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
+import { alpha } from '@mui/material/styles';
 import { useId, useMemo, type FC } from 'react';
 import type { Resource } from '../resource';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
@@ -40,7 +39,7 @@ export const PanelActions: FC<PanelActionsProps> = ({ actions, state }) => {
 type ActionProps = ActionSectionProps & { resourceValue?: unknown };
 
 export const ActionSection: FC<ActionProps> = ({
-  buttonProps,
+  buttonProps: { sx = [], ...buttonProps },
   resource,
   resourceValue,
   actions,
@@ -50,18 +49,26 @@ export const ActionSection: FC<ActionProps> = ({
 
   return (
     <Stack gap={1} width="100%">
-      <Box>
-        <Button
-          {...buttonProps}
-          variant="outlined"
-          color="secondary"
-          size="small"
-          onClick={(e) => {
-            buttonProps.onClick?.(e);
-            run(resource(resourceValue));
-          }}
-        />
-      </Box>
+      <Button
+        {...buttonProps}
+        variant="outlined"
+        color="secondary"
+        size="small"
+        sx={[
+          {
+            alignSelf: 'flex-start',
+            maxWidth: '100%',
+            minHeight: { xs: 36, sm: 32 },
+            color: 'secondary.dark',
+            borderColor: (theme) => alpha(theme.palette.secondary.main, 0.24),
+          },
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
+        onClick={(e) => {
+          buttonProps.onClick?.(e);
+          run(resource(resourceValue));
+        }}
+      />
 
       {state.status !== 'idle' && (
         <ObjectViewerPanel
@@ -69,11 +76,11 @@ export const ActionSection: FC<ActionProps> = ({
           id={id}
           result={state}
           actions={actions}
-          elevation={0}
-          sx={{
-            p: 1,
-            bgcolor: 'grey.50',
-          }}
+          sx={(theme) => ({
+            bgcolor: alpha(theme.palette.secondary.main, 0.025),
+            borderLeft: 3,
+            borderLeftColor: alpha(theme.palette.secondary.main, 0.32),
+          })}
           onClear={clear}
         />
       )}

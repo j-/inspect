@@ -40,11 +40,11 @@ const PanelContent: FC<PanelContentProps> = ({
 }) => {
   const state = useMemo(() => getPanelState(result), [result]);
   return (
-    <Stack gap={2}>
+    <>
       <PanelControls state={state} onEvaluate={onEvaluate} label={label} onClear={onClear} />
       <PanelResult viewerKey={viewerKey} state={state} {...viewerProps} />
       {actions && <PanelActions key={viewerKey} state={state} actions={actions} />}
-    </Stack>
+    </>
   );
 };
 

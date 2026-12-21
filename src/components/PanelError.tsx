@@ -21,7 +21,7 @@ const describeException = (error: unknown) => {
 export const PanelError: FC<PanelErrorProps> = ({ error, operation }) => {
   const { name, message } = describeException(error);
   return (
-    <Box role="alert" color="error.main">
+    <Box role="alert" typography="body2" color="error.dark">
       {operation && <><code>{operation}</code> failed. </>}
       <strong>{name}:</strong>{' '}{message}
     </Box>
