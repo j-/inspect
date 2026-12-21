@@ -1,35 +1,40 @@
 import MenuItem from '@mui/material/MenuItem';
 import { ThemeProvider } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
+import { CallArgument } from './CallHeading';
 import { codeTheme, codeTypography } from '#/theme';
-import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
+import { ObjectSymbol } from '#/viewer/ObjectSymbol';
 
-type RequestOptionFieldProps = {
+type OptionFieldProps<T> = {
   id: string;
   label: string;
-  value: string;
-  onChange: (value: string) => void;
-  longestValue?: string;
-  type?: 'number';
+  value: T;
+  onChange: (value: T) => void;
   disabled?: boolean;
+};
+
+type RequestOptionFieldProps = OptionFieldProps<string> & {
+  isUnset: boolean;
+  longestLength?: number;
+  type?: 'number';
   children?: ReactNode;
 };
 
-export function RequestOptionField({
+const RequestOptionField: FC<RequestOptionFieldProps> = ({
   id,
   label,
   value,
   onChange,
-  longestValue = 'undefined',
+  isUnset,
+  longestLength = 'undefined'.length,
   type,
   disabled,
   children,
-}: RequestOptionFieldProps) {
+}) => {
   const isNumber = type === 'number';
-  const isUnset = value === (isNumber ? '' : 'undefined');
   // The outlined label floats at 75% size. Only widen the field when it needs that space.
-  const width = `max(${longestValue.length}ch + 48px, ${label.length * 0.75}ch + 40px)`;
+  const width = `max(${longestLength}ch + 48px, ${label.length * 0.75}ch + 40px)`;
 
   return (
     <ThemeProvider theme={codeTheme}>
@@ -62,9 +67,52 @@ export function RequestOptionField({
           }),
         })}
       >
-        {!isNumber && <MenuItem value="undefined"><ObjectViewUndefined /></MenuItem>}
         {children}
       </TextField>
     </ThemeProvider>
   );
-}
+};
+
+export const NumberOptionField: FC<OptionFieldProps<number | undefined>> = ({ value, onChange, ...props }) => (
+  <RequestOptionField
+    {...props}
+    type="number"
+    isUnset={value === undefined}
+    value={Object.is(value, -0) ? '-0' : String(value ?? '')}
+    onChange={(input) => onChange(input === '' ? undefined : Number(input))}
+  />
+);
+
+export const createOptionSelect = <T extends string | boolean>(
+  values: readonly T[],
+  format: 'literal' | 'expression' = 'literal',
+) => {
+  const choices = [undefined, ...values];
+  const longestLength = Math.max(...choices.map((value) => {
+    if (typeof value === 'string' && format === 'literal') return JSON.stringify(value).length;
+    return String(value).length;
+  }));
+
+  // Use indices for the MUI value so even "" and "undefined" are distinct from omission.
+  const OptionSelect: FC<OptionFieldProps<T | undefined>> = ({ value, onChange, ...props }) => (
+    <RequestOptionField
+      {...props}
+      isUnset={value === undefined}
+      longestLength={longestLength}
+      value={String(choices.indexOf(value))}
+      onChange={(index) => onChange(choices[Number(index)])}
+    >
+      {choices.map((choice, index) => (
+        <MenuItem key={index} value={String(index)}>
+          {format === 'expression' && typeof choice === 'string'
+            ? <ObjectSymbol>{choice}</ObjectSymbol>
+            : <CallArgument value={choice} />}
+        </MenuItem>
+      ))}
+    </RequestOptionField>
+  );
+
+  return OptionSelect;
+};
+
+export const BooleanOptionField = createOptionSelect([false, true]);

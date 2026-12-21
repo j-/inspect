@@ -1,0 +1,168 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { createOptionSelect } from '#/components/RequestOptionField';
+import { Route as ContactsRoute } from '#/routes/navigator[.]contacts';
+import { Route as GeolocationRoute } from '#/routes/navigator[.]geolocation';
+import { Route as LocksRoute } from '#/routes/navigator[.]locks';
+import { Route as PictureInPictureRoute } from '#/routes/window[.]documentPictureInPicture';
+
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  useLocation: () => ({ pathname: '/test' }),
+}));
+
+const Contacts = ContactsRoute.options.component!;
+const Geolocation = GeolocationRoute.options.component!;
+const Locks = LocksRoute.options.component!;
+const PictureInPicture = PictureInPictureRoute.options.component!;
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const selectOption = (name: string, literal: string) => {
+  fireEvent.mouseDown(screen.getAllByRole('combobox', { name: new RegExp('^' + name) })[0]);
+  const option = screen.getAllByRole('option').find((item) => item.textContent === literal);
+  if (!option) throw new Error(`No ${literal} option for ${name}`);
+  fireEvent.click(option);
+};
+
+const click = async (name: string) => {
+  await act(async () => { fireEvent.click(screen.getAllByRole('button', { name })[0]); });
+};
+
+const heading = (method: string) => (
+  screen.getAllByRole('heading').find((element) => element.textContent?.startsWith(method))?.textContent
+);
+
+it('keeps empty strings and the literal "undefined" distinct from an omitted option', () => {
+  const Choice = createOptionSelect(['', 'undefined']);
+  const change = vi.fn();
+  const { rerender } = render(<Choice id="choice" label="choice" value={undefined} onChange={change} />);
+  selectOption('choice', '""');
+  expect(change).toHaveBeenLastCalledWith('');
+  rerender(<Choice id="choice" label="choice" value="" onChange={change} />);
+  selectOption('choice', '"undefined"');
+  expect(change).toHaveBeenLastCalledWith('undefined');
+  rerender(<Choice id="choice" label="choice" value="undefined" onChange={change} />);
+  selectOption('choice', 'undefined');
+  expect(change).toHaveBeenLastCalledWith(undefined);
+});
+
+it('clears the previous lock result, callback and status when the arguments change', async () => {
+  const request = vi.fn((_name, _options, callback) => Promise.resolve(callback(null)));
+  vi.stubGlobal('navigator', { locks: { request } });
+  await act(async () => { render(<Locks />); });
+
+  selectOption('ifAvailable', 'true');
+  await click('navigator.locks.request()');
+  expect(request).toHaveBeenCalledExactlyOnceWith('foo', { ifAvailable: true }, expect.any(Function));
+  expect(screen.getByText('Promise(fulfilled):')).toBeTruthy();
+  expect(screen.getByText('null')).toBeTruthy();
+  expect(screen.getByText('Lock unavailable')).toBeTruthy();
+
+  selectOption('mode', '"shared"');
+  expect(screen.queryByText('Promise(fulfilled):')).toBeNull();
+  expect(screen.queryByText('null')).toBeNull();
+  expect(screen.queryByText('Lock unavailable')).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('uses the two-argument lock overload by default and creates a new signal for each request', async () => {
+  const request = vi.fn().mockResolvedValueOnce(undefined)
+    .mockImplementation((_name, { signal }: LockOptions) => new Promise((_, reject) => {
+      signal?.addEventListener('abort', () => reject(signal.reason));
+    }));
+  vi.stubGlobal('navigator', { locks: { request } });
+  await act(async () => { render(<Locks />); });
+
+  expect(heading('navigator.locks.request')).toBe('navigator.locks.request("foo", callback)');
+  await click('navigator.locks.request()');
+  expect(request).toHaveBeenCalledExactlyOnceWith('foo', expect.any(Function));
+
+  selectOption('mode', '"shared"');
+  selectOption('steal', 'false');
+  selectOption('signal', 'controller.signal');
+  expect(heading('navigator.locks.request')).toBe(
+    'navigator.locks.request("foo", {\n  mode: "shared",\n  steal: false,\n  signal: controller.signal,\n}, callback)',
+  );
+  await click('navigator.locks.request()');
+  const options = request.mock.calls[1][1];
+  expect(options).toStrictEqual({ mode: 'shared', steal: false, signal: expect.any(AbortSignal) });
+  await click('Abort');
+  expect(options.signal.aborted).toBe(true);
+  expect(screen.getByText('Promise(rejected):')).toBeTruthy();
+
+  await click('navigator.locks.request()');
+  const next = request.mock.calls[2][1];
+  expect(next.signal).not.toBe(options.signal);
+  expect(next.signal.aborted).toBe(false);
+  await click('Abort');
+});
+
+it('passes explicit false and zero to geolocation and ignores callbacks after an edit', async () => {
+  const getCurrentPosition = vi.fn();
+  const watchPosition = vi.fn(() => 0);
+  const clearWatch = vi.fn();
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition, watchPosition, clearWatch } });
+  await act(async () => { render(<Geolocation />); });
+
+  selectOption('enableHighAccuracy', 'false');
+  const [timeout, watchTimeout] = screen.getAllByRole('spinbutton', { name: 'timeout' });
+  fireEvent.change(timeout, { target: { value: '0' } });
+  expect(heading('navigator.geolocation.getCurrentPosition')).toContain('enableHighAccuracy: false,\n  timeout: 0,');
+  await click('getCurrentPosition()');
+  expect(getCurrentPosition).toHaveBeenCalledExactlyOnceWith(expect.any(Function), expect.any(Function), {
+    enableHighAccuracy: false, timeout: 0,
+  });
+  fireEvent.change(timeout, { target: { value: '' } });
+  act(() => getCurrentPosition.mock.calls[0][0]({ timestamp: 42 }));
+  expect(heading('successCallback')).toBeUndefined();
+  expect(heading('navigator.geolocation.getCurrentPosition')).not.toContain('timeout');
+
+  await click('watchPosition()');
+  expect(watchPosition).toHaveBeenCalledExactlyOnceWith(expect.any(Function), expect.any(Function));
+  fireEvent.change(watchTimeout, { target: { value: '5' } });
+  expect(clearWatch).toHaveBeenCalledExactlyOnceWith(0);
+  expect(watchPosition).toHaveBeenCalledTimes(1);
+});
+
+it('omits the contacts options argument when multiple is reset', async () => {
+  const select = vi.fn().mockResolvedValue([]);
+  vi.stubGlobal('navigator', { contacts: { getProperties: () => Promise.resolve([]), select } });
+  await act(async () => { render(<Contacts />); });
+
+  selectOption('multiple', 'false');
+  expect(heading('navigator.contacts.select')).toContain('multiple: false');
+  await click('select()');
+  expect(select).toHaveBeenCalledExactlyOnceWith(['name'], { multiple: false });
+  selectOption('multiple', 'undefined');
+  expect(heading('navigator.contacts.select')).toBe('navigator.contacts.select([\n  "name",\n])');
+  await click('select()');
+  expect(select).toHaveBeenLastCalledWith(['name']);
+});
+
+it('matches the Picture-in-Picture arguments and removes stale rejections when inputs change', async () => {
+  const requestWindow = vi.fn().mockRejectedValue(new Error('invalid dimensions'));
+  vi.stubGlobal('documentPictureInPicture', Object.assign(new EventTarget(), { window: null, requestWindow }));
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+  await act(async () => { render(<PictureInPicture />); });
+
+  const width = screen.getByRole('spinbutton', { name: 'width' });
+  fireEvent.change(width, { target: { value: '0' } });
+  selectOption('disallowReturnToOpener', 'true');
+  expect(heading('window.documentPictureInPicture.requestWindow')).toContain('width: 0,\n  disallowReturnToOpener: true,');
+  await click('Evaluate');
+  expect(requestWindow).toHaveBeenCalledExactlyOnceWith({ width: 0, disallowReturnToOpener: true });
+  expect(screen.getByText('Promise(rejected):')).toBeTruthy();
+
+  fireEvent.change(width, { target: { value: '' } });
+  expect(screen.queryByText('Promise(rejected):')).toBeNull();
+  selectOption('disallowReturnToOpener', 'undefined');
+  expect(heading('window.documentPictureInPicture.requestWindow')).toBe('window.documentPictureInPicture.requestWindow()');
+  await click('Evaluate');
+  expect(requestWindow).toHaveBeenLastCalledWith();
+});

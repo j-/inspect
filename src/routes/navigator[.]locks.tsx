@@ -1,19 +1,17 @@
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Button from '@mui/material/Button';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react';
-import { CallHeading } from '#/components/CallHeading';
+import { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { RequestOptionField } from '#/components/RequestOptionField';
+import { BooleanOptionField, createOptionSelect } from '#/components/RequestOptionField';
+import { useRequestOptions } from '#/components/useRequestOptions';
 import { eager } from '#/resource';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
-import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
-import { ObjectViewString } from '#/viewer/ObjectViewString';
 
 const RouteComponent: FC = () => {
   const { pathname } = useLocation();
@@ -56,21 +54,17 @@ type LockRequest = {
   settle?: (outcome: 'resolve' | 'reject') => void;
 };
 
+type LockSelections = Omit<LockOptions, 'signal'> & { signal?: 'controller.signal' };
+
+const ModeField = createOptionSelect<LockMode>(['exclusive', 'shared']);
+const SignalField = createOptionSelect(['controller.signal'], 'expression');
+
 type LockRequestPanelProps = {
   id: string;
   lockName: string;
 };
 
 const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
-  const [selections, setSelections] = useState<LockOptionSelections>({
-    mode: 'undefined',
-    ifAvailable: 'undefined',
-    steal: 'undefined',
-    signal: 'undefined',
-  });
-
-  const { mode, ifAvailable, steal, signal } = selections;
-
   const [phase, setPhase] = useState<'idle' | 'pending' | 'held' | 'settling'>('idle');
   const [status, setStatus] = useState('');
   const [isHeld, setIsHeld] = useState(false);
@@ -78,12 +72,11 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
   const [callbackResult, setCallbackResult] = useState<{ lock: Lock | null }>();
   const callbackResource = useMemo(() => callbackResult && eager(() => callbackResult.lock), [callbackResult]);
   const active = useRef<LockRequest | null>(null);
-  const withSignal = signal === 'controller.signal';
-  const options: Omit<LockOptions, 'signal'> = {};
-
-  if (mode === 'exclusive' || mode === 'shared') options.mode = mode;
-  if (ifAvailable !== 'undefined') options.ifAvailable = ifAvailable === 'true';
-  if (steal !== 'undefined') options.steal = steal === 'true';
+  const { field, options, revision } = useRequestOptions<LockSelections>(id, () => {
+    setCallbackResult(undefined);
+    setStatus('');
+  });
+  const busy = phase !== 'idle';
 
   useEffect(() => () => {
     const request = active.current;
@@ -93,8 +86,9 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
   }, []);
 
   function requestLock() {
-    const controller = withSignal ? new AbortController() : undefined;
-    const requestOptions = controller ? { ...options, signal: controller.signal } : options;
+    const { signal, ...values } = options ?? {};
+    const controller = signal ? new AbortController() : undefined;
+    const requestOptions = controller ? { ...values, signal: controller.signal } : values;
     const request: LockRequest = { controller };
     active.current = request;
     setCallbackResult(undefined);
@@ -113,23 +107,27 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
       setStatus(message);
     };
 
-    try {
-      const promise = navigator.locks.request(lockName, requestOptions, (lock) => {
-        if (active.current !== request) return;
-        setCallbackResult({ lock });
-        if (!lock) return;
+    const callback = (lock: Lock | null) => {
+      if (active.current !== request) return;
+      setCallbackResult({ lock });
+      if (!lock) return;
 
-        return new Promise<void>((resolve, reject) => {
-          request.lock = lock;
-          request.settle = (outcome) => {
-            if (outcome === 'resolve') resolve();
-            else reject(new Error('Lock callback rejected'));
-          };
-          setPhase('held');
-          setIsHeld(true);
-          setStatus('Lock held');
-        });
+      return new Promise<void>((resolve, reject) => {
+        request.lock = lock;
+        request.settle = (outcome) => {
+          if (outcome === 'resolve') resolve();
+          else reject(new Error('Lock callback rejected'));
+        };
+        setPhase('held');
+        setIsHeld(true);
+        setStatus('Lock held');
       });
+    };
+
+    try {
+      const promise = options
+        ? navigator.locks.request(lockName, requestOptions, callback)
+        : navigator.locks.request(lockName, callback);
 
       void promise.then(
         () => finish(request.lock ? 'Lock released' : 'Lock unavailable'),
@@ -162,22 +160,17 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
 
   return (
     <Stack gap={1}>
-      <LockRequestOptions
-        id={id}
-        disabled={phase !== 'idle'}
-        selections={selections}
-        onChange={(name, value) => setSelections((current) => ({ ...current, [name]: value }))}
-      />
+      <Stack direction="row" gap={1} flexWrap="wrap">
+        <ModeField {...field('mode')} disabled={busy} />
+        <BooleanOptionField {...field('ifAvailable')} disabled={busy} />
+        <BooleanOptionField {...field('steal')} disabled={busy} />
+        <SignalField {...field('signal')} disabled={busy} />
+      </Stack>
 
       <ObjectViewerPanel
+        key={revision}
         id={id}
-        heading={
-          <LockRequestHeading
-            lockName={lockName}
-            options={options}
-            withSignal={withSignal}
-          />
-        }
+        heading={<LockRequestHeading lockName={lockName} options={options} />}
         resource={{ autoEvaluate: false, evaluate: requestLock, label: 'navigator.locks.request()' }}
       />
 
@@ -227,156 +220,36 @@ const LockRequestStatus: FC<LockRequestStatusProps> = ({ status, isHeld }) => {
   );
 };
 
-type LockOptionSelections = Record<keyof LockOptions, string>;
-
-type LockRequestOptionsProps = {
-  id: string;
-  disabled: boolean;
-  selections: LockOptionSelections;
-  onChange: (name: keyof LockOptionSelections, value: string) => void;
-};
-
-const LockRequestOptions: FC<LockRequestOptionsProps> = ({ id, disabled, selections, onChange }) => (
-  <Stack direction="row" gap={1} flexWrap="wrap">
-    <LockOptionSelect
-      id={id}
-      name="mode"
-      value={selections.mode}
-      disabled={disabled}
-      onChange={(value) => onChange('mode', value)}
-    >
-      <MenuItem value="exclusive"><ObjectViewString value="exclusive" /></MenuItem>
-      <MenuItem value="shared"><ObjectViewString value="shared" /></MenuItem>
-    </LockOptionSelect>
-
-    <LockOptionSelect
-      id={id}
-      name="ifAvailable"
-      value={selections.ifAvailable}
-      disabled={disabled}
-      onChange={(value) => onChange('ifAvailable', value)}
-    >
-      <MenuItem value="false"><ObjectViewBoolean value={false} /></MenuItem>
-      <MenuItem value="true"><ObjectViewBoolean value={true} /></MenuItem>
-    </LockOptionSelect>
-
-    <LockOptionSelect
-      id={id}
-      name="steal"
-      value={selections.steal}
-      disabled={disabled}
-      onChange={(value) => onChange('steal', value)}
-    >
-      <MenuItem value="false"><ObjectViewBoolean value={false} /></MenuItem>
-      <MenuItem value="true"><ObjectViewBoolean value={true} /></MenuItem>
-    </LockOptionSelect>
-
-    <LockOptionSelect
-      id={id}
-      name="signal"
-      value={selections.signal}
-      disabled={disabled}
-      onChange={(value) => onChange('signal', value)}
-    >
-      <MenuItem value="controller.signal">
-        <ObjectSymbol>controller.signal</ObjectSymbol>
-      </MenuItem>
-    </LockOptionSelect>
-  </Stack>
-);
-
-type LockOptionSelectProps = {
-  id: string;
-  name: keyof LockOptions;
-  value: string;
-  disabled: boolean;
-  onChange: (value: string) => void;
-  children: ReactNode;
-};
-
-const LockOptionSelect: FC<LockOptionSelectProps> = ({
-  id,
-  name,
-  value,
-  disabled,
-  onChange,
-  children,
-}) => {
-  const longestOption = {
-    mode: '"exclusive"',
-    ifAvailable: 'undefined',
-    steal: 'undefined',
-    signal: 'controller.signal',
-  }[name];
-
-  return (
-    <RequestOptionField
-      id={`${id}/${name}`}
-      label={name}
-      value={value}
-      disabled={disabled}
-      longestValue={longestOption}
-      onChange={onChange}
-    >
-      {children}
-    </RequestOptionField>
-  );
-};
-
 type LockRequestHeadingProps = {
   lockName: string;
-  options: Omit<LockOptions, 'signal'>;
-  withSignal: boolean;
+  options?: LockSelections;
 };
 
-const LockRequestHeading: FC<LockRequestHeadingProps> = ({
-  lockName,
-  options,
-  withSignal,
-}) => {
-  const entries = Object.entries(options);
-  const hasOptions = entries.length > 0 || withSignal;
-
-  return (
-    <CallHeading receiver="navigator.locks" method="request">
-      <ObjectViewString value={lockName} />
-      {', '}
-      {hasOptions ? <LockRequestHeadingOptions entries={entries} withSignal={withSignal} /> : '{}'}
-      {', callback'}
-    </CallHeading>
-  );
-};
+const LockRequestHeading: FC<LockRequestHeadingProps> = ({ lockName, options }) => (
+  <CallHeading receiver="navigator.locks" method="request">
+    <CallArgument value={lockName} />
+    {options && <>{', '}<LockRequestHeadingOptions options={options} /></>}
+    {', callback'}
+  </CallHeading>
+);
 
 type LockRequestHeadingOptionsProps = {
-  entries: [string, string | boolean][];
-  withSignal: boolean;
+  options: LockSelections;
 };
 
-const LockRequestHeadingOptions: FC<LockRequestHeadingOptionsProps> = ({ entries, withSignal }) => (
+const LockRequestHeadingOptions: FC<LockRequestHeadingOptionsProps> = ({ options }) => (
   <>
     {'{\n'}
-
-    {entries.map(([name, value]) => (
+    {Object.entries(options).map(([name, value]) => (
       <span key={name}>
         {'  '}
         <span className="property">{name}</span>
         {': '}
-        {typeof value === 'string' ? <ObjectViewString value={value} /> : <ObjectViewBoolean value={value} />}
+        {name === 'signal' ? <ObjectSymbol>{value}</ObjectSymbol> : <CallArgument value={value} />}
         <ObjectSymbol>,</ObjectSymbol>
         {'\n'}
       </span>
     ))}
-
-    {withSignal && (
-      <>
-        {'  '}
-        <span className="property">signal</span>
-        {': '}
-        <ObjectSymbol>controller.signal,</ObjectSymbol>
-        {'\n'}
-      </>
-    )}
-
     {'}'}
   </>
 );

@@ -1,7 +1,6 @@
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useState, useSyncExternalStore, type FC } from 'react';
+import { useSyncExternalStore } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -11,22 +10,19 @@ import {
   PictureInPictureWindowPanel,
   showPictureInPictureInspector,
 } from '#/components/PictureInPictureWindowPanel';
-import { RequestOptionField } from '#/components/RequestOptionField';
+import { BooleanOptionField, NumberOptionField } from '#/components/RequestOptionField';
+import { useRequestOptions } from '#/components/useRequestOptions';
 import {
   getPictureInPictureWindow,
   rememberPictureInPictureWindow,
   subscribeToPictureInPictureResult,
 } from '#/pictureInPicture';
 import { eager, lazy, listen } from '#/resource';
-import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { onPromiseSettled } from '#/viewer/observePromise';
 
 export const Route = createFileRoute('/window.documentPictureInPicture')({
   component: RouteComponent,
 });
-
-const dimensions = ['width', 'height'] as const;
-const flags = ['disallowReturnToOpener', 'preferInitialWindowPlacement'] as const;
 
 function subscribeToPictureInPictureWindow(notify: () => void) {
   const api = window.documentPictureInPicture;
@@ -56,24 +52,12 @@ function subscribeToPictureInPictureWindow(notify: () => void) {
 
 function RouteComponent() {
   const { pathname } = useLocation();
-  const [options, setOptions] = useState<DocumentPictureInPictureOptions>({});
+  const { field, options, revision } = useRequestOptions<DocumentPictureInPictureOptions>(pathname);
   const pipWindow = useSyncExternalStore(subscribeToPictureInPictureWindow, getPictureInPictureWindow, () => undefined);
-
-  function setOption<Key extends keyof DocumentPictureInPictureOptions>(
-    name: Key,
-    value: DocumentPictureInPictureOptions[Key],
-  ) {
-    setOptions((current) => {
-      const next = { ...current };
-      if (value === undefined) delete next[name];
-      else next[name] = value;
-      return next;
-    });
-  }
 
   function requestWindow() {
     const api = window.documentPictureInPicture!;
-    const request = Object.keys(options).length ? api.requestWindow(options) : api.requestWindow();
+    const request = options ? api.requestWindow(options) : api.requestWindow();
     onPromiseSettled(request, (pipWindow) => {
       rememberPictureInPictureWindow(pipWindow);
       showPictureInPictureInspector(pipWindow);
@@ -95,35 +79,20 @@ function RouteComponent() {
 
       <Stack gap={2}>
         <Stack direction="row" gap={1} flexWrap="wrap">
-          {dimensions.map((name) => (
-            <RequestOptionField
-              key={name}
-              id={`${pathname}/${name}`}
-              label={name}
-              type="number"
-              value={options[name]?.toString() ?? ''}
-              onChange={(value) => setOption(name, value === '' ? undefined : Number(value))}
-            />
-          ))}
-
-          {flags.map((name) => (
-            <RequestOptionField
-              key={name}
-              id={`${pathname}/${name}`}
-              label={name}
-              value={String(options[name])}
-              onChange={(value) => setOption(name, value === 'undefined' ? undefined : value === 'true')}
-            >
-              <MenuItem value="false"><ObjectViewBoolean value={false} /></MenuItem>
-              <MenuItem value="true"><ObjectViewBoolean value={true} /></MenuItem>
-            </RequestOptionField>
-          ))}
+          <NumberOptionField {...field('width')} />
+          <NumberOptionField {...field('height')} />
+          <BooleanOptionField {...field('disallowReturnToOpener')} />
+          <BooleanOptionField {...field('preferInitialWindowPlacement')} />
         </Stack>
 
         <ObjectViewerPanel
-          key={JSON.stringify(options)}
+          key={revision}
           id={`${pathname}#requestWindow`}
-          heading={<RequestHeading options={options} />}
+          heading={(
+            <CallHeading receiver="window.documentPictureInPicture" method="requestWindow">
+              {options && <CallArgument value={options} />}
+            </CallHeading>
+          )}
           resource={lazy(requestWindow, {
             subscribeToValue: (value, { refresh }) => subscribeToPictureInPictureResult(value, refresh),
           })}
@@ -137,13 +106,3 @@ function RouteComponent() {
     </Stack>
   );
 }
-
-type RequestHeadingProps = {
-  options: DocumentPictureInPictureOptions;
-};
-
-const RequestHeading: FC<RequestHeadingProps> = ({ options }) => (
-  <CallHeading receiver="window.documentPictureInPicture" method="requestWindow">
-    {Object.keys(options).length > 0 && <CallArgument value={options} />}
-  </CallHeading>
-);

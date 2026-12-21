@@ -3,21 +3,21 @@ import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import FormLabel from '@mui/material/FormLabel';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { RequestOptionField } from '#/components/RequestOptionField';
+import { BooleanOptionField } from '#/components/RequestOptionField';
+import { useRequestOptions } from '#/components/useRequestOptions';
 import { eager, lazy } from '#/resource';
-import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 
 const contactProperties = ['name', 'email', 'tel', 'address', 'icon'] as const;
 type ContactProperty = typeof contactProperties[number];
 
-type ContactsSelectArguments = [properties: ContactProperty[], options?: { multiple: boolean }];
+type ContactsSelectOptions = { multiple?: boolean };
+type ContactsSelectArguments = [properties: ContactProperty[], options?: ContactsSelectOptions];
 
 type ContactsNavigator = Navigator & {
   readonly contacts?: {
@@ -32,11 +32,9 @@ const propertiesResource = eager(() => (navigator as ContactsNavigator).contacts
 const RouteComponent: FC = () => {
   const { pathname } = useLocation();
   const [properties, setProperties] = useState<ContactProperty[]>(['name']);
-  const [multiple, setMultiple] = useState('undefined');
+  const { field, options } = useRequestOptions<ContactsSelectOptions>(pathname);
   const [selecting, setSelecting] = useState(false);
-  const args: ContactsSelectArguments = multiple === 'undefined'
-    ? [properties]
-    : [properties, { multiple: multiple === 'true' }];
+  const args: ContactsSelectArguments = options ? [properties, options] : [properties];
 
   const selectContacts = () => {
     const result = (navigator as ContactsNavigator).contacts!.select(...args);
@@ -83,16 +81,7 @@ const RouteComponent: FC = () => {
           </FormGroup>
         </FormControl>
 
-        <RequestOptionField
-          id={`${pathname}/multiple`}
-          label="multiple"
-          value={multiple}
-          disabled={selecting}
-          onChange={setMultiple}
-        >
-          <MenuItem value="false"><ObjectViewBoolean value={false} /></MenuItem>
-          <MenuItem value="true"><ObjectViewBoolean value={true} /></MenuItem>
-        </RequestOptionField>
+        <BooleanOptionField {...field('multiple')} disabled={selecting} />
 
         <ObjectViewerPanel
           key={JSON.stringify(args)}
