@@ -1,13 +1,13 @@
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import type { ActionSectionProps } from '#/components/ActionSection';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { UnavailableAlert } from '#/components/StatusAlert';
 import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/window.crypto')({
@@ -83,7 +83,7 @@ type CryptoPanelProps = {
 const CryptoActions: FC<CryptoPanelProps> = ({ id }) => {
   const crypto = window.crypto;
 
-  if (!crypto) return <Unavailable name="window.crypto" />;
+  if (!crypto) return <UnavailableAlert name="window.crypto" />;
 
   return (
     <>
@@ -93,13 +93,13 @@ const CryptoActions: FC<CryptoPanelProps> = ({ id }) => {
           heading={<CallHeading code="window.crypto.randomUUID()" />}
           resource={randomUUIDResource}
         />
-      ) : <Unavailable name="window.crypto.randomUUID()" />}
+      ) : <UnavailableAlert name="window.crypto.randomUUID()" />}
       {typeof crypto.getRandomValues === 'function' ? (
         <RandomValuesPanel id={`${id}#getRandomValues`} />
-      ) : <Unavailable name="window.crypto.getRandomValues()" />}
+      ) : <UnavailableAlert name="window.crypto.getRandomValues()" />}
       {typeof crypto.subtle?.digest === 'function' ? (
         <DigestPanel id={`${id}#digest`} />
-      ) : <Unavailable name="window.crypto.subtle.digest()" />}
+      ) : <UnavailableAlert name="window.crypto.subtle.digest()" />}
     </>
   );
 };
@@ -184,9 +184,3 @@ const DigestPanel: FC<CryptoPanelProps> = ({ id }) => {
     </Stack>
   );
 };
-
-type UnavailableProps = { name: string };
-
-const Unavailable: FC<UnavailableProps> = ({ name }) => (
-  <Typography role="status"><code>{name}</code> is unavailable.</Typography>
-);

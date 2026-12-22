@@ -1,11 +1,11 @@
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { StatusAlert } from '#/components/StatusAlert';
 import { eager, lazy, listen } from '#/resource';
 
 const getSpeechSynthesis = () => window.speechSynthesis;
@@ -125,7 +125,7 @@ const SpeakPanel: FC<SpeakPanelProps> = ({ id, voices, onPlaybackChange }) => {
         resource={{ autoEvaluate: false, evaluate: speak, label: 'speak()' }}
       />
       {attempt && (
-        <Typography variant="body2" color="text.secondary" role="status">
+        <StatusAlert severity={latestEvent?.type === 'error' ? 'error' : 'info'}>
           {latestEvent ? (
             <>
               {'Utterance event '}<code>{latestEvent.type}</code>
@@ -134,7 +134,7 @@ const SpeakPanel: FC<SpeakPanelProps> = ({ id, voices, onPlaybackChange }) => {
           ) : (
             <>Waiting for a speech event. Use <code>resume()</code> for paused speech or <code>cancel()</code> to clear a stalled queue.</>
           )}
-        </Typography>
+        </StatusAlert>
       )}
       {latestEvent && (
         <ObjectViewerPanel

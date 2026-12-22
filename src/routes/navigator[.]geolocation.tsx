@@ -1,5 +1,4 @@
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
@@ -7,6 +6,7 @@ import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { BooleanOptionField, NumberOptionField } from '#/components/RequestOptionField';
+import { StatusAlert } from '#/components/StatusAlert';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { eager } from '#/resource';
 import type { PathCommentFunction } from '#/viewer/types';
@@ -154,12 +154,10 @@ const PositionCall: FC<PositionCallProps> = ({ id, method, options }) => {
         />
       )}
 
-      {watch?.cleared && (
-        <Typography role="status" variant="body2" color="text.secondary">Watch cleared.</Typography>
-      )}
+      {watch?.cleared && <StatusAlert severity="success">Watch cleared.</StatusAlert>}
 
       {result === 'waiting' ? (
-        <Typography role="status" variant="body2" color="text.secondary">Waiting for a position…</Typography>
+        <StatusAlert>Waiting for a position…</StatusAlert>
       ) : result && (
         <ObjectViewerPanel
           id={id + '/' + result.name}

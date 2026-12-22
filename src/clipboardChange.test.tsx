@@ -9,15 +9,38 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useLocation: () => ({ pathname: '/navigator.clipboard.onclipboardchange' }),
 }));
 
+const ClipboardChanges = Route.options.component!;
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
+it('only shows the clipboardchange prompt while the event log is empty', async () => {
+  const clipboard = Object.assign(new EventTarget(), { onclipboardchange: null });
+  vi.stubGlobal('navigator', { clipboard });
+  await act(async () => { render(<ClipboardChanges />); });
+
+  for (const action of ['Remove', 'Clear']) {
+    expect(screen.getByRole('status').textContent).toBe('Waiting for a clipboardchange event.');
+    await act(async () => { clipboard.dispatchEvent(new Event('clipboardchange')); });
+    expect(screen.queryByRole('status')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: action }));
+  }
+  expect(screen.getByRole('status').textContent).toBe('Waiting for a clipboardchange event.');
+});
+
+it('reports an unavailable handler when the clipboard alone is supported', async () => {
+  vi.stubGlobal('navigator', { clipboard: new EventTarget() });
+  await act(async () => { render(<ClipboardChanges />); });
+
+  expect(screen.getByText('false')).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toBe('navigator.clipboard.onclipboardchange is unavailable.');
+});
+
 it('only inspects a previous clipboard event again on explicit re-evaluation', async () => {
   const clipboard = Object.assign(new EventTarget(), { onclipboardchange: null });
   vi.stubGlobal('navigator', { clipboard });
-  const ClipboardChanges = Route.options.component!;
   await act(async () => { render(<ClipboardChanges />); });
 
   const read = vi.fn(() => 12345);

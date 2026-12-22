@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { WaitingForEventAlert } from '#/components/StatusAlert';
 import { eager, listen, type Resource } from '#/resource';
 
 export const Route = createFileRoute('/navigator.getBattery()')({
@@ -31,20 +32,30 @@ const getBattery = () => {
 function RouteComponent() {
   const { pathname } = useLocation();
   const [events, setEvents] = useState<BatteryEventEntry[]>([]);
+  const [listening, setListening] = useState(false);
   const nextEventId = useRef(0);
 
   const batteryResource = useMemo<Resource<EventTarget>>(() => ({
     ...eager(getBattery),
-    subscribeToValue: (battery, { refresh }) => listen(battery, (event) => {
-      const entry = { id: nextEventId.current++, type: event.type, resource: eager(() => event) };
-      setEvents((current) => [entry, ...current]);
-      refresh();
-    }, ...batteryEvents),
+    subscribeToValue: (battery, { refresh }) => {
+      const unsubscribe = listen(battery, (event) => {
+        const entry = { id: nextEventId.current++, type: event.type, resource: eager(() => event) };
+        setEvents((current) => [entry, ...current]);
+        refresh();
+      }, ...batteryEvents);
+      setListening(true);
+      return () => {
+        unsubscribe();
+        setListening(false);
+      };
+    },
   }), []);
 
   return (
     <Stack gap={4}>
       <ObjectViewerPanel id={pathname} heading={<CallHeading code="navigator.getBattery()" />} resource={batteryResource} />
+
+      {listening && events.length === 0 && <WaitingForEventAlert events={batteryEvents} />}
 
       {events.length > 0 && (
         <Button size="small" variant="outlined" sx={{ alignSelf: 'start' }} onClick={() => setEvents([])}>

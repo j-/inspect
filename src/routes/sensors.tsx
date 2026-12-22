@@ -2,12 +2,12 @@ import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
+import { StatusAlert } from '#/components/StatusAlert';
 import { eager, listen } from '#/resource';
 
 // Orientation sensors require permission for each sensor used in their fusion.
@@ -174,9 +174,9 @@ const SensorPanel: FC<SensorPanelProps> = ({ id, name }) => {
         </Button>
       </Stack>
 
-      <Typography role="status" variant="body2" color={status.kind === 'error' ? 'error' : 'text.secondary'}>
+      <StatusAlert severity={status.kind === 'error' ? 'error' : 'info'}>
         {status.kind === 'error' ? status.message : sensorStatusLabels[status.kind]}
-      </Typography>
+      </StatusAlert>
 
       <ObjectViewerPanel id={id} heading={<CodeHeading>{name}</CodeHeading>} name="sensor" resource={displayedSensor} />
     </Stack>

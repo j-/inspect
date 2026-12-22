@@ -2,6 +2,7 @@ import Stack from '@mui/material/Stack';
 import { createFileRoute } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { StatusAlert } from '#/components/StatusAlert';
 import { eager } from '#/resource';
 
 const App: FC = () => {
@@ -100,5 +101,5 @@ const App: FC = () => {
 
 export const Route = createFileRoute('/')({
   component: App,
-  notFoundComponent: () => <div>Not found</div>,
+  notFoundComponent: () => <StatusAlert severity="warning">Not found</StatusAlert>,
 });

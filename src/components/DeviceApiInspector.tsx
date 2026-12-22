@@ -1,12 +1,12 @@
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { ClientOnly, useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { PermissionPanel } from './PermissionPanel';
+import { UnavailableAlert } from './StatusAlert';
 import { eager, lazy, listen } from '#/resource';
 import { codeTypography } from '#/theme';
 
@@ -93,7 +93,7 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
   if (!target) {
     return (
       <>
-        <Typography role="status"><code>{name}</code> is unavailable.</Typography>
+        <UnavailableAlert name={name} />
         {devicesPanel}
       </>
     );
@@ -109,7 +109,7 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
           heading={<CallHeading receiver={name} method="getAvailability" />}
           resource={availabilityResource}
         />
-      ) : <UnavailableMethod call={`${name}.getAvailability()`} />)}
+      ) : <UnavailableAlert name={`${name}.getAvailability()`} />)}
 
       {api !== 'hid' && (
         <PermissionPanel
@@ -128,18 +128,10 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
           requestDevice={(options) => requestDevice.call(target, options)}
           onFulfilled={() => requestEvents.dispatchEvent(new Event('fulfilled'))}
         />
-      ) : <UnavailableMethod call={`${name}.requestDevice()`} />}
+      ) : <UnavailableAlert name={`${name}.requestDevice()`} />}
     </>
   );
 };
-
-type UnavailableMethodProps = {
-  call: string;
-};
-
-const UnavailableMethod: FC<UnavailableMethodProps> = ({ call }) => (
-  <Typography role="status"><code>{call}</code> is unavailable.</Typography>
-);
 
 const parseOptions = (input: string): object | undefined => {
   try {

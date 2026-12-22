@@ -1,9 +1,9 @@
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useState, type FC } from 'react';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
+import { StatusAlert, UnavailableAlert } from '#/components/StatusAlert';
 import { knownPermissionNames, queryPermission } from '#/permissions';
 import { eager } from '#/resource';
 
@@ -63,19 +63,19 @@ const RouteComponent: FC = () => {
     };
   }, []);
 
-  if (discovery.status === 'checking') return <Typography role="status">Checking permissions…</Typography>;
+  if (discovery.status === 'checking') return <StatusAlert>Checking permissions…</StatusAlert>;
   if (discovery.status === 'unavailable') {
-    return <Typography role="status"><code>navigator.permissions.query()</code> is unavailable.</Typography>;
+    return <UnavailableAlert name="navigator.permissions.query()" />;
   }
   if (discovery.status === 'error') {
-    return <Typography role="status">{`Permission discovery failed. ${String(discovery.error)}`}</Typography>;
+    return <StatusAlert severity="error">Permission discovery failed. {String(discovery.error)}</StatusAlert>;
   }
 
   const { supported, rejected } = discovery;
 
   return (
     <Stack gap={4}>
-      {supported.length === 0 && <Typography role="status">All permission queries failed.</Typography>}
+      {supported.length === 0 && <StatusAlert severity="error">All permission queries failed.</StatusAlert>}
       {supported.map(({ name, query }) => (
         <PermissionPanel key={name} id={`${pathname}#${name}`} name={name} initialQuery={query} />
       ))}

@@ -1,9 +1,9 @@
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FC } from 'react';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { UnavailableAlert, WaitingForEventAlert } from '#/components/StatusAlert';
 import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.devicePosture')({
@@ -46,11 +46,11 @@ const DevicePostureChanges: FC<DevicePostureChangesProps> = ({ id }) => {
   }, [posture]);
 
   if (!posture) {
-    return <Typography role="status"><code>navigator.devicePosture</code> is unavailable.</Typography>;
+    return <UnavailableAlert name="navigator.devicePosture" />;
   }
 
   if (!changeResource) {
-    return <Typography role="status">Waiting for a <code>change</code> event.</Typography>;
+    return <WaitingForEventAlert events={['change']} />;
   }
 
   return (

@@ -8,6 +8,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools';
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import { AppLayout } from '#/components/AppLayout';
+import { StatusAlert } from '#/components/StatusAlert';
 import { theme } from '#/theme';
 
 export const Route = createRootRoute({
@@ -37,7 +38,7 @@ export const Route = createRootRoute({
   }),
   shellComponent: RootDocument,
   wrapInSuspense: true,
-  notFoundComponent: () => <div>Not found</div>,
+  notFoundComponent: () => <StatusAlert severity="warning">Not found</StatusAlert>,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {

@@ -1,9 +1,9 @@
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { memo, useCallback, useEffect, useRef, useState, type FC } from 'react';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { UnavailableAlert, WaitingForEventAlert } from '#/components/StatusAlert';
 import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.clipboard.onclipboardchange')({
@@ -45,22 +45,23 @@ const ClipboardChanges: FC = () => {
   const [events, setEvents] = useState<ClipboardChangeEntry[]>([]);
   const nextEventId = useRef(0);
   const clipboard = navigator.clipboard;
+  const supportsChange = clipboard != null && 'onclipboardchange' in clipboard;
 
   const removeEvent = useCallback((entry: ClipboardChangeEntry) => (
     setEvents((events) => events.filter((item) => item !== entry))
   ), []);
 
   useEffect(() => {
-    if (!clipboard || !('onclipboardchange' in clipboard)) return;
+    if (!supportsChange) return;
     return listen(clipboard, (event) => {
       // Multiple events can share a timestamp.
       const entry = { id: nextEventId.current++, event };
       setEvents((current) => [entry, ...current]);
     }, 'clipboardchange');
-  }, [clipboard]);
+  }, [clipboard, supportsChange]);
 
   if (!clipboard) {
-    return <Typography role="status"><code>navigator.clipboard</code> is unavailable.</Typography>;
+    return <UnavailableAlert name="navigator.clipboard" />;
   }
 
   return (
@@ -74,6 +75,9 @@ const ClipboardChanges: FC = () => {
           resource: () => eager(() => setEvents([])),
         }]}
       />
+
+      {!supportsChange && <UnavailableAlert name="navigator.clipboard.onclipboardchange" />}
+      {supportsChange && events.length === 0 && <WaitingForEventAlert events={['clipboardchange']} />}
 
       {events.map((entry) => (
         <ClipboardChangeEventItem

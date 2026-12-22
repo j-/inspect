@@ -2,13 +2,13 @@ import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { BooleanOptionField, createOptionSelect } from '#/components/RequestOptionField';
+import { StatusAlert } from '#/components/StatusAlert';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { eager } from '#/resource';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
@@ -208,16 +208,10 @@ type LockRequestStatusProps = {
 const LockRequestStatus: FC<LockRequestStatusProps> = ({ status, isHeld }) => {
   if (!status) return null;
 
-  return (
-    <Typography variant="body2" role="status" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-      {isHeld ? (
-        <LockOutlinedIcon fontSize="inherit" titleAccess="Lock held" />
-      ) : (
-        <LockOpenOutlinedIcon fontSize="inherit" titleAccess="Lock not held" />
-      )}
-      {status}
-    </Typography>
-  );
+  const icon = isHeld
+    ? <LockOutlinedIcon fontSize="inherit" titleAccess="Lock held" />
+    : <LockOpenOutlinedIcon fontSize="inherit" titleAccess="Lock not held" />;
+  return <StatusAlert icon={icon}>{status}</StatusAlert>;
 };
 
 type LockRequestHeadingProps = {

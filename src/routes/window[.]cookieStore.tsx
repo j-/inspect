@@ -1,11 +1,11 @@
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { UnavailableAlert, WaitingForEventAlert } from '#/components/StatusAlert';
 import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/window.cookieStore')({
@@ -47,7 +47,7 @@ const CookieStoreDetails: FC<CookieStoreDetailsProps> = ({ id }) => {
   }, [store]);
 
   if (!store) {
-    return <Typography role="status"><code>window.cookieStore</code> is unavailable.</Typography>;
+    return <UnavailableAlert name="window.cookieStore" />;
   }
 
   const availableQueries = queryMethods.filter((method) => typeof store[method] === 'function');
@@ -91,7 +91,7 @@ const CookieStoreDetails: FC<CookieStoreDetailsProps> = ({ id }) => {
           defaultIsExpanded={(_, path) => path.length === 0 || path[0].key === 'changed' || path[0].key === 'deleted'}
         />
       ) : (
-        <Typography role="status">Waiting for a <code>change</code> event.</Typography>
+        <WaitingForEventAlert events={['change']} />
       )}
     </>
   );

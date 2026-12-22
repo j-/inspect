@@ -130,6 +130,18 @@ it('passes explicit false and zero to geolocation and ignores callbacks after an
   expect(watchPosition).toHaveBeenCalledTimes(1);
 });
 
+it('replaces the waiting status when a position watch is cleared', async () => {
+  const clearWatch = vi.fn();
+  vi.stubGlobal('navigator', { geolocation: { watchPosition: () => 0, clearWatch } });
+  await act(async () => { render(<Geolocation />); });
+
+  await click('watchPosition()');
+  expect(screen.getByRole('status').textContent).toBe('Waiting for a position…');
+  await click('clearWatch()');
+  expect(clearWatch).toHaveBeenCalledExactlyOnceWith(0);
+  expect(screen.getByRole('status').textContent).toBe('Watch cleared.');
+});
+
 it('annotates decimal coordinates for both single and watched positions', async () => {
   const getCurrentPosition = vi.fn();
   const watchPosition = vi.fn().mockReturnValue(1);
