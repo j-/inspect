@@ -130,6 +130,33 @@ it('passes explicit false and zero to geolocation and ignores callbacks after an
   expect(watchPosition).toHaveBeenCalledTimes(1);
 });
 
+it('annotates decimal coordinates for both single and watched positions', async () => {
+  const getCurrentPosition = vi.fn();
+  const watchPosition = vi.fn().mockReturnValue(1);
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition, watchPosition, clearWatch: vi.fn() } });
+  await act(async () => { render(<Geolocation />); });
+
+  await click('getCurrentPosition()');
+  act(() => getCurrentPosition.mock.calls[0][0]({
+    coords: {
+      get latitude() { return -12.345678; },
+      get longitude() { return 45.125; },
+    },
+  }));
+  expect(screen.getByText('-12.345678')).toBeTruthy();
+  expect(screen.getByText('// 12° 20′ 44.44″ S')).toBeTruthy();
+  expect(screen.getByText('// 45° 07′ 30.00″ E')).toBeTruthy();
+
+  await click('watchPosition()');
+  const update = watchPosition.mock.calls[0][0];
+  act(() => update({ coords: { latitude: 1.9999999, longitude: -0.001 } }));
+  expect(screen.getByText('// 2° 00′ 00.00″ N')).toBeTruthy();
+  expect(screen.getByText('// 0° 00′ 03.60″ W')).toBeTruthy();
+  act(() => update({ coords: { latitude: 3.5, longitude: -0.001 } }));
+  expect(screen.getByText('// 3° 30′ 00.00″ N')).toBeTruthy();
+  expect(screen.queryByText('// 2° 00′ 00.00″ N')).toBeNull();
+});
+
 it('omits the contacts options argument when multiple is reset', async () => {
   const select = vi.fn().mockResolvedValue([]);
   vi.stubGlobal('navigator', { contacts: { getProperties: () => Promise.resolve([]), select } });

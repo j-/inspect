@@ -9,6 +9,7 @@ import { PermissionPanel } from '#/components/PermissionPanel';
 import { BooleanOptionField, NumberOptionField } from '#/components/RequestOptionField';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { eager } from '#/resource';
+import type { PathCommentFunction } from '#/viewer/types';
 
 export const Route = createFileRoute('/navigator.geolocation')({
   component: RouteComponent,
@@ -64,6 +65,22 @@ type PositionResult =
   | { name: 'error'; value: GeolocationPositionError };
 
 type PositionRequest = { watchId?: number };
+
+const positionComment: PathCommentFunction = (path, key, value) => {
+  if (path.length !== 1 || path[0] !== 'coords') return null;
+  if (key !== 'latitude' && key !== 'longitude') return null;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+
+  const hemisphere = key === 'latitude'
+    ? (value < 0 ? 'S' : 'N')
+    : (value < 0 ? 'W' : 'E');
+  // Round before splitting so 59.999″ carries into the next minute.
+  const totalSeconds = Math.round(Math.abs(value) * 3600 * 100) / 100;
+  const degrees = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor(totalSeconds / 60) % 60;
+  const seconds = totalSeconds % 60;
+  return `${degrees}° ${String(minutes).padStart(2, '0')}′ ${seconds.toFixed(2).padStart(5, '0')}″ ${hemisphere}`;
+};
 
 const PositionCall: FC<PositionCallProps> = ({ id, method, options }) => {
   const active = useRef<PositionRequest | null>(null);
@@ -151,6 +168,7 @@ const PositionCall: FC<PositionCallProps> = ({ id, method, options }) => {
             : <CallHeading code="errorCallback(error)" />}
           name={result.name}
           result={result}
+          getComment={result.name === 'position' ? positionComment : undefined}
         />
       )}
     </Stack>
