@@ -8,6 +8,8 @@ export type ObjectViewStringProps = {
 };
 
 const isURL = (maybeURL: string): boolean => {
+  // Avoid constructing and throwing a URL error for every ordinary string.
+  if (!maybeURL.includes(':')) return false;
   try {
     const url = new URL(maybeURL);
     return maybeURL === url.href;

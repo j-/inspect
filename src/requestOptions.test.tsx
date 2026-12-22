@@ -148,8 +148,11 @@ it('omits the contacts options argument when multiple is reset', async () => {
 it('matches the Picture-in-Picture arguments and removes stale rejections when inputs change', async () => {
   const requestWindow = vi.fn().mockRejectedValue(new Error('invalid dimensions'));
   vi.stubGlobal('documentPictureInPicture', Object.assign(new EventTarget(), { window: null, requestWindow }));
-  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+  const matchMedia = vi.fn(() => Object.assign(new EventTarget(), { matches: false }));
+  vi.stubGlobal('matchMedia', matchMedia);
   await act(async () => { render(<PictureInPicture />); });
+  expect(matchMedia).toHaveBeenCalled();
+  matchMedia.mockClear();
 
   const width = screen.getByRole('spinbutton', { name: 'width' });
   fireEvent.change(width, { target: { value: '0' } });
@@ -165,4 +168,5 @@ it('matches the Picture-in-Picture arguments and removes stale rejections when i
   expect(heading('window.documentPictureInPicture.requestWindow')).toBe('window.documentPictureInPicture.requestWindow()');
   await click('Evaluate');
   expect(requestWindow).toHaveBeenLastCalledWith();
+  expect(matchMedia).not.toHaveBeenCalled();
 });

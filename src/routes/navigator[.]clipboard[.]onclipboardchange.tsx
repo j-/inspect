@@ -1,46 +1,40 @@
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
-import { useCallback, useEffect, useState, type FC } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type FC } from 'react';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { eager } from '#/resource';
+import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.clipboard.onclipboardchange')({
   component: RouteComponent,
 });
 
-function ClipboardChangeEventItem({
-  event,
-  pathname,
-  onRemove,
-}: {
-  event: Event;
-  pathname: string;
-  onRemove: (event: Event) => void;
-}) {
-  const removeResource = useCallback(
-    () => eager(() => onRemove(event)),
-    [event, onRemove],
-  );
+const supportResource = eager(() => 'onclipboardchange' in navigator.clipboard);
 
-  return (
-    <ObjectViewerPanel
-      id={pathname + '#' + event.timeStamp}
-      heading={<CodeHeading code="clipboardchange"> event ({event.timeStamp})</CodeHeading>}
-      name="event"
-      resource={eager(() => event)}
-      actions={[
-        {
-          buttonProps: {
-            children: 'Remove',
-          },
-          resource: removeResource,
-        },
-      ]}
-    />
-  );
-}
+type ClipboardChangeEntry = {
+  id: number;
+  event: Event;
+};
+
+type ClipboardChangeEventItemProps = {
+  entry: ClipboardChangeEntry;
+  pathname: string;
+  onRemove: (entry: ClipboardChangeEntry) => void;
+};
+
+const ClipboardChangeEventItem: FC<ClipboardChangeEventItemProps> = memo(({ entry, pathname, onRemove }) => (
+  <ObjectViewerPanel
+    id={`${pathname}#event-${entry.id}`}
+    heading={<CodeHeading code="clipboardchange"> event ({entry.event.timeStamp})</CodeHeading>}
+    name="event"
+    resource={eager(() => entry.event)}
+    actions={[{
+      buttonProps: { children: 'Remove' },
+      resource: () => eager(() => onRemove(entry)),
+    }]}
+  />
+));
 
 function RouteComponent() {
   return <ClientOnly><ClipboardChanges /></ClientOnly>;
@@ -48,38 +42,22 @@ function RouteComponent() {
 
 const ClipboardChanges: FC = () => {
   const { pathname } = useLocation();
-  const [events, setEvents] = useState<Event[]>(() => []);
+  const [events, setEvents] = useState<ClipboardChangeEntry[]>([]);
+  const nextEventId = useRef(0);
   const clipboard = navigator.clipboard;
-  const supportsClipboardChange = clipboard != null && 'onclipboardchange' in clipboard;
 
-  const pushEvent = useCallback((event: Event) => (
-    setEvents((events) => [event, ...events])
-  ), []);
-
-  const clearEvents = useCallback(() => (
-    setEvents([])
-  ), []);
-
-  const clearEventsResource = useCallback(
-    () => eager(() => clearEvents()),
-    [clearEvents],
-  );
-
-  const removeEvent = useCallback((event: Event) => (
-    setEvents((events) => events.filter((e) => e !== event))
+  const removeEvent = useCallback((entry: ClipboardChangeEntry) => (
+    setEvents((events) => events.filter((item) => item !== entry))
   ), []);
 
   useEffect(() => {
-    if (!supportsClipboardChange) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    clipboard.addEventListener('clipboardchange', (e) => {
-      pushEvent(e);
-    }, { signal });
-
-    return () => controller.abort();
-  }, [clipboard, pushEvent, supportsClipboardChange]);
+    if (!clipboard || !('onclipboardchange' in clipboard)) return;
+    return listen(clipboard, (event) => {
+      // Multiple events can share a timestamp.
+      const entry = { id: nextEventId.current++, event };
+      setEvents((current) => [entry, ...current]);
+    }, 'clipboardchange');
+  }, [clipboard]);
 
   if (!clipboard) {
     return <Typography role="status"><code>navigator.clipboard</code> is unavailable.</Typography>;
@@ -90,21 +68,17 @@ const ClipboardChanges: FC = () => {
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="'onclipboardchange' in navigator.clipboard" />}
-        resource={eager(() => supportsClipboardChange)}
-        actions={[
-          {
-            buttonProps: {
-              children: 'Clear',
-            },
-            resource: clearEventsResource,
-          },
-        ]}
+        resource={supportResource}
+        actions={[{
+          buttonProps: { children: 'Clear' },
+          resource: () => eager(() => setEvents([])),
+        }]}
       />
 
-      {events.map((event) => (
+      {events.map((entry) => (
         <ClipboardChangeEventItem
-          key={event.timeStamp}
-          event={event}
+          key={entry.id}
+          entry={entry}
           pathname={pathname}
           onRemove={removeEvent}
         />

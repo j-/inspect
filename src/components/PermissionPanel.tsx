@@ -4,7 +4,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import PendingOutlinedIcon from '@mui/icons-material/PendingOutlined';
 import Box from '@mui/material/Box';
-import { useMemo, useState, type FC } from 'react';
+import { useMemo, useState, type Dispatch, type FC, type SetStateAction } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { permissionDescriptor, queryPermission } from '#/permissions';
@@ -14,6 +14,7 @@ import { onPromiseSettled } from '#/viewer/observePromise';
 type PermissionPanelProps = {
   id: string;
   name: string;
+  initialQuery?: Promise<PermissionStatus>;
 };
 
 type QueryState =
@@ -28,13 +29,18 @@ const permissionIcons = {
   error: { Icon: ErrorOutlineIcon, color: 'error.main' },
 } as const;
 
-export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name }) => {
-  const [{ state }, setQueryState] = useState<QueryState>({ state: 'pending' });
-
-  const resource = useMemo(() => eager(() => {
+const permissionResource = (
+  name: string,
+  initialQuery: Promise<PermissionStatus> | undefined,
+  setQueryState: Dispatch<SetStateAction<QueryState>>,
+) => {
+  // Only the first evaluation can reuse discovery. Re-evaluate always calls the browser.
+  let discovered = initialQuery;
+  return eager(() => {
     let query: Promise<PermissionStatus>;
     try {
-      query = queryPermission(name);
+      query = discovered ?? queryPermission(name);
+      discovered = undefined;
     } catch (error) {
       setQueryState({ state: 'error' });
       throw error;
@@ -53,13 +59,19 @@ export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name }) => {
       setQueryState({ state: status.state });
       refresh();
     }, 'change'),
-  }), [name]);
+  });
+};
+
+export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name, initialQuery }) => {
+  const [{ state }, setQueryState] = useState<QueryState>({ state: 'pending' });
+  const resource = useMemo(() => permissionResource(name, initialQuery, setQueryState), [name, initialQuery]);
 
   const { Icon, color } = permissionIcons[state];
   return (
     <ObjectViewerPanel
       id={id}
       collapsible
+      deferContentUntilOpen
       heading={(
         <Box component="span" sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, minWidth: 0 }}>
           <Icon

@@ -196,6 +196,7 @@ const RouteComponent: FC = () => {
         heading={<CallHeading code="window.speechSynthesis.getVoices()" />}
         resource={voicesResource}
         collapsible
+        deferContentUntilOpen
       />
     </Stack>
   );

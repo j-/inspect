@@ -1,7 +1,6 @@
-import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { type FC } from 'react';
+import { memo, type FC } from 'react';
 import { ObjectSymbol } from './ObjectSymbol';
 import { ObjectViewString } from './ObjectViewString';
 import {
@@ -18,7 +17,8 @@ type ObjectPropertyProps = {
   isFunction: boolean;
 };
 
-export const ObjectProperty: FC<ObjectPropertyProps> = ({
+// The label and tooltip can stay unchanged while the live value beside them updates.
+export const ObjectProperty: FC<ObjectPropertyProps> = memo(({
   name,
   kind,
   fullPath,
@@ -26,7 +26,7 @@ export const ObjectProperty: FC<ObjectPropertyProps> = ({
 }) => {
   return (
     <Tooltip title={fullPath} followCursor>
-      <Box component="span">
+      <span>
         {kind !== 'value' && (
           <Typography component="span" color="primary" style={codeTypography}>
             {kind}{' '}
@@ -50,9 +50,9 @@ export const ObjectProperty: FC<ObjectPropertyProps> = ({
         <ObjectSymbol>
           {': '}
         </ObjectSymbol>
-      </Box>
+      </span>
     </Tooltip>
   );
-};
+});
 
 ObjectProperty.displayName = 'ObjectProperty';

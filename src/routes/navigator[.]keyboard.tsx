@@ -67,6 +67,7 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={pathname + '#layoutMapEntries'}
         collapsible
+        deferContentUntilOpen
         heading={<CallHeading code="Array.from((await navigator.keyboard.getLayoutMap()).entries())" />}
         resource={eager(
           async () => Array.from((await navigator.keyboard.getLayoutMap()).entries()),

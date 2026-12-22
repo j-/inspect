@@ -50,7 +50,7 @@ export const ArrayContents: FC<ArrayContentsProps> = ({ name, length, items, onT
       const item = readProperty(items, i);
       const comment = !('error' in item) && getComment?.(path, i, item.value);
       rows.push(
-        <Box key={i} component="li" display="inline" value={i} sx={{ listStyle: 'none' }}>
+        <li key={i} value={i} style={{ display: 'inline', listStyle: 'none' }}>
           {comment ? (
             <Typography component="div" color="hsl(150, 40%, 40%)" style={codeTypography}>
               {'// '}{comment}
@@ -60,7 +60,7 @@ export const ArrayContents: FC<ArrayContentsProps> = ({ name, length, items, onT
           <ObjectSymbol noSelect>{': '}</ObjectSymbol>
           <ObjectPropertyValue name={i} result={item} renderValue={renderValue} />
           {i < length - 1 && <ObjectSymbol>{', '}<wbr /></ObjectSymbol>}
-        </Box>,
+        </li>,
       );
     }
     return rows;

@@ -1,4 +1,3 @@
-import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
 import { ObjectProperty } from './ObjectProperty';
@@ -34,9 +33,8 @@ export const ObjectPropertyRow: FC<ObjectPropertyRowProps> = ({
 
   return (
     <>
-      <Box
-        component="li"
-        sx={{
+      <li
+        style={{
           display: 'inline',
           listStyle: 'none',
           whiteSpace: 'nowrap',
@@ -52,7 +50,7 @@ export const ObjectPropertyRow: FC<ObjectPropertyRowProps> = ({
         />
         <ObjectPropertyValue name={key} result={result} renderValue={renderValue} />
         {!last && <ObjectSymbol>,</ObjectSymbol>}
-      </Box>
+      </li>
       {comment ? (
         <Typography component="span" color="hsl(150, 40%, 40%)" style={codeTypography}>
           {' // '}{comment}

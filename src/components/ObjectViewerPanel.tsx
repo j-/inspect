@@ -1,7 +1,7 @@
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { ClientOnly } from '@tanstack/react-router';
-import { useMemo, type FC } from 'react';
+import { useMemo, useState, type FC } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { PanelActions, type PanelActionsProps } from './ActionSection';
 import { Panel, type PanelProps } from './Panel';
@@ -21,6 +21,8 @@ type ContentProps = Omit<ViewerProps, 'object'> & {
 
 export type ObjectViewerPanelProps = Omit<PanelProps, 'resource' | 'children'> & ContentProps & {
   resource?: Resource;
+  /** Keep evaluation and subscriptions live, but mount the body only on first expansion. */
+  deferContentUntilOpen?: boolean;
 };
 
 type PanelContentProps = ContentProps & {
@@ -48,10 +50,11 @@ const PanelContent: FC<PanelContentProps> = ({
   );
 };
 
-type ResourceContentProps = ContentProps & { resource: Resource };
+type ResourceContentProps = ContentProps & { resource: Resource; deferred: boolean };
 
-const ResourceContent: FC<ResourceContentProps> = ({ resource, ...props }) => {
+const ResourceContent: FC<ResourceContentProps> = ({ resource, deferred, ...props }) => {
   const { state, viewerKey, run } = useResourceEvaluation(resource);
+  if (deferred) return null;
   return (
     <PanelContent
       {...props}
@@ -74,11 +77,21 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   filterKeys,
   getComment,
   useGetThisObject,
+  deferContentUntilOpen = false,
+  onToggle,
   ...panelProps
 }) => {
+  const [opened, setOpened] = useState(false);
+  const deferred = deferContentUntilOpen && !!panelProps.collapsible && !!panelProps.heading && !opened;
   const content = { id, name, result, actions, onClear, defaultIsExpanded, filterKeys, getComment, useGetThisObject };
   return (
-    <Panel {...panelProps}>
+    <Panel
+      {...panelProps}
+      onToggle={deferred ? (event) => {
+        if (event.currentTarget.hasAttribute('open')) setOpened(true);
+        onToggle?.(event);
+      } : onToggle}
+    >
       <ErrorBoundary
         fallbackRender={({ error, resetErrorBoundary }) => (
           <Stack gap={2} alignItems="start">
@@ -96,8 +109,8 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
       >
         <ClientOnly>
           {resource
-            ? <ResourceContent {...content} resource={resource} />
-            : <PanelContent {...content} />}
+            ? <ResourceContent {...content} resource={resource} deferred={deferred} />
+            : !deferred && <PanelContent {...content} />}
         </ClientOnly>
       </ErrorBoundary>
     </Panel>

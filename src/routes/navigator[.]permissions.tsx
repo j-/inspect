@@ -7,10 +7,15 @@ import { PermissionPanel } from '#/components/PermissionPanel';
 import { knownPermissionNames, queryPermission } from '#/permissions';
 import { eager } from '#/resource';
 
+type DiscoveredPermission = {
+  name: string;
+  query: Promise<PermissionStatus>;
+};
+
 type PermissionDiscovery =
   | { status: 'checking' }
   | { status: 'unavailable' }
-  | { status: 'ready'; supported: string[]; rejected: [string, unknown][] }
+  | { status: 'ready'; supported: DiscoveredPermission[]; rejected: [string, unknown][] }
   | { status: 'error'; error: unknown };
 
 const discoverPermissions = async (): Promise<PermissionDiscovery> => {
@@ -22,12 +27,16 @@ const discoverPermissions = async (): Promise<PermissionDiscovery> => {
     ...document.permissionsPolicy?.features?.() ?? [],
   ])].sort();
 
-  // A synchronous exception for one descriptor must not interrupt the scan.
-  const results = await Promise.allSettled(names.map(async (name) => queryPermission(name)));
-  const supported: string[] = [];
+  // Isolate synchronous throws and keep the native Promise for each successful panel.
+  const results = await Promise.allSettled(names.map(async (name) => {
+    const query = queryPermission(name);
+    await query;
+    return { name, query };
+  }));
+  const supported: DiscoveredPermission[] = [];
   const rejected: [string, unknown][] = [];
   results.forEach((result, index) => {
-    if (result.status === 'fulfilled') supported.push(names[index]);
+    if (result.status === 'fulfilled') supported.push(result.value);
     else rejected.push([names[index], result.reason]);
   });
   return { status: 'ready', supported, rejected };
@@ -39,14 +48,16 @@ const RouteComponent: FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    void discoverPermissions().then(
-      (result) => {
+    // Skip a mount that is immediately cleaned up, including Strict Mode's first pass.
+    queueMicrotask(async () => {
+      if (cancelled) return;
+      try {
+        const result = await discoverPermissions();
         if (!cancelled) setDiscovery(result);
-      },
-      (error: unknown) => {
+      } catch (error) {
         if (!cancelled) setDiscovery({ status: 'error', error });
-      },
-    );
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -65,18 +76,18 @@ const RouteComponent: FC = () => {
   return (
     <Stack gap={4}>
       {supported.length === 0 && <Typography role="status">All permission queries failed.</Typography>}
-      {supported.map((name) => (
-        <PermissionPanel key={name} id={`${pathname}#${name}`} name={name} />
+      {supported.map(({ name, query }) => (
+        <PermissionPanel key={name} id={`${pathname}#${name}`} name={name} initialQuery={query} />
       ))}
       {rejected.length > 0 && (
-        <details>
-          <summary>Failed permission queries ({rejected.length})</summary>
-          <ObjectViewerPanel
-            id={`${pathname}#rejected`}
-            resource={eager(() => Object.fromEntries(rejected))}
-            defaultIsExpanded={(_, path) => path.length === 0}
-          />
-        </details>
+        <ObjectViewerPanel
+          id={`${pathname}#rejected`}
+          collapsible
+          deferContentUntilOpen
+          heading={`Failed permission queries (${rejected.length})`}
+          resource={eager(() => Object.fromEntries(rejected))}
+          defaultIsExpanded={(_, path) => path.length === 0}
+        />
       )}
     </Stack>
   );

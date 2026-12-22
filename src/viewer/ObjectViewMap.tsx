@@ -27,14 +27,10 @@ export const ObjectViewMap: FC<ObjectViewMapProps> = ({ value, renderValue }) =>
       {size > 0 && !isCollapsed && (
         <Box component="ul" p={0} m={0} ml="2ch">
           {Array.from(value.entries(), (entry, index) => (
-            <Box
-              key={index}
-              component="li"
-              sx={{ display: 'inline', listStyle: 'none', whiteSpace: 'nowrap' }}
-            >
+            <li key={index} style={{ display: 'inline', listStyle: 'none', whiteSpace: 'nowrap' }}>
               {renderValue(entry, index)}
               {index < size - 1 && <><ObjectSymbol>,</ObjectSymbol><br /></>}
-            </Box>
+            </li>
           ))}
         </Box>
       )}

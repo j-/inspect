@@ -1,6 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -50,10 +50,13 @@ function subscribeToPictureInPictureWindow(notify: () => void) {
   };
 }
 
-function RouteComponent() {
-  const { pathname } = useLocation();
+type RequestWindowPanelProps = {
+  pathname: string;
+  pipWindow: Window | null | undefined;
+};
+
+const RequestWindowPanel: FC<RequestWindowPanelProps> = ({ pathname, pipWindow }) => {
   const { field, options, revision } = useRequestOptions<DocumentPictureInPictureOptions>(pathname);
-  const pipWindow = useSyncExternalStore(subscribeToPictureInPictureWindow, getPictureInPictureWindow, () => undefined);
 
   function requestWindow() {
     const api = window.documentPictureInPicture!;
@@ -64,6 +67,37 @@ function RouteComponent() {
     });
     return request;
   }
+
+  return (
+    <Stack gap={2}>
+      <Stack direction="row" gap={1} flexWrap="wrap">
+        <NumberOptionField {...field('width')} />
+        <NumberOptionField {...field('height')} />
+        <BooleanOptionField {...field('disallowReturnToOpener')} />
+        <BooleanOptionField {...field('preferInitialWindowPlacement')} />
+      </Stack>
+
+      <ObjectViewerPanel
+        key={revision}
+        id={`${pathname}#requestWindow`}
+        heading={(
+          <CallHeading receiver="window.documentPictureInPicture" method="requestWindow">
+            {options && <CallArgument value={options} />}
+          </CallHeading>
+        )}
+        resource={lazy(requestWindow, {
+          subscribeToValue: (value, { refresh }) => subscribeToPictureInPictureResult(value, refresh),
+        })}
+        actions={pipWindow ? pictureInPictureRequestResultActions : undefined}
+        defaultIsExpanded={(_, path) => path.length === 0}
+      />
+    </Stack>
+  );
+};
+
+function RouteComponent() {
+  const { pathname } = useLocation();
+  const pipWindow = useSyncExternalStore(subscribeToPictureInPictureWindow, getPictureInPictureWindow, () => undefined);
 
   return (
     <Stack gap={4}>
@@ -77,30 +111,7 @@ function RouteComponent() {
         defaultIsExpanded={(_, path) => path.length === 0}
       />
 
-      <Stack gap={2}>
-        <Stack direction="row" gap={1} flexWrap="wrap">
-          <NumberOptionField {...field('width')} />
-          <NumberOptionField {...field('height')} />
-          <BooleanOptionField {...field('disallowReturnToOpener')} />
-          <BooleanOptionField {...field('preferInitialWindowPlacement')} />
-        </Stack>
-
-        <ObjectViewerPanel
-          key={revision}
-          id={`${pathname}#requestWindow`}
-          heading={(
-            <CallHeading receiver="window.documentPictureInPicture" method="requestWindow">
-              {options && <CallArgument value={options} />}
-            </CallHeading>
-          )}
-          resource={lazy(requestWindow, {
-            subscribeToValue: (value, { refresh }) => subscribeToPictureInPictureResult(value, refresh),
-          })}
-          actions={pipWindow ? pictureInPictureRequestResultActions : undefined}
-          defaultIsExpanded={(_, path) => path.length === 0}
-        />
-      </Stack>
-
+      <RequestWindowPanel pathname={pathname} pipWindow={pipWindow} />
       <PictureInPictureDisplayModePanel id={`${pathname}#displayMode`} />
       <PictureInPictureWindowPanel pipWindow={pipWindow} id={`${pathname}#window`} />
     </Stack>

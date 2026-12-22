@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
-import { eager, lazy } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
 
 afterEach(() => {
   cleanup();
@@ -91,6 +91,34 @@ it('keeps the heading visible and the result mounted inside a collapsed panel', 
   expect(details?.open).toBe(true);
   expect(evaluate).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Re-evaluate' })).toBeTruthy();
+});
+
+it('can defer inspection until first expansion while keeping the same live result', async () => {
+  const events = new EventTarget();
+  const read = vi.fn(() => 42);
+  const value = Object.defineProperty({}, 'current', { get: read });
+  const evaluate = vi.fn(() => value);
+  const resource = eager(evaluate, {
+    subscribeToValue: (_, { refresh }) => listen(events, refresh, 'change'),
+  });
+  await act(async () => {
+    render(<ObjectViewerPanel id="live" heading="Live" collapsible deferContentUntilOpen resource={resource} />);
+  });
+  expect(evaluate).toHaveBeenCalledTimes(1);
+  act(() => { events.dispatchEvent(new Event('change')); });
+  expect(read).not.toHaveBeenCalled();
+
+  const heading = screen.getByRole('heading', { name: 'Live' });
+  fireEvent.click(heading);
+  await screen.findByText('42');
+  read.mockReturnValue(43);
+  act(() => { events.dispatchEvent(new Event('change')); });
+  const updated = screen.getByText('43');
+  fireEvent.click(heading);
+  expect(screen.getByText('43')).toBe(updated);
+  fireEvent.click(heading);
+  expect(screen.getByText('43')).toBe(updated);
+  expect(evaluate).toHaveBeenCalledTimes(1);
 });
 
 it('reports serialization errors locally without writing or replacing the inspected result', () => {

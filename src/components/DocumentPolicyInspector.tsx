@@ -94,6 +94,7 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
       <ObjectViewerPanel
         id={pathname + '#features'}
         collapsible
+        deferContentUntilOpen
         heading={<CallHeading receiver={receiver} method="features" />}
         name={name + '.features()'}
         resource={resources.features}
@@ -102,6 +103,7 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
       <ObjectViewerPanel
         id={pathname + '#allowedFeatures'}
         collapsible
+        deferContentUntilOpen
         heading={<CallHeading receiver={receiver} method="allowedFeatures" />}
         name={name + '.allowedFeatures()'}
         resource={resources.allowedFeatures}
