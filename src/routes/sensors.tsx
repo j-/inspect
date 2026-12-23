@@ -16,7 +16,7 @@ import { StatusAlert, UnavailableAlert } from '#/components/StatusAlert';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { useResourceEvaluation } from '#/components/useResourceEvaluation';
 import { lazy } from '#/resource';
-import { sensorConstructor, sensorNames, sensors, type SensorInstance, type SensorName, type SensorOptions } from '#/sensors';
+import { createSensor, hasSensorConstructor, sensorNames, sensors, type SensorInstance, type SensorName, type SensorOptions } from '#/sensors';
 import { codeTypography } from '#/theme';
 
 export const Route = createFileRoute('/sensors')({
@@ -46,7 +46,7 @@ const Sensors: FC = () => {
         {sensorNames.map((name) => (
           <MenuItem key={name} value={name} sx={{ gap: 1, flexWrap: 'wrap' }}>
             <code>{name}</code>
-            {typeof sensorConstructor(name) !== 'function' && <small>Unavailable</small>}
+            {!hasSensorConstructor(name) && <small>Unavailable</small>}
           </MenuItem>
         ))}
       </TextField>
@@ -136,11 +136,7 @@ sensor.start()
 
 const SensorConstructorPanel: FC<SensorConstructorPanelProps> = ({ id, name, options }) => {
   const { state, viewerKey, run } = useResourceEvaluation();
-  const construct = () => run(lazy(() => {
-    // Let the browser report missing constructors and invalid options.
-    const Constructor = sensorConstructor(name)!;
-    return options ? new Constructor(options) : new Constructor();
-  }));
+  const construct = () => run(lazy(() => options ? createSensor(name, options) : createSensor(name)));
 
   return (
     <>
@@ -149,7 +145,7 @@ const SensorConstructorPanel: FC<SensorConstructorPanelProps> = ({ id, name, opt
         {state.status === 'error' && <PanelResult id={id} state={state} />}
       </Panel>
 
-      {state.status === 'idle' && (typeof sensorConstructor(name) === 'function' ? (
+      {state.status === 'idle' && (hasSensorConstructor(name) ? (
         <StatusAlert>
           Create the sensor, then call <code>sensor.start()</code> to request readings.
           Use <code>sensor.stop()</code> to stop them. The optional <code>frequency</code> is in Hz.

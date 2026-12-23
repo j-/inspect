@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Route } from '#/routes/sensors';
-import type { SensorOptions } from '#/sensors';
+import { createSensor, type SensorOptions } from '#/sensors';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...await importOriginal<object>(),
@@ -168,6 +168,15 @@ it('keeps missing sensors selectable and omits referenceFrame for scalar sensors
   expect(container.textContent).toContain('window.AmbientLightSensor is unavailable.');
   expect(container.querySelector('pre')?.textContent).toContain('console.log(sensor.illuminance)');
   click('new AmbientLightSensor()');
-  expect(screen.getByRole('alert').textContent).toContain('TypeError');
+  expect(screen.getByRole('alert').textContent).toBe('ReferenceError: AmbientLightSensor is not defined');
   expect(screen.queryByRole('button', { name: 'start()' })).toBeNull();
+});
+
+it('distinguishes missing sensor globals from globals that are not constructors', () => {
+  expect(() => createSensor('ProximitySensor')).toThrow(ReferenceError);
+  expect(() => createSensor('ProximitySensor', { frequency: 1 })).toThrow('ProximitySensor is not defined');
+
+  vi.stubGlobal('ProximitySensor', undefined);
+  expect(() => createSensor('ProximitySensor')).toThrow(TypeError);
+  expect(() => createSensor('ProximitySensor')).toThrow('ProximitySensor is not a constructor');
 });

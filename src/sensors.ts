@@ -11,6 +11,17 @@ export interface SensorInstance extends EventTarget {
 
 type SensorConstructor = new (options?: SensorOptions) => SensorInstance;
 
+declare const Accelerometer: SensorConstructor;
+declare const LinearAccelerationSensor: SensorConstructor;
+declare const GravitySensor: SensorConstructor;
+declare const Gyroscope: SensorConstructor;
+declare const Magnetometer: SensorConstructor;
+declare const UncalibratedMagnetometer: SensorConstructor;
+declare const AbsoluteOrientationSensor: SensorConstructor;
+declare const RelativeOrientationSensor: SensorConstructor;
+declare const AmbientLightSensor: SensorConstructor;
+declare const ProximitySensor: SensorConstructor;
+
 type SensorDefinition = {
   permissions: string[];
   referenceFrame: boolean;
@@ -45,5 +56,21 @@ export const sensors = {
 export type SensorName = keyof typeof sensors;
 export const sensorNames = Object.keys(sensors) as SensorName[];
 
-export const sensorConstructor = (name: SensorName) =>
-  (window as Window & Partial<Record<SensorName, SensorConstructor>>)[name];
+export const hasSensorConstructor = (name: SensorName) => typeof Reflect.get(window, name) === 'function';
+
+// Resolve the global only on evaluation. A missing identifier throws a native
+// ReferenceError, whereas constructing a missing window property throws a TypeError.
+export const createSensor = (name: SensorName, ...args: [options?: SensorOptions]): SensorInstance => {
+  switch (name) {
+    case 'Accelerometer': return new Accelerometer(...args);
+    case 'LinearAccelerationSensor': return new LinearAccelerationSensor(...args);
+    case 'GravitySensor': return new GravitySensor(...args);
+    case 'Gyroscope': return new Gyroscope(...args);
+    case 'Magnetometer': return new Magnetometer(...args);
+    case 'UncalibratedMagnetometer': return new UncalibratedMagnetometer(...args);
+    case 'AbsoluteOrientationSensor': return new AbsoluteOrientationSensor(...args);
+    case 'RelativeOrientationSensor': return new RelativeOrientationSensor(...args);
+    case 'AmbientLightSensor': return new AmbientLightSensor(...args);
+    case 'ProximitySensor': return new ProximitySensor(...args);
+  }
+};
