@@ -62,6 +62,7 @@ import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
 import { Route as LanguageDetectorRouteImport } from './routes/LanguageDetector'
 import { Route as IntlRouteImport } from './routes/Intl'
 import { Route as ImageRouteImport } from './routes/Image()'
+import { Route as IdleDetectorRouteImport } from './routes/IdleDetector()'
 import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from './routes/HTMLVideoElement[.]requestPictureInPicture()'
 import { Route as EyeDropperRouteImport } from './routes/EyeDropper()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
@@ -349,6 +350,11 @@ const ImageRoute = ImageRouteImport.update({
   path: '/Image()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IdleDetectorRoute = IdleDetectorRouteImport.update({
+  id: '/IdleDetector()',
+  path: '/IdleDetector()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HTMLVideoElementDotrequestPictureInPictureRoute =
   HTMLVideoElementDotrequestPictureInPictureRouteImport.update({
     id: '/HTMLVideoElement.requestPictureInPicture()',
@@ -382,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
+  '/IdleDetector()': typeof IdleDetectorRoute
   '/Image()': typeof ImageRoute
   '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
@@ -442,6 +449,7 @@ export interface FileRoutesByTo {
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
+  '/IdleDetector()': typeof IdleDetectorRoute
   '/Image()': typeof ImageRoute
   '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
@@ -503,6 +511,7 @@ export interface FileRoutesById {
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
+  '/IdleDetector()': typeof IdleDetectorRoute
   '/Image()': typeof ImageRoute
   '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
@@ -565,6 +574,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
+    | '/IdleDetector()'
     | '/Image()'
     | '/Intl'
     | '/LanguageDetector'
@@ -625,6 +635,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
+    | '/IdleDetector()'
     | '/Image()'
     | '/Intl'
     | '/LanguageDetector'
@@ -685,6 +696,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
+    | '/IdleDetector()'
     | '/Image()'
     | '/Intl'
     | '/LanguageDetector'
@@ -746,6 +758,7 @@ export interface RootRouteChildren {
   DataTransferRoute: typeof DataTransferRoute
   EyeDropperRoute: typeof EyeDropperRoute
   HTMLVideoElementDotrequestPictureInPictureRoute: typeof HTMLVideoElementDotrequestPictureInPictureRoute
+  IdleDetectorRoute: typeof IdleDetectorRoute
   ImageRoute: typeof ImageRoute
   IntlRoute: typeof IntlRoute
   LanguageDetectorRoute: typeof LanguageDetectorRoute
@@ -1174,6 +1187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/IdleDetector()': {
+      id: '/IdleDetector()'
+      path: '/IdleDetector()'
+      fullPath: '/IdleDetector()'
+      preLoaderRoute: typeof IdleDetectorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/HTMLVideoElement.requestPictureInPicture()': {
       id: '/HTMLVideoElement.requestPictureInPicture()'
       path: '/HTMLVideoElement.requestPictureInPicture()'
@@ -1219,6 +1239,7 @@ const rootRouteChildren: RootRouteChildren = {
   EyeDropperRoute: EyeDropperRoute,
   HTMLVideoElementDotrequestPictureInPictureRoute:
     HTMLVideoElementDotrequestPictureInPictureRoute,
+  IdleDetectorRoute: IdleDetectorRoute,
   ImageRoute: ImageRoute,
   IntlRoute: IntlRoute,
   LanguageDetectorRoute: LanguageDetectorRoute,
