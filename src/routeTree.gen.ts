@@ -63,6 +63,7 @@ import { Route as LanguageDetectorRouteImport } from './routes/LanguageDetector'
 import { Route as ImageRouteImport } from './routes/Image()'
 import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from './routes/HTMLVideoElement[.]requestPictureInPicture()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
+import { Route as BroadcastChannelRouteImport } from './routes/BroadcastChannel()'
 import { Route as IndexRouteImport } from './routes/index'
 
 const WindowDotvisualViewportRoute = WindowDotvisualViewportRouteImport.update({
@@ -352,6 +353,11 @@ const DataTransferRoute = DataTransferRouteImport.update({
   path: '/DataTransfer()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BroadcastChannelRoute = BroadcastChannelRouteImport.update({
+  id: '/BroadcastChannel()',
+  path: '/BroadcastChannel()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -360,6 +366,7 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
@@ -417,6 +424,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
@@ -475,6 +483,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
@@ -534,6 +543,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/BroadcastChannel()'
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
@@ -591,6 +601,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/BroadcastChannel()'
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
@@ -648,6 +659,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/BroadcastChannel()'
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
@@ -706,6 +718,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BroadcastChannelRoute: typeof BroadcastChannelRoute
   DataTransferRoute: typeof DataTransferRoute
   HTMLVideoElementDotrequestPictureInPictureRoute: typeof HTMLVideoElementDotrequestPictureInPictureRoute
   ImageRoute: typeof ImageRoute
@@ -1142,6 +1155,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataTransferRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/BroadcastChannel()': {
+      id: '/BroadcastChannel()'
+      path: '/BroadcastChannel()'
+      fullPath: '/BroadcastChannel()'
+      preLoaderRoute: typeof BroadcastChannelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -1154,6 +1174,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BroadcastChannelRoute: BroadcastChannelRoute,
   DataTransferRoute: DataTransferRoute,
   HTMLVideoElementDotrequestPictureInPictureRoute:
     HTMLVideoElementDotrequestPictureInPictureRoute,
