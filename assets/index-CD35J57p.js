@@ -1,1 +1,0 @@
-import{j as jsxRuntimeExports}from"./react-runtime-CHtEmlfH.js";import{a as StatusAlert}from"./main-Bb-7y8Ua.js";const SplitNotFoundComponent=()=>jsxRuntimeExports.jsx(StatusAlert,{severity:"warning",children:"Not found"});export{SplitNotFoundComponent as notFoundComponent};
