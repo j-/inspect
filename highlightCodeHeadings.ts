@@ -92,7 +92,7 @@ export default function highlightCodeHeadings({ types }: typeof import('@babel/c
 const routeModule = 'virtual:highlighted-route-names';
 const resolvedRouteModule = `\0${routeModule}`;
 
-const apiPath = /^\/(?:(?:document|navigation|navigator|Temporal|window)(?:\.[\w$]+)*(?:\(\))?|[\w$]+(?:\.[\w$]+)*\(\))$/;
+const apiPath = /^\/(?:(?:document|LanguageDetector|navigation|navigator|Temporal|Translator|window)(?:\.[\w$]+)*(?:\(\))?|[\w$]+(?:\.[\w$]+)*\(\))$/;
 
 export function highlightRouteNames(): Plugin {
   let routeTreeFile: string;

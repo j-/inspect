@@ -55,9 +55,11 @@ import { Route as DocumentDotpermissionsPolicyRouteImport } from './routes/docum
 import { Route as DocumentDotfeaturePolicyRouteImport } from './routes/document[.]featurePolicy'
 import { Route as DocumentRouteImport } from './routes/document'
 import { Route as DnsDotjsonRouteImport } from './routes/dns[.]json'
+import { Route as TranslatorRouteImport } from './routes/Translator'
 import { Route as TemporalRouteImport } from './routes/Temporal'
 import { Route as NotificationDotrequestPermissionRouteImport } from './routes/Notification[.]requestPermission()'
 import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
+import { Route as LanguageDetectorRouteImport } from './routes/LanguageDetector'
 import { Route as ImageRouteImport } from './routes/Image()'
 import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from './routes/HTMLVideoElement[.]requestPictureInPicture()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
@@ -308,6 +310,11 @@ const DnsDotjsonRoute = DnsDotjsonRouteImport.update({
   path: '/dns.json',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TranslatorRoute = TranslatorRouteImport.update({
+  id: '/Translator',
+  path: '/Translator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TemporalRoute = TemporalRouteImport.update({
   id: '/Temporal',
   path: '/Temporal',
@@ -322,6 +329,11 @@ const NotificationDotrequestPermissionRoute =
 const MathDotrandomRoute = MathDotrandomRouteImport.update({
   id: '/Math.random()',
   path: '/Math.random()',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LanguageDetectorRoute = LanguageDetectorRouteImport.update({
+  id: '/LanguageDetector',
+  path: '/LanguageDetector',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImageRoute = ImageRouteImport.update({
@@ -351,9 +363,11 @@ export interface FileRoutesByFullPath {
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
+  '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/Temporal': typeof TemporalRoute
+  '/Translator': typeof TranslatorRoute
   '/dns.json': typeof DnsDotjsonRoute
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
@@ -406,9 +420,11 @@ export interface FileRoutesByTo {
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
+  '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/Temporal': typeof TemporalRoute
+  '/Translator': typeof TranslatorRoute
   '/dns.json': typeof DnsDotjsonRoute
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
@@ -462,9 +478,11 @@ export interface FileRoutesById {
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
+  '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/Temporal': typeof TemporalRoute
+  '/Translator': typeof TranslatorRoute
   '/dns.json': typeof DnsDotjsonRoute
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
@@ -519,9 +537,11 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
+    | '/LanguageDetector'
     | '/Math.random()'
     | '/Notification.requestPermission()'
     | '/Temporal'
+    | '/Translator'
     | '/dns.json'
     | '/document'
     | '/document.featurePolicy'
@@ -574,9 +594,11 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
+    | '/LanguageDetector'
     | '/Math.random()'
     | '/Notification.requestPermission()'
     | '/Temporal'
+    | '/Translator'
     | '/dns.json'
     | '/document'
     | '/document.featurePolicy'
@@ -629,9 +651,11 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
+    | '/LanguageDetector'
     | '/Math.random()'
     | '/Notification.requestPermission()'
     | '/Temporal'
+    | '/Translator'
     | '/dns.json'
     | '/document'
     | '/document.featurePolicy'
@@ -685,9 +709,11 @@ export interface RootRouteChildren {
   DataTransferRoute: typeof DataTransferRoute
   HTMLVideoElementDotrequestPictureInPictureRoute: typeof HTMLVideoElementDotrequestPictureInPictureRoute
   ImageRoute: typeof ImageRoute
+  LanguageDetectorRoute: typeof LanguageDetectorRoute
   MathDotrandomRoute: typeof MathDotrandomRoute
   NotificationDotrequestPermissionRoute: typeof NotificationDotrequestPermissionRoute
   TemporalRoute: typeof TemporalRoute
+  TranslatorRoute: typeof TranslatorRoute
   DnsDotjsonRoute: typeof DnsDotjsonRoute
   DocumentRoute: typeof DocumentRoute
   DocumentDotfeaturePolicyRoute: typeof DocumentDotfeaturePolicyRoute
@@ -1060,6 +1086,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DnsDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/Translator': {
+      id: '/Translator'
+      path: '/Translator'
+      fullPath: '/Translator'
+      preLoaderRoute: typeof TranslatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/Temporal': {
       id: '/Temporal'
       path: '/Temporal'
@@ -1079,6 +1112,13 @@ declare module '@tanstack/react-router' {
       path: '/Math.random()'
       fullPath: '/Math.random()'
       preLoaderRoute: typeof MathDotrandomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/LanguageDetector': {
+      id: '/LanguageDetector'
+      path: '/LanguageDetector'
+      fullPath: '/LanguageDetector'
+      preLoaderRoute: typeof LanguageDetectorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/Image()': {
@@ -1118,9 +1158,11 @@ const rootRouteChildren: RootRouteChildren = {
   HTMLVideoElementDotrequestPictureInPictureRoute:
     HTMLVideoElementDotrequestPictureInPictureRoute,
   ImageRoute: ImageRoute,
+  LanguageDetectorRoute: LanguageDetectorRoute,
   MathDotrandomRoute: MathDotrandomRoute,
   NotificationDotrequestPermissionRoute: NotificationDotrequestPermissionRoute,
   TemporalRoute: TemporalRoute,
+  TranslatorRoute: TranslatorRoute,
   DnsDotjsonRoute: DnsDotjsonRoute,
   DocumentRoute: DocumentRoute,
   DocumentDotfeaturePolicyRoute: DocumentDotfeaturePolicyRoute,
