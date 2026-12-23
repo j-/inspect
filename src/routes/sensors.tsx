@@ -1,184 +1,164 @@
-import Button from '@mui/material/Button';
+import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useEffect, useMemo, useRef, useState, type FC } from 'react';
-import { CodeHeading } from '#/components/CodeHeading';
-import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
+import { useState, type FC } from 'react';
+import { CallArgument } from '#/components/CallHeading';
+import { CodeFragment, CodeHeading, syntaxColors } from '#/components/CodeHeading';
+import { Panel } from '#/components/Panel';
+import { PanelControls } from '#/components/PanelControls';
+import { PanelResult } from '#/components/PanelResult';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { StatusAlert } from '#/components/StatusAlert';
-import { eager, listen } from '#/resource';
-
-// Orientation sensors require permission for each sensor used in their fusion.
-// https://w3c.github.io/sensors/#extending-the-permission-api
-const sensorPermissions = {
-  Accelerometer: ['accelerometer'],
-  LinearAccelerationSensor: ['accelerometer'],
-  GravitySensor: ['accelerometer'],
-  Gyroscope: ['gyroscope'],
-  Magnetometer: ['magnetometer'],
-  AbsoluteOrientationSensor: ['accelerometer', 'gyroscope', 'magnetometer'],
-  RelativeOrientationSensor: ['accelerometer', 'gyroscope'],
-  AmbientLightSensor: ['ambient-light-sensor'],
-  ProximitySensor: ['proximity'],
-} as const;
-
-type SensorName = keyof typeof sensorPermissions;
-
-interface SensorInstance extends EventTarget {
-  start(): void;
-  stop(): void;
-}
-
-type SensorConstructor = new (options?: { frequency?: number }) => SensorInstance;
-
-const RouteComponent: FC = () => {
-  const { pathname } = useLocation();
-  const [name, setName] = useState<SensorName>('Accelerometer');
-
-  return (
-    <Stack gap={4}>
-      <TextField
-        id="sensor-type"
-        select
-        label="Sensor"
-        size="small"
-        value={name}
-        onChange={(event) => setName(event.target.value as SensorName)}
-        sx={{ alignSelf: 'start', minWidth: '24ch' }}
-      >
-        {Object.keys(sensorPermissions).map((name) => (
-          <MenuItem key={name} value={name}><code>{name}</code></MenuItem>
-        ))}
-      </TextField>
-
-      <SensorPanel key={name} id={`${pathname}#${name}`} name={name} />
-
-      {sensorPermissions[name].map((permission) => (
-        <PermissionPanel key={permission} id={`${pathname}#${permission}`} name={permission} />
-      ))}
-    </Stack>
-  );
-};
+import { createOptionSelect, NumberOptionField } from '#/components/RequestOptionField';
+import { SensorInspector } from '#/components/SensorInspector';
+import { StatusAlert, UnavailableAlert } from '#/components/StatusAlert';
+import { useRequestOptions } from '#/components/useRequestOptions';
+import { useResourceEvaluation } from '#/components/useResourceEvaluation';
+import { lazy } from '#/resource';
+import { sensorConstructor, sensorNames, sensors, type SensorInstance, type SensorName, type SensorOptions } from '#/sensors';
+import { codeTypography } from '#/theme';
 
 export const Route = createFileRoute('/sensors')({
   component: RouteComponent,
 });
 
-type SensorPanelProps = {
-  id: string;
-  name: SensorName;
+function RouteComponent() {
+  return <ClientOnly><Sensors /></ClientOnly>;
+}
+
+const Sensors: FC = () => {
+  const { pathname } = useLocation();
+  const [name, setName] = useState<SensorName>('Accelerometer');
+
+  return (
+    <Stack gap={3}>
+      <TextField
+        select
+        id="sensor-type"
+        label="Sensor"
+        size="small"
+        value={name}
+        onChange={(event) => setName(event.target.value as SensorName)}
+        slotProps={{ select: { renderValue: () => <code>{name}</code> } }}
+        sx={{ alignSelf: 'start', width: '20rem', maxWidth: '100%' }}
+      >
+        {sensorNames.map((name) => (
+          <MenuItem key={name} value={name} sx={{ gap: 1, flexWrap: 'wrap' }}>
+            <code>{name}</code>
+            {typeof sensorConstructor(name) !== 'function' && <small>Unavailable</small>}
+          </MenuItem>
+        ))}
+      </TextField>
+
+      <Stack gap={1}>
+        {sensors[name].permissions.map((permission) => (
+          <PermissionPanel key={permission} id={pathname + '#' + permission} name={permission} />
+        ))}
+      </Stack>
+
+      <SensorOptionsPanel key={name} id={pathname + '#' + name} name={name} />
+    </Stack>
+  );
 };
 
-type SensorStatus =
-  | { kind: 'idle' | 'starting' | 'active' | 'stopped' }
-  | { kind: 'error'; message: string };
+const ReferenceFrameField = createOptionSelect(['device', 'screen'] as const);
 
-const sensorStatusLabels = {
-  idle: 'Ready to start',
-  starting: 'Waiting for sensor activation…',
-  active: 'Sensor active',
-  stopped: 'Sensor stopped',
-};
+type SensorPanelProps = { id: string; name: SensorName };
 
-const SensorPanel: FC<SensorPanelProps> = ({ id, name }) => {
-  const [frequency, setFrequency] = useState('');
-  const [sensor, setSensor] = useState<SensorInstance>();
-  const [status, setStatus] = useState<SensorStatus>({ kind: 'idle' });
-  const stopRef = useRef<(() => void) | null>(null);
-  const running = status.kind === 'starting' || status.kind === 'active';
-
-  useEffect(() => () => stopRef.current?.(), []);
-
-  // Refresh the same sensor object on events and once more when it stops.
-  const displayedSensor = useMemo(() => {
-    if (!sensor) return undefined;
-    return eager(() => sensor, {
-      subscribeToValue: (value, { refresh }) => listen(running ? value : null, refresh, 'reading', 'activate'),
-    });
-  }, [sensor, running]);
-
-  const stopSensor = () => {
-    stopRef.current?.();
-    stopRef.current = null;
-  };
-
-  const reportError = (error: unknown) => {
-    stopSensor();
-    setStatus({
-      kind: 'error',
-      message: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
-    });
-  };
-
-  const startSensor = () => {
-    stopSensor();
-    setSensor(undefined);
-
-    try {
-      const constructors = window as Window & Partial<Record<SensorName, SensorConstructor>>;
-      const Constructor = constructors[name];
-      if (typeof Constructor !== 'function') {
-        setStatus({ kind: 'error', message: `${name} is unavailable in this browser.` });
-        return;
-      }
-
-      const nextSensor = frequency === '' ? new Constructor() : new Constructor({ frequency: Number(frequency) });
-      const listeners = new AbortController();
-      stopRef.current = () => {
-        listeners.abort();
-        nextSensor.stop();
-      };
-
-      const eventOptions = { signal: listeners.signal };
-      nextSensor.addEventListener('activate', () => setStatus({ kind: 'active' }), eventOptions);
-      nextSensor.addEventListener('error', (event) => {
-        reportError((event as Event & { error: DOMException }).error);
-      }, eventOptions);
-
-      setStatus({ kind: 'starting' });
-      nextSensor.start();
-      setSensor(nextSensor);
-    } catch (error) {
-      reportError(error);
-    }
-  };
+const SensorOptionsPanel: FC<SensorPanelProps> = ({ id, name }) => {
+  const { field, options, revision } = useRequestOptions<SensorOptions>(id);
 
   return (
     <Stack gap={1}>
-      <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
-        <TextField
-          id={`${id}-frequency`}
-          label="Frequency (Hz)"
-          placeholder="Default"
-          size="small"
-          type="number"
-          value={frequency}
-          disabled={running}
-          onChange={(event) => setFrequency(event.target.value)}
-          slotProps={{ htmlInput: { step: 'any' } }}
-          sx={{ width: '16ch' }}
-        />
-        <Button size="small" variant="outlined" disabled={running} onClick={startSensor}>Start</Button>
-        <Button
-          size="small"
-          variant="outlined"
-          disabled={!running}
-          onClick={() => {
-            stopSensor();
-            setStatus({ kind: 'stopped' });
-          }}
-        >
-          Stop
-        </Button>
+      <Stack direction="row" gap={1} flexWrap="wrap">
+        <NumberOptionField {...field('frequency')} />
+        {sensors[name].referenceFrame && <ReferenceFrameField {...field('referenceFrame')} />}
       </Stack>
-
-      <StatusAlert severity={status.kind === 'error' ? 'error' : 'info'}>
-        {status.kind === 'error' ? status.message : sensorStatusLabels[status.kind]}
-      </StatusAlert>
-
-      <ObjectViewerPanel id={id} heading={<CodeHeading>{name}</CodeHeading>} name="sensor" resource={displayedSensor} />
+      <SensorExample name={name} options={options} />
+      <SensorConstructorPanel key={revision} id={id} name={name} options={options} />
     </Stack>
+  );
+};
+
+type SensorConstructorPanelProps = SensorPanelProps & { options?: SensorOptions };
+
+type SensorCodeProps = Pick<SensorConstructorPanelProps, 'name' | 'options'>;
+
+const SensorDeclaration: FC<SensorCodeProps> = ({ name, options }) => (
+  <>
+    <CodeFragment code="const sensor = new " />
+    <span className="method">{name}</span>({options && <CallArgument value={options} />})
+  </>
+);
+
+const SensorExample: FC<SensorCodeProps> = ({ name, options }) => (
+  <Panel heading="Usage example" collapsible>
+    <Box
+      component="pre"
+      sx={{
+        m: 0,
+        typography: 'body2',
+        ...codeTypography,
+        ...syntaxColors,
+        whiteSpace: 'pre-wrap',
+        '& .MuiTypography-root': { fontSize: 'inherit' },
+      }}
+    >
+      <SensorDeclaration name={name} options={options} />
+      <CodeFragment code={`
+
+function onActivate(event) {
+  console.log(event.type)
+}
+
+function onReading(event) {
+  console.log(`} />
+      {Object.keys(sensors[name].measurements).map((key, index) => (
+        <span key={key}>{index > 0 && ', '}sensor.<span className="property">{key}</span></span>
+      ))}
+      <CodeFragment code={`)
+}
+
+function onError(event) {
+  console.error(event.error)
+}
+
+sensor.addEventListener("activate", onActivate)
+sensor.addEventListener("reading", onReading)
+sensor.addEventListener("error", onError)
+sensor.start()
+
+// When finished, call sensor.stop()`} />
+    </Box>
+  </Panel>
+);
+
+const SensorConstructorPanel: FC<SensorConstructorPanelProps> = ({ id, name, options }) => {
+  const { state, viewerKey, run } = useResourceEvaluation();
+  const construct = () => run(lazy(() => {
+    // Let the browser report missing constructors and invalid options.
+    const Constructor = sensorConstructor(name)!;
+    return options ? new Constructor(options) : new Constructor();
+  }));
+
+  return (
+    <>
+      <Panel heading={<CodeHeading><SensorDeclaration name={name} options={options} /></CodeHeading>}>
+        <PanelControls state={state} onEvaluate={construct} label={`new ${name}(${options ? '…' : ''})`} />
+        {state.status === 'error' && <PanelResult id={id} state={state} />}
+      </Panel>
+
+      {state.status === 'idle' && (typeof sensorConstructor(name) === 'function' ? (
+        <StatusAlert>
+          Create the sensor, then call <code>sensor.start()</code> to request readings.
+          Use <code>sensor.stop()</code> to stop them. The optional <code>frequency</code> is in Hz.
+        </StatusAlert>
+      ) : <UnavailableAlert name={`window.${name}`} />)}
+
+      {state.status === 'success' && (
+        <SensorInspector key={viewerKey} id={id} name={name} sensor={state.value as SensorInstance} />
+      )}
+    </>
   );
 };
