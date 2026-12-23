@@ -63,6 +63,7 @@ import { Route as LanguageDetectorRouteImport } from './routes/LanguageDetector'
 import { Route as IntlRouteImport } from './routes/Intl'
 import { Route as ImageRouteImport } from './routes/Image()'
 import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from './routes/HTMLVideoElement[.]requestPictureInPicture()'
+import { Route as EyeDropperRouteImport } from './routes/EyeDropper()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
 import { Route as BroadcastChannelRouteImport } from './routes/BroadcastChannel()'
 import { Route as IndexRouteImport } from './routes/index'
@@ -354,6 +355,11 @@ const HTMLVideoElementDotrequestPictureInPictureRoute =
     path: '/HTMLVideoElement.requestPictureInPicture()',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EyeDropperRoute = EyeDropperRouteImport.update({
+  id: '/EyeDropper()',
+  path: '/EyeDropper()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DataTransferRoute = DataTransferRouteImport.update({
   id: '/DataTransfer()',
   path: '/DataTransfer()',
@@ -374,6 +380,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
+  '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
   '/Intl': typeof IntlRoute
@@ -433,6 +440,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
+  '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
   '/Intl': typeof IntlRoute
@@ -493,6 +501,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
+  '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
   '/Intl': typeof IntlRoute
@@ -554,6 +563,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BroadcastChannel()'
     | '/DataTransfer()'
+    | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
     | '/Intl'
@@ -613,6 +623,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BroadcastChannel()'
     | '/DataTransfer()'
+    | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
     | '/Intl'
@@ -672,6 +683,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BroadcastChannel()'
     | '/DataTransfer()'
+    | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
     | '/Intl'
@@ -732,6 +744,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BroadcastChannelRoute: typeof BroadcastChannelRoute
   DataTransferRoute: typeof DataTransferRoute
+  EyeDropperRoute: typeof EyeDropperRoute
   HTMLVideoElementDotrequestPictureInPictureRoute: typeof HTMLVideoElementDotrequestPictureInPictureRoute
   ImageRoute: typeof ImageRoute
   IntlRoute: typeof IntlRoute
@@ -1168,6 +1181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HTMLVideoElementDotrequestPictureInPictureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/EyeDropper()': {
+      id: '/EyeDropper()'
+      path: '/EyeDropper()'
+      fullPath: '/EyeDropper()'
+      preLoaderRoute: typeof EyeDropperRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/DataTransfer()': {
       id: '/DataTransfer()'
       path: '/DataTransfer()'
@@ -1196,6 +1216,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BroadcastChannelRoute: BroadcastChannelRoute,
   DataTransferRoute: DataTransferRoute,
+  EyeDropperRoute: EyeDropperRoute,
   HTMLVideoElementDotrequestPictureInPictureRoute:
     HTMLVideoElementDotrequestPictureInPictureRoute,
   ImageRoute: ImageRoute,
