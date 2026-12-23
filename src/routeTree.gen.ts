@@ -31,6 +31,7 @@ import { Route as NavigatorDotuserActivationRouteImport } from './routes/navigat
 import { Route as NavigatorDotusbRouteImport } from './routes/navigator[.]usb'
 import { Route as NavigatorDotstorageRouteImport } from './routes/navigator[.]storage'
 import { Route as NavigatorDotshareRouteImport } from './routes/navigator[.]share()'
+import { Route as NavigatorDotpreferencesRouteImport } from './routes/navigator[.]preferences'
 import { Route as NavigatorDotpermissionsRouteImport } from './routes/navigator[.]permissions'
 import { Route as NavigatorDotonLineRouteImport } from './routes/navigator[.]onLine'
 import { Route as NavigatorDotmediaDevicesDotgetUserMediaRouteImport } from './routes/navigator[.]mediaDevices[.]getUserMedia()'
@@ -185,6 +186,11 @@ const NavigatorDotstorageRoute = NavigatorDotstorageRouteImport.update({
 const NavigatorDotshareRoute = NavigatorDotshareRouteImport.update({
   id: '/navigator.share()',
   path: '/navigator.share()',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NavigatorDotpreferencesRoute = NavigatorDotpreferencesRouteImport.update({
+  id: '/navigator.preferences',
+  path: '/navigator.preferences',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NavigatorDotpermissionsRoute = NavigatorDotpermissionsRouteImport.update({
@@ -427,6 +433,7 @@ export interface FileRoutesByFullPath {
   '/navigator.mediaDevices.getUserMedia()': typeof NavigatorDotmediaDevicesDotgetUserMediaRoute
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
+  '/navigator.preferences': typeof NavigatorDotpreferencesRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
@@ -489,6 +496,7 @@ export interface FileRoutesByTo {
   '/navigator.mediaDevices.getUserMedia()': typeof NavigatorDotmediaDevicesDotgetUserMediaRoute
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
+  '/navigator.preferences': typeof NavigatorDotpreferencesRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
@@ -552,6 +560,7 @@ export interface FileRoutesById {
   '/navigator.mediaDevices.getUserMedia()': typeof NavigatorDotmediaDevicesDotgetUserMediaRoute
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
+  '/navigator.preferences': typeof NavigatorDotpreferencesRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
@@ -616,6 +625,7 @@ export interface FileRouteTypes {
     | '/navigator.mediaDevices.getUserMedia()'
     | '/navigator.onLine'
     | '/navigator.permissions'
+    | '/navigator.preferences'
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.usb'
@@ -678,6 +688,7 @@ export interface FileRouteTypes {
     | '/navigator.mediaDevices.getUserMedia()'
     | '/navigator.onLine'
     | '/navigator.permissions'
+    | '/navigator.preferences'
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.usb'
@@ -740,6 +751,7 @@ export interface FileRouteTypes {
     | '/navigator.mediaDevices.getUserMedia()'
     | '/navigator.onLine'
     | '/navigator.permissions'
+    | '/navigator.preferences'
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.usb'
@@ -803,6 +815,7 @@ export interface RootRouteChildren {
   NavigatorDotmediaDevicesDotgetUserMediaRoute: typeof NavigatorDotmediaDevicesDotgetUserMediaRoute
   NavigatorDotonLineRoute: typeof NavigatorDotonLineRoute
   NavigatorDotpermissionsRoute: typeof NavigatorDotpermissionsRoute
+  NavigatorDotpreferencesRoute: typeof NavigatorDotpreferencesRoute
   NavigatorDotshareRoute: typeof NavigatorDotshareRoute
   NavigatorDotstorageRoute: typeof NavigatorDotstorageRoute
   NavigatorDotusbRoute: typeof NavigatorDotusbRoute
@@ -981,6 +994,13 @@ declare module '@tanstack/react-router' {
       path: '/navigator.share()'
       fullPath: '/navigator.share()'
       preLoaderRoute: typeof NavigatorDotshareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navigator.preferences': {
+      id: '/navigator.preferences'
+      path: '/navigator.preferences'
+      fullPath: '/navigator.preferences'
+      preLoaderRoute: typeof NavigatorDotpreferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.permissions': {
@@ -1296,6 +1316,7 @@ const rootRouteChildren: RootRouteChildren = {
     NavigatorDotmediaDevicesDotgetUserMediaRoute,
   NavigatorDotonLineRoute: NavigatorDotonLineRoute,
   NavigatorDotpermissionsRoute: NavigatorDotpermissionsRoute,
+  NavigatorDotpreferencesRoute: NavigatorDotpreferencesRoute,
   NavigatorDotshareRoute: NavigatorDotshareRoute,
   NavigatorDotstorageRoute: NavigatorDotstorageRoute,
   NavigatorDotusbRoute: NavigatorDotusbRoute,
