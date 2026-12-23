@@ -1,0 +1,1 @@
+import{u,e as a,r as n}from"./main-C0tzSakY.js";import{r as c}from"./react-runtime-CHtEmlfH.js";function i(p){const r=u(),e=c.useRef(void 0);return a(r.stores.location,s=>{const t=s;if(r.options.defaultStructuralSharing){const o=n(e.current,t);return e.current=o,o}return t})}export{i as u};
