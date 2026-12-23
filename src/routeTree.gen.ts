@@ -60,6 +60,7 @@ import { Route as TemporalRouteImport } from './routes/Temporal'
 import { Route as NotificationDotrequestPermissionRouteImport } from './routes/Notification[.]requestPermission()'
 import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
 import { Route as LanguageDetectorRouteImport } from './routes/LanguageDetector'
+import { Route as IntlRouteImport } from './routes/Intl'
 import { Route as ImageRouteImport } from './routes/Image()'
 import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from './routes/HTMLVideoElement[.]requestPictureInPicture()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
@@ -337,6 +338,11 @@ const LanguageDetectorRoute = LanguageDetectorRouteImport.update({
   path: '/LanguageDetector',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IntlRoute = IntlRouteImport.update({
+  id: '/Intl',
+  path: '/Intl',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ImageRoute = ImageRouteImport.update({
   id: '/Image()',
   path: '/Image()',
@@ -370,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
+  '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
@@ -428,6 +435,7 @@ export interface FileRoutesByTo {
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
+  '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
@@ -487,6 +495,7 @@ export interface FileRoutesById {
   '/DataTransfer()': typeof DataTransferRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/Image()': typeof ImageRoute
+  '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
@@ -547,6 +556,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
+    | '/Intl'
     | '/LanguageDetector'
     | '/Math.random()'
     | '/Notification.requestPermission()'
@@ -605,6 +615,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
+    | '/Intl'
     | '/LanguageDetector'
     | '/Math.random()'
     | '/Notification.requestPermission()'
@@ -663,6 +674,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/Image()'
+    | '/Intl'
     | '/LanguageDetector'
     | '/Math.random()'
     | '/Notification.requestPermission()'
@@ -722,6 +734,7 @@ export interface RootRouteChildren {
   DataTransferRoute: typeof DataTransferRoute
   HTMLVideoElementDotrequestPictureInPictureRoute: typeof HTMLVideoElementDotrequestPictureInPictureRoute
   ImageRoute: typeof ImageRoute
+  IntlRoute: typeof IntlRoute
   LanguageDetectorRoute: typeof LanguageDetectorRoute
   MathDotrandomRoute: typeof MathDotrandomRoute
   NotificationDotrequestPermissionRoute: typeof NotificationDotrequestPermissionRoute
@@ -1134,6 +1147,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LanguageDetectorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/Intl': {
+      id: '/Intl'
+      path: '/Intl'
+      fullPath: '/Intl'
+      preLoaderRoute: typeof IntlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/Image()': {
       id: '/Image()'
       path: '/Image()'
@@ -1179,6 +1199,7 @@ const rootRouteChildren: RootRouteChildren = {
   HTMLVideoElementDotrequestPictureInPictureRoute:
     HTMLVideoElementDotrequestPictureInPictureRoute,
   ImageRoute: ImageRoute,
+  IntlRoute: IntlRoute,
   LanguageDetectorRoute: LanguageDetectorRoute,
   MathDotrandomRoute: MathDotrandomRoute,
   NotificationDotrequestPermissionRoute: NotificationDotrequestPermissionRoute,
