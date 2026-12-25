@@ -34,6 +34,7 @@ import { Route as NavigatorDotshareRouteImport } from './routes/navigator[.]shar
 import { Route as NavigatorDotpreferencesRouteImport } from './routes/navigator[.]preferences'
 import { Route as NavigatorDotpermissionsRouteImport } from './routes/navigator[.]permissions'
 import { Route as NavigatorDotonLineRouteImport } from './routes/navigator[.]onLine'
+import { Route as NavigatorDotmediaSessionRouteImport } from './routes/navigator[.]mediaSession'
 import { Route as NavigatorDotmediaDevicesDotgetUserMediaRouteImport } from './routes/navigator[.]mediaDevices[.]getUserMedia()'
 import { Route as NavigatorDotmediaDevicesDotgetSupportedConstraintsRouteImport } from './routes/navigator[.]mediaDevices[.]getSupportedConstraints()'
 import { Route as NavigatorDotmediaDevicesDotenumerateDevicesRouteImport } from './routes/navigator[.]mediaDevices[.]enumerateDevices()'
@@ -203,6 +204,12 @@ const NavigatorDotonLineRoute = NavigatorDotonLineRouteImport.update({
   path: '/navigator.onLine',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NavigatorDotmediaSessionRoute =
+  NavigatorDotmediaSessionRouteImport.update({
+    id: '/navigator.mediaSession',
+    path: '/navigator.mediaSession',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const NavigatorDotmediaDevicesDotgetUserMediaRoute =
   NavigatorDotmediaDevicesDotgetUserMediaRouteImport.update({
     id: '/navigator.mediaDevices.getUserMedia()',
@@ -431,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
   '/navigator.mediaDevices.getSupportedConstraints()': typeof NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute
   '/navigator.mediaDevices.getUserMedia()': typeof NavigatorDotmediaDevicesDotgetUserMediaRoute
+  '/navigator.mediaSession': typeof NavigatorDotmediaSessionRoute
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.preferences': typeof NavigatorDotpreferencesRoute
@@ -494,6 +502,7 @@ export interface FileRoutesByTo {
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
   '/navigator.mediaDevices.getSupportedConstraints()': typeof NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute
   '/navigator.mediaDevices.getUserMedia()': typeof NavigatorDotmediaDevicesDotgetUserMediaRoute
+  '/navigator.mediaSession': typeof NavigatorDotmediaSessionRoute
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.preferences': typeof NavigatorDotpreferencesRoute
@@ -558,6 +567,7 @@ export interface FileRoutesById {
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
   '/navigator.mediaDevices.getSupportedConstraints()': typeof NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute
   '/navigator.mediaDevices.getUserMedia()': typeof NavigatorDotmediaDevicesDotgetUserMediaRoute
+  '/navigator.mediaSession': typeof NavigatorDotmediaSessionRoute
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.preferences': typeof NavigatorDotpreferencesRoute
@@ -623,6 +633,7 @@ export interface FileRouteTypes {
     | '/navigator.mediaDevices.enumerateDevices()'
     | '/navigator.mediaDevices.getSupportedConstraints()'
     | '/navigator.mediaDevices.getUserMedia()'
+    | '/navigator.mediaSession'
     | '/navigator.onLine'
     | '/navigator.permissions'
     | '/navigator.preferences'
@@ -686,6 +697,7 @@ export interface FileRouteTypes {
     | '/navigator.mediaDevices.enumerateDevices()'
     | '/navigator.mediaDevices.getSupportedConstraints()'
     | '/navigator.mediaDevices.getUserMedia()'
+    | '/navigator.mediaSession'
     | '/navigator.onLine'
     | '/navigator.permissions'
     | '/navigator.preferences'
@@ -749,6 +761,7 @@ export interface FileRouteTypes {
     | '/navigator.mediaDevices.enumerateDevices()'
     | '/navigator.mediaDevices.getSupportedConstraints()'
     | '/navigator.mediaDevices.getUserMedia()'
+    | '/navigator.mediaSession'
     | '/navigator.onLine'
     | '/navigator.permissions'
     | '/navigator.preferences'
@@ -813,6 +826,7 @@ export interface RootRouteChildren {
   NavigatorDotmediaDevicesDotenumerateDevicesRoute: typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
   NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute: typeof NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute
   NavigatorDotmediaDevicesDotgetUserMediaRoute: typeof NavigatorDotmediaDevicesDotgetUserMediaRoute
+  NavigatorDotmediaSessionRoute: typeof NavigatorDotmediaSessionRoute
   NavigatorDotonLineRoute: typeof NavigatorDotonLineRoute
   NavigatorDotpermissionsRoute: typeof NavigatorDotpermissionsRoute
   NavigatorDotpreferencesRoute: typeof NavigatorDotpreferencesRoute
@@ -1015,6 +1029,13 @@ declare module '@tanstack/react-router' {
       path: '/navigator.onLine'
       fullPath: '/navigator.onLine'
       preLoaderRoute: typeof NavigatorDotonLineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navigator.mediaSession': {
+      id: '/navigator.mediaSession'
+      path: '/navigator.mediaSession'
+      fullPath: '/navigator.mediaSession'
+      preLoaderRoute: typeof NavigatorDotmediaSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.mediaDevices.getUserMedia()': {
@@ -1314,6 +1335,7 @@ const rootRouteChildren: RootRouteChildren = {
     NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute,
   NavigatorDotmediaDevicesDotgetUserMediaRoute:
     NavigatorDotmediaDevicesDotgetUserMediaRoute,
+  NavigatorDotmediaSessionRoute: NavigatorDotmediaSessionRoute,
   NavigatorDotonLineRoute: NavigatorDotonLineRoute,
   NavigatorDotpermissionsRoute: NavigatorDotpermissionsRoute,
   NavigatorDotpreferencesRoute: NavigatorDotpreferencesRoute,
