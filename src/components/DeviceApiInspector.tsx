@@ -10,8 +10,6 @@ import { UnavailableAlert } from './StatusAlert';
 import { eager, lazy, listen } from '#/resource';
 import { codeTypography } from '#/theme';
 
-type DeviceApi = 'usb' | 'hid' | 'bluetooth';
-
 type DeviceAccess = EventTarget & {
   getDevices?: () => Promise<object[]>;
   requestDevice?: (options: object) => Promise<object>;
@@ -23,11 +21,24 @@ type DeviceNavigator = Navigator & {
   readonly bluetooth?: DeviceAccess & { getAvailability?: () => Promise<boolean> };
 };
 
-const requestDefaults = {
-  usb: '{"filters": []}',
-  hid: '{"filters": []}',
-  bluetooth: '{"acceptAllDevices": true}',
+// Native errors include the receiver expression. A local alias or computed
+// property would expose a minified name instead of the call in the heading.
+const deviceApis = {
+  usb: {
+    getDevices: () => (navigator as DeviceNavigator).usb!.getDevices!(),
+    requestDefaults: '{"filters": []}',
+  },
+  hid: {
+    getDevices: () => (navigator as DeviceNavigator).hid!.getDevices!(),
+    requestDefaults: '{"filters": []}',
+  },
+  bluetooth: {
+    getDevices: () => (navigator as DeviceNavigator).bluetooth!.getDevices!(),
+    requestDefaults: '{"acceptAllDevices": true}',
+  },
 };
+
+type DeviceApi = keyof typeof deviceApis;
 
 type DeviceApiInspectorProps = {
   api: DeviceApi;
@@ -61,8 +72,7 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
 
   const devicesResource = useMemo(() => {
     const events = api === 'bluetooth' ? ['availabilitychanged'] : ['connect', 'disconnect'];
-    // Let the call produce its own error if the API or method is missing.
-    return eager(() => target!.getDevices!(), {
+    return eager(deviceApis[api].getDevices, {
       subscribe: ({ reevaluate }) => {
         const unsubscribeDevices = listen(target, reevaluate, ...events);
         const unsubscribeRequests = listen(requestEvents, reevaluate, 'fulfilled');
@@ -124,7 +134,7 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
         <DeviceRequestPanel
           id={`${id}#requestDevice`}
           name={name}
-          defaultOptions={requestDefaults[api]}
+          defaultOptions={deviceApis[api].requestDefaults}
           requestDevice={(options) => requestDevice.call(target, options)}
           onFulfilled={() => requestEvents.dispatchEvent(new Event('fulfilled'))}
         />
