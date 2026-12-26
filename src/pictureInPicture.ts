@@ -31,13 +31,19 @@ export function rememberPictureInPictureWindow(pipWindow: Window) {
 }
 
 export function getPictureInPictureWindow(): Window | null | undefined {
-  const pipWindow = typeof window === 'undefined' ? undefined : window.documentPictureInPicture?.window;
-  return pipWindow && (knownWindows.get(pipWindow) || pipWindow.closed) ? null : pipWindow;
+  // This is only a snapshot for event tracking. The inspection panels read
+  // both properties directly so any exception is still visible there.
+  try {
+    const pipWindow = typeof window === 'undefined' ? undefined : window.documentPictureInPicture?.window;
+    return pipWindow && (knownWindows.get(pipWindow) || pipWindow.closed) ? null : pipWindow;
+  } catch {
+    return undefined;
+  }
 }
 
 export function getPictureInPictureWindowKeys(object: object): ReadonlySet<PropertyKey> | undefined {
-  if (object === getPictureInPictureWindow()) return pictureInPictureWindowKeys;
-  return knownWindows.has(object) ? closedPictureInPictureWindowKeys : undefined;
+  if (!knownWindows.has(object)) return;
+  return object === getPictureInPictureWindow() ? pictureInPictureWindowKeys : closedPictureInPictureWindowKeys;
 }
 
 export function subscribeToPictureInPictureResult(pipWindow: Window, refresh: () => void) {

@@ -1,12 +1,11 @@
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { ClientOnly, useLocation } from '@tanstack/react-router';
+import { useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { PermissionPanel } from './PermissionPanel';
-import { UnavailableAlert } from './StatusAlert';
 import { eager, lazy, listen } from '#/resource';
 import { codeTypography } from '#/theme';
 import { onPromiseSettled } from '#/viewer/observePromise';
@@ -51,96 +50,56 @@ type DeviceApiInspectorProps = {
 export const DeviceApiInspector: FC<DeviceApiInspectorProps> = ({ api }) => {
   const { pathname } = useLocation();
   const name = `navigator.${api}`;
-  const resource = useMemo(() => eager(() => (navigator as DeviceNavigator)[api]), [api]);
+  const { getDevices, requestDevice, requestDefaults } = deviceApis[api];
+  const resources = useMemo(() => {
+    const changes = new EventTarget();
+    const deviceChange = () => changes.dispatchEvent(new Event('devices'));
+    const availabilityChange = () => {
+      changes.dispatchEvent(new Event('availability'));
+      deviceChange();
+    };
+
+    return {
+      target: eager(() => (navigator as DeviceNavigator)[api], {
+        subscribeToValue: (target) => api === 'bluetooth'
+          ? listen(target, availabilityChange, 'availabilitychanged')
+          : listen(target, deviceChange, 'connect', 'disconnect'),
+      }),
+      availability: eager(() => (navigator as DeviceNavigator).bluetooth!.getAvailability!(), {
+        subscribe: ({ reevaluate }) => listen(changes, reevaluate, 'availability'),
+      }),
+      devices: eager(getDevices, {
+        subscribe: ({ reevaluate }) => listen(changes, reevaluate, 'devices'),
+      }),
+      deviceChange,
+    };
+  }, [api, getDevices]);
 
   return (
     <Stack gap={4}>
-      <ObjectViewerPanel id={pathname} heading={<CodeHeading>{name}</CodeHeading>} name={name} resource={resource} />
-      <ClientOnly>
-        <DeviceApiDetails key={api} api={api} id={pathname} />
-      </ClientOnly>
-    </Stack>
-  );
-};
-
-type DeviceApiDetailsProps = DeviceApiInspectorProps & {
-  id: string;
-};
-
-const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
-  const deviceNavigator = navigator as DeviceNavigator;
-  const target = deviceNavigator[api];
-  const bluetooth = api === 'bluetooth' ? deviceNavigator.bluetooth : undefined;
-  const name = `navigator.${api}`;
-  const [requestEvents] = useState(() => new EventTarget());
-
-  const devicesResource = useMemo(() => {
-    const events = api === 'bluetooth' ? ['availabilitychanged'] : ['connect', 'disconnect'];
-    return eager(deviceApis[api].getDevices, {
-      subscribe: ({ reevaluate }) => {
-        const unsubscribeDevices = listen(target, reevaluate, ...events);
-        const unsubscribeRequests = listen(requestEvents, reevaluate, 'fulfilled');
-        return () => {
-          unsubscribeDevices();
-          unsubscribeRequests();
-        };
-      },
-    });
-  }, [api, target, requestEvents]);
-
-  const availabilityResource = useMemo(() => {
-    if (typeof bluetooth?.getAvailability !== 'function') return;
-    return eager(() => (navigator as DeviceNavigator).bluetooth!.getAvailability!(), {
-      subscribe: ({ reevaluate }) => listen(bluetooth, reevaluate, 'availabilitychanged'),
-    });
-  }, [bluetooth]);
-
-  const devicesPanel = (
-    <ObjectViewerPanel
-      id={`${id}#getDevices`}
-      heading={<CallHeading receiver={name} method="getDevices" />}
-      resource={devicesResource}
-    />
-  );
-
-  if (!target) {
-    return (
-      <>
-        <UnavailableAlert name={name} />
-        {devicesPanel}
-      </>
-    );
-  }
-
-  return (
-    <>
-      {api === 'bluetooth' && (availabilityResource ? (
+      <ObjectViewerPanel id={pathname} heading={<CodeHeading>{name}</CodeHeading>} name={name} resource={resources.target} />
+      {api === 'bluetooth' && (
         <ObjectViewerPanel
-          id={`${id}#getAvailability`}
+          id={`${pathname}#getAvailability`}
           heading={<CallHeading receiver={name} method="getAvailability" />}
-          resource={availabilityResource}
-        />
-      ) : <UnavailableAlert name={`${name}.getAvailability()`} />)}
-
-      {api !== 'hid' && (
-        <PermissionPanel
-          id={`${id}#permission`}
-          name={api}
+          resource={resources.availability}
         />
       )}
-
-      {devicesPanel}
-
-      {typeof target.requestDevice === 'function' ? (
-        <DeviceRequestPanel
-          id={`${id}#requestDevice`}
-          name={name}
-          defaultOptions={deviceApis[api].requestDefaults}
-          requestDevice={deviceApis[api].requestDevice}
-          onFulfilled={() => requestEvents.dispatchEvent(new Event('fulfilled'))}
-        />
-      ) : <UnavailableAlert name={`${name}.requestDevice()`} />}
-    </>
+      {api !== 'hid' && <PermissionPanel id={`${pathname}#permission`} name={api} />}
+      <ObjectViewerPanel
+        id={`${pathname}#getDevices`}
+        heading={<CallHeading receiver={name} method="getDevices" />}
+        resource={resources.devices}
+      />
+      <DeviceRequestPanel
+        key={api}
+        id={`${pathname}#requestDevice`}
+        name={name}
+        defaultOptions={requestDefaults}
+        requestDevice={requestDevice}
+        onFulfilled={resources.deviceChange}
+      />
+    </Stack>
   );
 };
 

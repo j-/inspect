@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectViewerPanel, type ObjectViewerPanelProps } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
@@ -134,11 +134,15 @@ it('keeps both kinds of failure without interrupting permission discovery', asyn
     return Promise.resolve({ state: 'prompt' });
   });
   await act(async () => { render(<Permissions />); });
-  expect(screen.getByText('Failed permission queries (2)')).toBeTruthy();
-  const failures = evaluationFor('/test#rejected')() as Record<string, unknown>;
-  expect(failures.camera).toBe(thrown);
-  expect(failures.geolocation).toBe(rejected);
   expect(document.body.textContent).toContain('microphone');
+  const discoveryCalls = query.mock.calls.length;
+  fireEvent.click(screen.getByText('Failed permission queries (2)'));
+  await waitFor(() => expect(document.body.textContent).toContain('"geolocation"'));
+  await act(async () => {
+    expect(evaluationFor('/test#camera')).toThrow(thrown);
+    await expect(evaluationFor('/test#geolocation')()).rejects.toBe(rejected);
+  });
+  expect(query).toHaveBeenCalledTimes(discoveryCalls);
 });
 
 it('can stop a fulfilled stream and releases it only once', async () => {

@@ -11,10 +11,12 @@ import { permissionDescriptor, queryPermission } from '#/permissions';
 import { eager, listen } from '#/resource';
 import { onPromiseSettled } from '#/viewer/observePromise';
 
+export type PermissionAttempt = { query: Promise<PermissionStatus> } | { error: unknown };
+
 type PermissionPanelProps = {
   id: string;
   name: string;
-  initialQuery?: Promise<PermissionStatus>;
+  initialQuery?: PermissionAttempt;
 };
 
 type QueryState =
@@ -31,7 +33,7 @@ const permissionIcons = {
 
 const permissionResource = (
   name: string,
-  initialQuery: Promise<PermissionStatus> | undefined,
+  initialQuery: PermissionAttempt | undefined,
   setQueryState: Dispatch<SetStateAction<QueryState>>,
 ) => {
   // Only the first evaluation can reuse discovery. Re-evaluate always calls the browser.
@@ -39,8 +41,10 @@ const permissionResource = (
   return eager(() => {
     let query: Promise<PermissionStatus>;
     try {
-      query = discovered ?? queryPermission(name);
+      const initial = discovered;
       discovered = undefined;
+      if (initial && 'error' in initial) throw initial.error;
+      query = initial ? initial.query : queryPermission(name);
     } catch (error) {
       setQueryState({ state: 'error' });
       throw error;

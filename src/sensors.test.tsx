@@ -165,7 +165,9 @@ it('keeps missing sensors selectable and omits referenceFrame for scalar sensors
   await choose('Sensor', 'AmbientLightSensor');
   expect(sensor.stop).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('combobox', { name: /referenceFrame/ })).toBeNull();
-  expect(container.textContent).toContain('window.AmbientLightSensor is unavailable.');
+  expect(screen.queryByRole('alert')).toBeNull();
+  const heading = screen.getByRole('heading', { name: 'window.AmbientLightSensor' });
+  expect(heading.closest('.MuiPaper-root')?.textContent).toContain('undefined');
   expect(container.querySelector('pre')?.textContent).toContain('console.log(sensor.illuminance)');
   click('new AmbientLightSensor()');
   expect(screen.getByRole('alert').textContent).toBe('ReferenceError: AmbientLightSensor is not defined');

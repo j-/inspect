@@ -1,93 +1,92 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useState, type FC } from 'react';
+import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { PermissionPanel } from '#/components/PermissionPanel';
-import { StatusAlert, UnavailableAlert } from '#/components/StatusAlert';
+import { Panel } from '#/components/Panel';
+import { PermissionPanel, type PermissionAttempt } from '#/components/PermissionPanel';
+import { StatusAlert } from '#/components/StatusAlert';
 import { knownPermissionNames, queryPermission } from '#/permissions';
-import { eager } from '#/resource';
 
-type DiscoveredPermission = {
-  name: string;
-  query: Promise<PermissionStatus>;
-};
+type DiscoveredPermission = { name: string; attempt: PermissionAttempt };
+type PolicyFailure = { api: 'featurePolicy' | 'permissionsPolicy'; error: unknown };
 
-type PermissionDiscovery =
-  | { status: 'checking' }
-  | { status: 'unavailable' }
-  | { status: 'ready'; supported: DiscoveredPermission[]; rejected: [string, unknown][] }
-  | { status: 'error'; error: unknown };
+const discoverPermissions = async () => {
+  const names = new Set<string>(knownPermissionNames);
+  const policyFailures: PolicyFailure[] = [];
+  for (const api of ['featurePolicy', 'permissionsPolicy'] as const) {
+    try {
+      for (const feature of document[api]?.features?.() ?? []) names.add(feature);
+    } catch (error) {
+      policyFailures.push({ api, error });
+    }
+  }
 
-const discoverPermissions = async (): Promise<PermissionDiscovery> => {
-  if (typeof navigator.permissions?.query !== 'function') return { status: 'unavailable' };
-
-  const names = [...new Set([
-    ...knownPermissionNames,
-    ...document.featurePolicy?.features?.() ?? [],
-    ...document.permissionsPolicy?.features?.() ?? [],
-  ])].sort();
-
-  // Isolate synchronous throws and keep the native Promise for each successful panel.
-  const results = await Promise.allSettled(names.map(async (name) => {
-    const query = queryPermission(name);
-    await query;
-    return { name, query };
-  }));
-  const supported: DiscoveredPermission[] = [];
-  const rejected: [string, unknown][] = [];
-  results.forEach((result, index) => {
-    if (result.status === 'fulfilled') supported.push(result.value);
-    else rejected.push([names[index], result.reason]);
+  // Keep the native Promise or synchronous exception for each panel's first evaluation.
+  const candidates = [...names].sort().map((name): DiscoveredPermission => {
+    try {
+      return { name, attempt: { query: queryPermission(name) } };
+    } catch (error) {
+      return { name, attempt: { error } };
+    }
   });
-  return { status: 'ready', supported, rejected };
+  const results = await Promise.allSettled(candidates.map(({ attempt }) => (
+    'query' in attempt ? attempt.query : undefined
+  )));
+  const supported: DiscoveredPermission[] = [];
+  const failed: DiscoveredPermission[] = [];
+  candidates.forEach((candidate, index) => {
+    if ('error' in candidate.attempt || results[index].status === 'rejected') failed.push(candidate);
+    else supported.push(candidate);
+  });
+  return { supported, failed, policyFailures };
 };
 
 const RouteComponent: FC = () => {
   const { pathname } = useLocation();
-  const [discovery, setDiscovery] = useState<PermissionDiscovery>({ status: 'checking' });
+  const [discovery, setDiscovery] = useState<Awaited<ReturnType<typeof discoverPermissions>>>();
+  const [showFailures, setShowFailures] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     // Skip a mount that is immediately cleaned up, including Strict Mode's first pass.
     queueMicrotask(async () => {
       if (cancelled) return;
-      try {
-        const result = await discoverPermissions();
-        if (!cancelled) setDiscovery(result);
-      } catch (error) {
-        if (!cancelled) setDiscovery({ status: 'error', error });
-      }
+      const result = await discoverPermissions();
+      if (!cancelled) setDiscovery(result);
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (discovery.status === 'checking') return <StatusAlert>Checking permissions…</StatusAlert>;
-  if (discovery.status === 'unavailable') {
-    return <UnavailableAlert name="navigator.permissions.query()" />;
-  }
-  if (discovery.status === 'error') {
-    return <StatusAlert severity="error">Permission discovery failed. {String(discovery.error)}</StatusAlert>;
-  }
-
-  const { supported, rejected } = discovery;
+  if (!discovery) return <StatusAlert>Checking permissions…</StatusAlert>;
+  const { supported, failed, policyFailures } = discovery;
+  const renderPermission = ({ name, attempt }: DiscoveredPermission) => (
+    <PermissionPanel key={name} id={`${pathname}#${name}`} name={name} initialQuery={attempt} />
+  );
 
   return (
     <Stack gap={4}>
-      {supported.length === 0 && <StatusAlert severity="error">All permission queries failed.</StatusAlert>}
-      {supported.map(({ name, query }) => (
-        <PermissionPanel key={name} id={`${pathname}#${name}`} name={name} initialQuery={query} />
-      ))}
-      {rejected.length > 0 && (
+      {policyFailures.map(({ api, error }) => (
         <ObjectViewerPanel
-          id={`${pathname}#rejected`}
-          collapsible
-          deferContentUntilOpen
-          heading={`Failed permission queries (${rejected.length})`}
-          resource={eager(() => Object.fromEntries(rejected))}
-          defaultIsExpanded={(_, path) => path.length === 0}
+          key={api}
+          id={`${pathname}#${api}`}
+          heading={<CallHeading receiver={`document.${api}`} method="features" />}
+          result={{ error }}
         />
+      ))}
+      {supported.map(renderPermission)}
+      {supported.length === 0 ? failed.map(renderPermission) : failed.length > 0 && (
+        <Panel
+          collapsible
+          heading={`Failed permission queries (${failed.length})`}
+          onToggle={(event) => {
+            if (event.currentTarget.hasAttribute('open')) setShowFailures(true);
+          }}
+        >
+          {showFailures && <Stack gap={2}>{failed.map(renderPermission)}</Stack>}
+        </Panel>
       )}
     </Stack>
   );

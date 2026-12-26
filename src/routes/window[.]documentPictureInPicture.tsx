@@ -1,6 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useSyncExternalStore, type FC } from 'react';
+import { useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -24,30 +24,39 @@ export const Route = createFileRoute('/window.documentPictureInPicture')({
   component: RouteComponent,
 });
 
-function subscribeToPictureInPictureWindow(notify: () => void) {
-  const api = window.documentPictureInPicture;
-  let pipWindow: Window | null | undefined;
-
-  function observeWindow() {
-    pipWindow?.removeEventListener('pagehide', notify);
-    pipWindow = getPictureInPictureWindow();
-    if (pipWindow) {
-      rememberPictureInPictureWindow(pipWindow);
-      pipWindow.addEventListener('pagehide', notify);
-    }
-  }
-
-  const onEnter = () => {
-    observeWindow();
-    notify();
-  };
-
-  observeWindow();
-  api?.addEventListener('enter', onEnter);
-  return () => {
-    api?.removeEventListener('enter', onEnter);
-    pipWindow?.removeEventListener('pagehide', notify);
-  };
+function usePictureInPicture() {
+  const [pipWindow, setPipWindow] = useState<Window | null>();
+  const resource = useMemo(() => eager(() => window.documentPictureInPicture, {
+    subscribeToValue: (api, { refresh }) => {
+      let detachWindow: (() => void) | undefined;
+      const observeWindow = () => {
+        detachWindow?.();
+        const current = getPictureInPictureWindow();
+        setPipWindow(current);
+        if (!current) return;
+        rememberPictureInPictureWindow(current);
+        const resize = listen(current, refresh, 'resize');
+        const hide = listen(current, () => {
+          setPipWindow(null);
+          refresh();
+        }, 'pagehide');
+        detachWindow = () => {
+          resize();
+          hide();
+        };
+      };
+      observeWindow();
+      const unsubscribe = listen(api, () => {
+        observeWindow();
+        refresh();
+      }, 'enter');
+      return () => {
+        unsubscribe();
+        detachWindow?.();
+      };
+    },
+  }), []);
+  return { pipWindow, resource };
 }
 
 type RequestWindowPanelProps = {
@@ -98,7 +107,7 @@ const RequestWindowPanel: FC<RequestWindowPanelProps> = ({ pathname, pipWindow }
 
 function RouteComponent() {
   const { pathname } = useLocation();
-  const pipWindow = useSyncExternalStore(subscribeToPictureInPictureWindow, getPictureInPictureWindow, () => undefined);
+  const { pipWindow, resource } = usePictureInPicture();
 
   return (
     <Stack gap={4}>
@@ -106,9 +115,7 @@ function RouteComponent() {
         id={`${pathname}#api`}
         heading={<CodeHeading code="window.documentPictureInPicture" />}
         name="window.documentPictureInPicture"
-        resource={eager(() => window.documentPictureInPicture, {
-          subscribe: ({ refresh }) => listen(pipWindow, refresh, 'resize'),
-        })}
+        resource={resource}
         defaultIsExpanded={(_, path) => path.length === 0}
       />
 

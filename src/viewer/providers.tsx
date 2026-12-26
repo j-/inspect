@@ -12,7 +12,7 @@ import type {
   PathCommentFunction,
   ViewerPathStep,
 } from './types';
-import { getStorageNS, renderSymbolKey } from './utils';
+import { renderSymbolKey } from './utils';
 
 export type ViewerContextType = {
   id: string;
@@ -53,17 +53,16 @@ export const useGetThisObject = () => useViewerContext().thisObject;
 export const useIsCollapsed = () => {
   const { id, thisPath, thisObject, defaultIsExpanded } = useViewerContext();
 
-  const storage = useMemo(() => {
-    return getStorageNS(
-      window.sessionStorage,
-      window.location.origin,
-      id,
-      ...thisPath.map(({ key }) => typeof key === 'symbol' ? `[${renderSymbolKey(key)}]` : String(key)),
-    );
-  }, [id, thisPath]);
+  const key = useMemo(() => [
+    window.location.origin,
+    id,
+    ...thisPath.map(({ key }) => typeof key === 'symbol' ? `[${renderSymbolKey(key)}]` : String(key)),
+    'collapsed',
+  ].join(':'), [id, thisPath]);
 
-  return useStorageState<boolean | null>('collapsed', {
-    storage,
+  // Let the hook fall back to memory if the sessionStorage getter throws.
+  return useStorageState<boolean | null>(key, {
+    storage: 'session',
     defaultValue: defaultIsExpanded
       ? !defaultIsExpanded(thisObject, thisPath)
       : typeof thisPath.at(-1)?.key === 'symbol',

@@ -71,6 +71,37 @@ it('queries each descriptor once in Strict Mode and keeps the discovered status 
   expect(remove).toHaveBeenCalledWith('change', expect.any(Function));
 });
 
+it('shows the native query error when the Permissions API is absent and supports retry', async () => {
+  vi.stubGlobal('navigator', {});
+  const Permissions = PermissionsRoute.options.component!;
+  await act(async () => { render(<Permissions />); });
+  const camera = Array.from(document.querySelectorAll('summary')).find((node) => node.textContent?.includes('"camera"'));
+  expect(camera?.querySelector('code')?.textContent).toBe('navigator.permissions.query({ name: "camera" })');
+  fireEvent.click(camera!);
+  expect((await screen.findByRole('alert')).textContent).toContain('TypeError:');
+  const query = vi.fn().mockResolvedValue(permissionStatus('granted'));
+  vi.stubGlobal('navigator', { permissions: { query } });
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Re-evaluate' })); });
+  expect(query).toHaveBeenCalledExactlyOnceWith({ name: 'camera' });
+  expect(screen.getByTitle('Permission granted')).toBeTruthy();
+});
+
+it('continues querying permissions if one policy getter throws', async ({ onTestFinished }) => {
+  Object.defineProperty(document, 'featurePolicy', {
+    configurable: true,
+    get() { throw new TypeError('Policy access failed'); },
+  });
+  onTestFinished(() => { Reflect.deleteProperty(document, 'featurePolicy'); });
+  const query = vi.fn(({ name }: PermissionDescriptor) => name === 'camera'
+    ? Promise.resolve(permissionStatus('denied'))
+    : Promise.reject(new TypeError('Unknown descriptor')));
+  vi.stubGlobal('navigator', { permissions: { query } });
+  const Permissions = PermissionsRoute.options.component!;
+  await act(async () => { render(<Permissions />); });
+  expect(screen.getByRole('alert').textContent).toBe('TypeError: Policy access failed');
+  expect(screen.getByTitle('Permission denied')).toBeTruthy();
+});
+
 it('refreshes the permission icon and inspected status without repeating the query', async () => {
   const first = permissionStatus('prompt');
   const second = permissionStatus('denied');

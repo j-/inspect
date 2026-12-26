@@ -1,10 +1,9 @@
 import Stack from '@mui/material/Stack';
-import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
-import { useEffect, useMemo, useState, type FC } from 'react';
+import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { UnavailableAlert, WaitingForEventAlert } from '#/components/StatusAlert';
-import { eager, listen } from '#/resource';
+import { WaitingForEventAlert } from '#/components/StatusAlert';
+import { useChangeEvent } from '#/components/useChangeEvent';
 
 export const Route = createFileRoute('/navigator.devicePosture')({
   component: RouteComponent,
@@ -13,12 +12,10 @@ export const Route = createFileRoute('/navigator.devicePosture')({
 type DevicePostureNavigator = Navigator & { readonly devicePosture?: EventTarget };
 
 const getDevicePosture = () => (navigator as DevicePostureNavigator).devicePosture;
-const postureResource = eager(getDevicePosture, {
-  subscribeToValue: (posture, { refresh }) => listen(posture, refresh, 'change'),
-});
 
 function RouteComponent() {
   const { pathname } = useLocation();
+  const { resource, changeResource, listening } = useChangeEvent(getDevicePosture);
 
   return (
     <Stack gap={4}>
@@ -26,40 +23,18 @@ function RouteComponent() {
         id={pathname}
         heading={<CodeHeading code="navigator.devicePosture" />}
         name="navigator.devicePosture"
-        resource={postureResource}
+        resource={resource}
       />
-      <ClientOnly><DevicePostureChanges id={pathname} /></ClientOnly>
+      {listening && !changeResource && <WaitingForEventAlert events={['change']} />}
+      {changeResource && (
+        <ObjectViewerPanel
+          id={`${pathname}#change`}
+          heading={<CodeHeading code="navigator.devicePosture">{' '}<CodeFragment code={'"change"'} /> event</CodeHeading>}
+          name="event"
+          resource={changeResource}
+          defaultIsExpanded={(_, path) => path.length === 0}
+        />
+      )}
     </Stack>
   );
 }
-
-type DevicePostureChangesProps = { id: string };
-
-const DevicePostureChanges: FC<DevicePostureChangesProps> = ({ id }) => {
-  const posture = getDevicePosture();
-  const [lastChange, setLastChange] = useState<Event>();
-  const changeResource = useMemo(() => lastChange && eager(() => lastChange), [lastChange]);
-
-  useEffect(() => {
-    posture?.addEventListener('change', setLastChange);
-    return () => posture?.removeEventListener('change', setLastChange);
-  }, [posture]);
-
-  if (!posture) {
-    return <UnavailableAlert name="navigator.devicePosture" />;
-  }
-
-  if (!changeResource) {
-    return <WaitingForEventAlert events={['change']} />;
-  }
-
-  return (
-    <ObjectViewerPanel
-      id={`${id}#change`}
-      heading={<CodeHeading code="navigator.devicePosture">{' '}<CodeFragment code={'"change"'} /> event</CodeHeading>}
-      name="event"
-      resource={changeResource}
-      defaultIsExpanded={(_, path) => path.length === 0}
-    />
-  );
-};

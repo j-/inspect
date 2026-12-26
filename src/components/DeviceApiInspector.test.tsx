@@ -14,6 +14,32 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('keeps every Bluetooth call and its independent permission query when Bluetooth is missing', async () => {
+  const query = vi.fn().mockResolvedValue(Object.assign(new EventTarget(), { state: 'prompt' }));
+  vi.stubGlobal('navigator', { permissions: { query } });
+  await act(async () => { render(<DeviceApiInspector api="bluetooth" />); });
+
+  expect(query).toHaveBeenCalledExactlyOnceWith({ name: 'bluetooth' });
+  expect(screen.getByTitle('Permission prompt')).toBeTruthy();
+  expect(screen.getByText('undefined')).toBeTruthy();
+  const errors = () => screen.getAllByRole('alert').map((node) => node.textContent);
+  expect(errors()).toEqual([expect.stringContaining('getAvailability'), expect.stringContaining('getDevices')]);
+  fireEvent.click(screen.getByText('requestDevice()', { selector: 'button' }));
+  expect(errors().at(-1)).toContain('requestDevice');
+});
+
+it('isolates a throwing USB getter and keeps device requests manual', async () => {
+  const query = vi.fn().mockRejectedValue(new TypeError('Unsupported permission'));
+  const read = vi.fn(() => { throw new DOMException('USB blocked', 'SecurityError'); });
+  vi.stubGlobal('navigator', Object.defineProperty({ permissions: { query } }, 'usb', { get: read }));
+  await act(async () => { render(<DeviceApiInspector api="usb" />); });
+  expect(screen.getByTitle('Permission query failed')).toBeTruthy();
+  expect(read).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByText('requestDevice()', { selector: 'button' }));
+  expect(read).toHaveBeenCalledTimes(3);
+  expect(screen.getAllByRole('alert').map((node) => node.textContent)).toEqual(Array(3).fill('SecurityError: USB blocked'));
+});
+
 it('keeps the device request heading and result in sync with the JSON input', async () => {
   const requestDevice = vi.fn().mockResolvedValue('old result');
   const hid = Object.assign(new EventTarget(), { getDevices: vi.fn().mockResolvedValue([]), requestDevice });
@@ -56,7 +82,7 @@ it('reads the live Bluetooth methods again on changes and user actions', async (
 });
 
 it.each(['bluetooth', 'hid', 'usb'] as const)('preserves navigator.%s.getDevices in errors and retries on events', async (api) => {
-  const target = new EventTarget();
+  const target = Object.assign(new EventTarget(), { getAvailability: vi.fn().mockResolvedValue(true) });
   const query = vi.fn().mockResolvedValue(Object.assign(new EventTarget(), { state: 'prompt' }));
   vi.stubGlobal('navigator', { [api]: target, permissions: { query } });
   await act(async () => { render(<DeviceApiInspector api={api} />); });
@@ -74,5 +100,5 @@ it.each(['bluetooth', 'hid', 'usb'] as const)('preserves navigator.%s.getDevices
     target.dispatchEvent(new Event(api === 'bluetooth' ? 'availabilitychanged' : 'connect'));
   });
   expect(screen.queryByRole('alert')).toBeNull();
-  expect(screen.getByText('Promise(fulfilled):')).toBeTruthy();
+  expect(document.body.textContent).toContain('"device"');
 });

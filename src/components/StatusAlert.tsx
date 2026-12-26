@@ -24,12 +24,6 @@ export const StatusAlert: FC<StatusAlertProps> = ({ children, icon, severity = '
   </Alert>
 );
 
-type UnavailableAlertProps = { name: string };
-
-export const UnavailableAlert: FC<UnavailableAlertProps> = ({ name }) => (
-  <StatusAlert severity="warning"><code>{name}</code> is unavailable.</StatusAlert>
-);
-
 type WaitingForEventAlertProps = { events: readonly string[] };
 
 export const WaitingForEventAlert: FC<WaitingForEventAlertProps> = ({ events }) => (

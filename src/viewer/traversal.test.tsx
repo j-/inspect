@@ -10,6 +10,14 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+it('keeps inspecting objects when the sessionStorage getter throws', () => {
+  vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+    throw new DOMException('Storage access denied', 'SecurityError');
+  });
+  render(<Viewer id="blocked-storage" object={{ nested: { example: 42 } }} />);
+  expect(screen.getByText('42')).toBeTruthy();
+});
+
 it('uses a single array read for the comment, the displayed value and all descendants', () => {
   let reads = 0;
   const array = Object.defineProperty([], 0, {

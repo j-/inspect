@@ -21,6 +21,10 @@ in the user agent as accurately as possible.
 - Give read-only calls a regular `ObjectViewerPanel` even when the API or method
   is absent. Evaluate the displayed call and show the native return value,
   including `null` or `undefined`, or the browser error.
+- Keep interactive calls available for manual evaluation even when support is
+  missing. Read browser properties inside the evaluation so a throwing getter
+  only affects its own panel. Show the native outcome instead of an
+  availability warning.
 - Expose API availability, permission states, and browser errors.
 - Reuse `PermissionPanel` for `navigator.permissions.query()` inspections.
   Verify descriptor support in the browser separately from API and Permissions

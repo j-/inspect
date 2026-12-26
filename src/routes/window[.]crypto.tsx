@@ -1,13 +1,12 @@
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
+import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import type { ActionSectionProps } from '#/components/ActionSection';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { UnavailableAlert } from '#/components/StatusAlert';
 import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/window.crypto')({
@@ -18,51 +17,30 @@ const cryptoResource = eager(() => window.crypto);
 const randomUUIDResource = lazy(() => window.crypto.randomUUID(), { label: 'window.crypto.randomUUID()' });
 const byteLengths = [8, 16, 32, 64];
 const algorithms = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
-const { toHex: nativeToHex, toBase64: nativeToBase64 } = Uint8Array.prototype as Uint8Array & {
-  toHex?: () => string;
-  toBase64?: () => string;
-};
-
-type ByteSource = ArrayBuffer | Uint8Array;
-
-const getBytes = (result: ByteSource) => result instanceof Uint8Array ? result : new Uint8Array(result);
-
-const toHexString = (result: ByteSource) => {
-  const bytes = getBytes(result);
-  return typeof nativeToHex === 'function'
-    ? nativeToHex.call(bytes)
-    : Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-};
-
-const toBase64String = (result: ByteSource) => {
-  const bytes = getBytes(result);
-  return typeof nativeToBase64 === 'function'
-    ? nativeToBase64.call(bytes)
-    : window.btoa(String.fromCharCode(...bytes));
-};
-
-const createEncodingActions = (receiver: string): ActionSectionProps[] => [
+const randomValuesActions: ActionSectionProps[] = [
   {
-    buttonProps: {
-      children: <code>{typeof nativeToHex === 'function' ? `${receiver}.toHex()` : 'toHexString(result)'}</code>,
-    },
-    resource: (result) => eager(() => toHexString(result as ByteSource)),
+    buttonProps: { children: <CallHeading code="result.toHex()" /> },
+    resource: (result) => eager(() => (result as Uint8Array).toHex()),
   },
   {
-    buttonProps: {
-      children: <code>{typeof nativeToBase64 === 'function' ? `${receiver}.toBase64()` : 'toBase64String(result)'}</code>,
-    },
-    resource: (result) => eager(() => toBase64String(result as ByteSource)),
+    buttonProps: { children: <CallHeading code="result.toBase64()" /> },
+    resource: (result) => eager(() => (result as Uint8Array).toBase64()),
   },
 ];
 
-const randomValuesActions = createEncodingActions('result');
 const digestActions: ActionSectionProps[] = [
   {
-    buttonProps: { children: <code>new Uint8Array(result)</code> },
+    buttonProps: { children: <CallHeading code="new Uint8Array(result)" /> },
     resource: (result) => eager(() => new Uint8Array(result as ArrayBuffer)),
   },
-  ...createEncodingActions('new Uint8Array(result)'),
+  {
+    buttonProps: { children: <CallHeading code="new Uint8Array(result).toHex()" /> },
+    resource: (result) => eager(() => new Uint8Array(result as ArrayBuffer).toHex()),
+  },
+  {
+    buttonProps: { children: <CallHeading code="new Uint8Array(result).toBase64()" /> },
+    resource: (result) => eager(() => new Uint8Array(result as ArrayBuffer).toBase64()),
+  },
 ];
 
 function RouteComponent() {
@@ -71,37 +49,19 @@ function RouteComponent() {
   return (
     <Stack gap={4}>
       <ObjectViewerPanel id={pathname} heading={<CodeHeading code="window.crypto" />} name="window.crypto" resource={cryptoResource} />
-      <ClientOnly><CryptoActions id={pathname} /></ClientOnly>
+      <ObjectViewerPanel
+        id={`${pathname}#randomUUID`}
+        heading={<CallHeading code="window.crypto.randomUUID()" />}
+        resource={randomUUIDResource}
+      />
+      <RandomValuesPanel id={`${pathname}#getRandomValues`} />
+      <DigestPanel id={`${pathname}#digest`} />
     </Stack>
   );
 }
 
 type CryptoPanelProps = {
   id: string;
-};
-
-const CryptoActions: FC<CryptoPanelProps> = ({ id }) => {
-  const crypto = window.crypto;
-
-  if (!crypto) return <UnavailableAlert name="window.crypto" />;
-
-  return (
-    <>
-      {typeof crypto.randomUUID === 'function' ? (
-        <ObjectViewerPanel
-          id={`${id}#randomUUID`}
-          heading={<CallHeading code="window.crypto.randomUUID()" />}
-          resource={randomUUIDResource}
-        />
-      ) : <UnavailableAlert name="window.crypto.randomUUID()" />}
-      {typeof crypto.getRandomValues === 'function' ? (
-        <RandomValuesPanel id={`${id}#getRandomValues`} />
-      ) : <UnavailableAlert name="window.crypto.getRandomValues()" />}
-      {typeof crypto.subtle?.digest === 'function' ? (
-        <DigestPanel id={`${id}#digest`} />
-      ) : <UnavailableAlert name="window.crypto.subtle.digest()" />}
-    </>
-  );
 };
 
 const RandomValuesPanel: FC<CryptoPanelProps> = ({ id }) => {

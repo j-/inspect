@@ -2,21 +2,22 @@ import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
+import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { CallArgument } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading, syntaxColors } from '#/components/CodeHeading';
+import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
 import { PanelResult } from '#/components/PanelResult';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { createOptionSelect, NumberOptionField } from '#/components/RequestOptionField';
 import { SensorInspector } from '#/components/SensorInspector';
-import { StatusAlert, UnavailableAlert } from '#/components/StatusAlert';
+import { StatusAlert } from '#/components/StatusAlert';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { useResourceEvaluation } from '#/components/useResourceEvaluation';
-import { lazy } from '#/resource';
-import { createSensor, hasSensorConstructor, sensorNames, sensors, type SensorInstance, type SensorName, type SensorOptions } from '#/sensors';
+import { eager, lazy } from '#/resource';
+import { createSensor, sensorNames, sensors, type SensorInstance, type SensorName, type SensorOptions } from '#/sensors';
 import { codeTypography } from '#/theme';
 
 export const Route = createFileRoute('/sensors')({
@@ -24,10 +25,6 @@ export const Route = createFileRoute('/sensors')({
 });
 
 function RouteComponent() {
-  return <ClientOnly><Sensors /></ClientOnly>;
-}
-
-const Sensors: FC = () => {
   const { pathname } = useLocation();
   const [name, setName] = useState<SensorName>('Accelerometer');
 
@@ -44,9 +41,8 @@ const Sensors: FC = () => {
         sx={{ alignSelf: 'start', width: '20rem', maxWidth: '100%' }}
       >
         {sensorNames.map((name) => (
-          <MenuItem key={name} value={name} sx={{ gap: 1, flexWrap: 'wrap' }}>
+          <MenuItem key={name} value={name}>
             <code>{name}</code>
-            {!hasSensorConstructor(name) && <small>Unavailable</small>}
           </MenuItem>
         ))}
       </TextField>
@@ -57,10 +53,17 @@ const Sensors: FC = () => {
         ))}
       </Stack>
 
+      <ObjectViewerPanel
+        key={`${name}-constructor`}
+        id={`${pathname}#${name}-constructor`}
+        heading={<CodeHeading code={['window.', [name, 'property']]} />}
+        name={`window.${name}`}
+        resource={eager(() => Reflect.get(window, name))}
+      />
       <SensorOptionsPanel key={name} id={pathname + '#' + name} name={name} />
     </Stack>
   );
-};
+}
 
 const ReferenceFrameField = createOptionSelect(['device', 'screen'] as const);
 
@@ -145,12 +148,12 @@ const SensorConstructorPanel: FC<SensorConstructorPanelProps> = ({ id, name, opt
         {state.status === 'error' && <PanelResult id={id} state={state} />}
       </Panel>
 
-      {state.status === 'idle' && (hasSensorConstructor(name) ? (
+      {state.status === 'idle' && (
         <StatusAlert>
           Create the sensor, then call <code>sensor.start()</code> to request readings.
           Use <code>sensor.stop()</code> to stop them. The optional <code>frequency</code> is in Hz.
         </StatusAlert>
-      ) : <UnavailableAlert name={`window.${name}`} />)}
+      )}
 
       {state.status === 'success' && (
         <SensorInspector key={viewerKey} id={id} name={name} sensor={state.value as SensorInstance} />

@@ -30,12 +30,20 @@ it('only shows the clipboardchange prompt while the event log is empty', async (
   expect(screen.getByRole('status').textContent).toBe('Waiting for a clipboardchange event.');
 });
 
-it('reports an unavailable handler when the clipboard alone is supported', async () => {
+it('shows the native false result without waiting when only the clipboard is supported', async () => {
   vi.stubGlobal('navigator', { clipboard: new EventTarget() });
   await act(async () => { render(<ClipboardChanges />); });
 
   expect(screen.getByText('false')).toBeTruthy();
-  expect(screen.getByRole('status').textContent).toBe('navigator.clipboard.onclipboardchange is unavailable.');
+  expect(screen.queryByRole('status')).toBeNull();
+});
+
+it('shows the native membership test error if the clipboard is missing', async () => {
+  vi.stubGlobal('navigator', {});
+  await act(async () => { render(<ClipboardChanges />); });
+  expect(document.body.textContent).toContain('\'onclipboardchange\' in navigator.clipboard');
+  expect(screen.getByRole('alert').textContent).toContain('TypeError:');
+  expect(screen.queryByRole('status')).toBeNull();
 });
 
 it('only inspects a previous clipboard event again on explicit re-evaluation', async () => {

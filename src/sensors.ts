@@ -56,8 +56,6 @@ export const sensors = {
 export type SensorName = keyof typeof sensors;
 export const sensorNames = Object.keys(sensors) as SensorName[];
 
-export const hasSensorConstructor = (name: SensorName) => typeof Reflect.get(window, name) === 'function';
-
 // Resolve the global only on evaluation. A missing identifier throws a native
 // ReferenceError, whereas constructing a missing window property throws a TypeError.
 export const createSensor = (name: SensorName, ...args: [options?: SensorOptions]): SensorInstance => {
