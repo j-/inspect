@@ -1,6 +1,7 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
+import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -132,10 +133,10 @@ const DetectorInspector: FC<DetectorInspectorProps> = ({ id, detector }) => {
   return (
     <Stack gap={2}>
       <Stack gap={1}>
-        <Stack direction="row" gap={1} flexWrap="wrap">
+        <ArgumentFields>
           <NumberOptionField {...field('threshold')} />
           <SignalField {...field('signal')} />
-        </Stack>
+        </ArgumentFields>
         <ObjectViewerPanel
           key={revision}
           id={id + '#start'}

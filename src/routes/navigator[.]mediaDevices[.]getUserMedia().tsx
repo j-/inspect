@@ -1,32 +1,35 @@
 import Button from '@mui/material/Button';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import { ThemeProvider } from '@mui/material/styles';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
+import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
-import { MediaConstraintsBuilder, parseMediaConstraints, type MediaOption } from '#/components/MediaConstraintsBuilder';
+import { parseJsonObject } from '#/components/JsonArgumentField';
+import { MediaConstraintsBuilder, type MediaOption } from '#/components/MediaConstraintsBuilder';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { createArgumentSelect } from '#/components/RequestOptionField';
+import { useRequestOptions } from '#/components/useRequestOptions';
 import { lazy, listen, poll, type Resource } from '#/resource';
-import { codeTheme, codeTypography } from '#/theme';
-import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
-import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
 import { onPromiseSettled } from '#/viewer/observePromise';
 
-type MediaOptionValue = 'undefined' | 'false' | 'true' | 'custom';
+const MediaOptionSelect = createArgumentSelect(
+  [undefined, false, true, 'custom'] as const,
+  (value) => value === 'custom' ? 'Custom…' : <CallArgument value={value} />,
+);
+
 type MediaOptions = Partial<Record<MediaOption, boolean | Record<string, unknown>>>;
 
 const RouteComponent: FC = () => {
   const { pathname } = useLocation();
-  const [audio, setAudio] = useState<MediaOptionValue>('undefined');
-  const [video, setVideo] = useState<MediaOptionValue>('undefined');
+  const { field, revision } = useRequestOptions<Record<MediaOption, boolean | 'custom'>>(pathname);
+  const audio = field('audio');
+  const video = field('video');
   const [audioJson, setAudioJson] = useState('{}');
   const [videoJson, setVideoJson] = useState('{}');
-  const audioConstraints = parseMediaConstraints(audioJson);
-  const videoConstraints = parseMediaConstraints(videoJson);
-  const audioValue = audio === 'custom' ? audioConstraints : audio === 'undefined' ? undefined : audio === 'true';
-  const videoValue = video === 'custom' ? videoConstraints : video === 'undefined' ? undefined : video === 'true';
+  const audioConstraints = parseJsonObject(audioJson) ?? null;
+  const videoConstraints = parseJsonObject(videoJson) ?? null;
+  const audioValue = audio.value === 'custom' ? audioConstraints : audio.value;
+  const videoValue = video.value === 'custom' ? videoConstraints : video.value;
   const options: MediaOptions | null = audioValue === null || videoValue === null ? null : {
     ...(audioValue === undefined ? {} : { audio: audioValue }),
     ...(videoValue === undefined ? {} : { video: videoValue }),
@@ -34,17 +37,17 @@ const RouteComponent: FC = () => {
 
   return (
     <Stack gap={1}>
-      <Stack direction="row" gap={1} flexWrap="wrap">
-        <MediaOptionSelect id={pathname} name="audio" value={audio} onChange={setAudio} />
-        <MediaOptionSelect id={pathname} name="video" value={video} onChange={setVideo} />
-      </Stack>
-      {audio === 'custom' && (
+      <ArgumentFields>
+        <MediaOptionSelect {...audio} />
+        <MediaOptionSelect {...video} />
+      </ArgumentFields>
+      {audio.value === 'custom' && (
         <MediaConstraintsBuilder track="audio" json={audioJson} constraints={audioConstraints} onChange={setAudioJson} />
       )}
-      {video === 'custom' && (
+      {video.value === 'custom' && (
         <MediaConstraintsBuilder track="video" json={videoJson} constraints={videoConstraints} onChange={setVideoJson} />
       )}
-      <MediaRequestPanel key={JSON.stringify([audio, video, audioJson, videoJson])} id={pathname} options={options} />
+      <MediaRequestPanel key={JSON.stringify([revision, audioJson, videoJson])} id={pathname} options={options} />
     </Stack>
   );
 };
@@ -52,45 +55,6 @@ const RouteComponent: FC = () => {
 export const Route = createFileRoute('/navigator.mediaDevices.getUserMedia()')({
   component: RouteComponent,
 });
-
-type MediaOptionSelectProps = {
-  id: string;
-  name: MediaOption;
-  value: MediaOptionValue;
-  onChange: (value: MediaOptionValue) => void;
-};
-
-const MediaOptionSelect: FC<MediaOptionSelectProps> = ({ id, name, value, onChange }) => (
-  <ThemeProvider theme={codeTheme}>
-    <TextField
-      id={`${id}/${name}`}
-      select
-      size="small"
-      label={<code>{name}</code>}
-      value={value}
-      onChange={(event) => onChange(event.target.value as MediaOptionValue)}
-      sx={(theme) => ({
-        ...codeTypography,
-        fontSize: theme.typography.body1.fontSize,
-        width: 'calc(9ch + 48px)',
-        flexShrink: 0,
-        '& .MuiSelect-select': { py: 0.5 },
-        ...(value === 'undefined' && {
-          '& .MuiSelect-select .MuiTypography-root': { color: 'text.secondary' },
-          '& .MuiInputLabel-root:not(.Mui-focused)': { color: 'text.secondary' },
-          '& .MuiOutlinedInput-root:not(:hover):not(.Mui-focused) .MuiOutlinedInput-notchedOutline': {
-            borderColor: 'divider',
-          },
-        }),
-      })}
-    >
-      <MenuItem value="undefined"><ObjectViewUndefined /></MenuItem>
-      <MenuItem value="false"><ObjectViewBoolean value={false} /></MenuItem>
-      <MenuItem value="true"><ObjectViewBoolean value={true} /></MenuItem>
-      <MenuItem value="custom">Custom…</MenuItem>
-    </TextField>
-  </ThemeProvider>
-);
 
 type MediaRequestPanelProps = {
   id: string;

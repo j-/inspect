@@ -1,12 +1,12 @@
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import type { ActionSectionProps } from '#/components/ActionSection';
+import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { createArgumentSelect } from '#/components/RequestOptionField';
 import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/window.crypto')({
@@ -15,8 +15,10 @@ export const Route = createFileRoute('/window.crypto')({
 
 const cryptoResource = eager(() => window.crypto);
 const randomUUIDResource = lazy(() => window.crypto.randomUUID(), { label: 'window.crypto.randomUUID()' });
-const byteLengths = [8, 16, 32, 64];
-const algorithms = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
+const byteLengths = [8, 16, 32, 64] as const;
+const algorithms = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'] as const;
+const LengthField = createArgumentSelect(byteLengths);
+const AlgorithmField = createArgumentSelect(algorithms);
 const randomValuesActions: ActionSectionProps[] = [
   {
     buttonProps: { children: <CallHeading code="result.toHex()" /> },
@@ -65,21 +67,11 @@ type CryptoPanelProps = {
 };
 
 const RandomValuesPanel: FC<CryptoPanelProps> = ({ id }) => {
-  const [byteLength, setByteLength] = useState(16);
+  const [byteLength, setByteLength] = useState<typeof byteLengths[number]>(16);
 
   return (
     <Stack gap={1} sx={{ overflowWrap: 'anywhere' }}>
-      <TextField
-        id={`${id}/length`}
-        label={<code>length</code>}
-        size="small"
-        select
-        value={byteLength}
-        onChange={(event) => setByteLength(Number(event.target.value))}
-        sx={{ alignSelf: 'start', minWidth: '10ch' }}
-      >
-        {byteLengths.map((length) => <MenuItem key={length} value={length}>{length}</MenuItem>)}
-      </TextField>
+      <LengthField id={`${id}/length`} label="length" value={byteLength} onChange={setByteLength} />
       <ObjectViewerPanel
         key={byteLength}
         id={id}
@@ -99,33 +91,15 @@ const RandomValuesPanel: FC<CryptoPanelProps> = ({ id }) => {
 };
 
 const DigestPanel: FC<CryptoPanelProps> = ({ id }) => {
-  const [algorithm, setAlgorithm] = useState('SHA-256');
+  const [algorithm, setAlgorithm] = useState<typeof algorithms[number]>('SHA-256');
   const [text, setText] = useState('');
 
   return (
     <Stack gap={1} sx={{ overflowWrap: 'anywhere' }}>
-      <Stack direction="row" gap={1} flexWrap="wrap" alignItems="start">
-        <TextField
-          id={`${id}/algorithm`}
-          label={<code>algorithm</code>}
-          size="small"
-          select
-          value={algorithm}
-          onChange={(event) => setAlgorithm(event.target.value)}
-          sx={{ minWidth: '14ch' }}
-        >
-          {algorithms.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
-        </TextField>
-        <TextField
-          id={`${id}/text`}
-          label={<code>text</code>}
-          size="small"
-          multiline
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          sx={{ flex: '1 1 20ch' }}
-        />
-      </Stack>
+      <ArgumentFields>
+        <AlgorithmField id={`${id}/algorithm`} label="algorithm" value={algorithm} onChange={setAlgorithm} />
+        <ArgumentField id={`${id}/text`} label="text" multiline value={text} onChange={setText} />
+      </ArgumentFields>
       <ObjectViewerPanel
         key={JSON.stringify([algorithm, text])}
         id={id}

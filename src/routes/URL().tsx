@@ -1,7 +1,7 @@
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
+import { ArgumentField } from '#/components/ArgumentField';
 import { CallArgument } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -28,17 +28,7 @@ const URLPanel: FC<{ id: string }> = ({ id }) => {
 
   return (
     <Stack gap={1} sx={{ overflowWrap: 'anywhere' }}>
-      <Stack direction="row" gap={1} flexWrap="wrap" alignItems="start">
-        <TextField
-          id={`${id}/text`}
-          label={<code>text</code>}
-          size="small"
-          multiline
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          sx={{ flex: '1 1 20ch' }}
-        />
-      </Stack>
+      <ArgumentField id={`${id}/text`} label="text" multiline value={value} onChange={setValue} />
 
       <ObjectViewerPanel
         id={id}

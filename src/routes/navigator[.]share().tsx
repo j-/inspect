@@ -1,13 +1,12 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useState, type FC } from 'react';
+import type { FC } from 'react';
+import { ArgumentCheckbox, ArgumentFields, OptionalTextField, type FieldProps } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { useRequestOptions } from '#/components/useRequestOptions';
 import { lazy } from '#/resource';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
@@ -26,39 +25,26 @@ const textFields = ['title', 'text', 'url'] as const;
 
 const RouteComponent: FC = () => {
   const { pathname } = useLocation();
-  const [data, setData] = useState<ShareData>({});
-  const [revision, setRevision] = useState(0);
-  const hasData = Object.keys(data).length > 0;
-
-  const setField = <Key extends keyof ShareData,>(name: Key, value: ShareData[Key]) => {
-    setData((current) => {
-      const next = { ...current };
-      if (value === undefined) delete next[name];
-      else next[name] = value;
-      return next;
-    });
-    setRevision((current) => current + 1);
-  };
+  const { options: data, field, revision } = useRequestOptions<ShareData>(pathname);
 
   const evaluate = (method: ShareMethod) => {
-    if (method === 'canShare') return hasData ? navigator.canShare(data) : navigator.canShare();
-    return hasData ? navigator.share(data) : navigator.share();
+    if (method === 'canShare') return data ? navigator.canShare(data) : navigator.canShare();
+    return data ? navigator.share(data) : navigator.share();
   };
 
   return (
     <Stack gap={2}>
-      <Stack direction="row" gap={2} flexWrap="wrap" alignItems="start">
+      <ArgumentFields>
         {textFields.map((name) => (
-          <ShareTextField
+          <OptionalTextField
             key={name}
-            id={pathname}
-            name={name}
-            value={data[name]}
-            onChange={(value) => setField(name, value)}
+            {...field(name)}
+            initialValue={textExamples[name]}
+            multiline={name === 'text'}
           />
         ))}
-        <ShareFilesField files={data.files} onChange={(files) => setField('files', files)} />
-      </Stack>
+        <ShareFilesField {...field('files')} />
+      </ArgumentFields>
 
       {shareMethods.map((method) => (
         <ObjectViewerPanel
@@ -76,54 +62,13 @@ export const Route = createFileRoute('/navigator.share()')({
   component: RouteComponent,
 });
 
-type ShareTextFieldProps = {
-  id: string;
-  name: ShareTextFieldName;
-  value: string | undefined;
-  onChange: (value: string | undefined) => void;
-};
-
-const ShareTextField: FC<ShareTextFieldProps> = ({ id, name, value, onChange }) => (
-  <Stack sx={{ flex: '1 1 16ch', minWidth: 0 }}>
-    <FormControlLabel
-      control={
-        <Checkbox
-          size="small"
-          checked={value !== undefined}
-          onChange={(_, checked) => onChange(checked ? textExamples[name] : undefined)}
-        />
-      }
-      label={<code>{name}</code>}
-    />
-    {value !== undefined && (
-      <TextField
-        id={`${id}/${name}`}
-        size="small"
-        multiline={name === 'text'}
-        label={<code>{name}</code>}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    )}
-  </Stack>
-);
-
-type ShareFilesFieldProps = {
-  files: File[] | undefined;
-  onChange: (files: File[] | undefined) => void;
-};
-
-const ShareFilesField: FC<ShareFilesFieldProps> = ({ files, onChange }) => (
+const ShareFilesField: FC<FieldProps<File[] | undefined>> = ({ id, label, value: files, onChange }) => (
   <Stack gap={0.5} sx={{ flex: '1 1 24ch', minWidth: 0 }}>
-    <FormControlLabel
-      control={
-        <Checkbox
-          size="small"
-          checked={files !== undefined}
-          onChange={(_, checked) => onChange(checked ? [] : undefined)}
-        />
-      }
-      label={<code>files</code>}
+    <ArgumentCheckbox
+      id={id}
+      label={label}
+      value={files !== undefined}
+      onChange={(checked) => onChange(checked ? [] : undefined)}
     />
     {files && (
       <>
@@ -173,12 +118,12 @@ const ShareFilesField: FC<ShareFilesFieldProps> = ({ files, onChange }) => (
 
 type ShareHeadingProps = {
   method: ShareMethod;
-  data: ShareData;
+  data?: ShareData;
 };
 
 const ShareHeading: FC<ShareHeadingProps> = ({ method, data }) => (
   <CallHeading receiver="navigator" method={method}>
-    {Object.keys(data).length === 0 ? null : (
+    {data && (
       <>
         {'{\n'}
         {textFields.map((name) => {

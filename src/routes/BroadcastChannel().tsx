@@ -1,12 +1,13 @@
 import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useRef, useState, type FC } from 'react';
 import { AppLink } from '#/components/AppLink';
+import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
+import { JsonArgumentField, parseJson } from '#/components/JsonArgumentField';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
@@ -14,7 +15,6 @@ import { PanelResult } from '#/components/PanelResult';
 import { StatusAlert, WaitingForEventAlert } from '#/components/StatusAlert';
 import { useResourceEvaluation } from '#/components/useResourceEvaluation';
 import { eager, lazy, listen } from '#/resource';
-import { codeTypography } from '#/theme';
 
 export const Route = createFileRoute('/BroadcastChannel()')({
   component: RouteComponent,
@@ -58,13 +58,7 @@ const ChannelInspector: FC<ChannelProps> = ({ id, receiver }) => {
 
   return (
     <Stack component="section" aria-label={receiver} gap={1} minWidth={0}>
-      <TextField
-        label={<code>name</code>}
-        size="small"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        slotProps={{ htmlInput: { autoCapitalize: 'none', spellCheck: false, style: codeTypography } }}
-      />
+      <ArgumentField label="name" value={name} onChange={setName} />
       <Channel key={name} id={id} receiver={receiver} name={name} />
     </Stack>
   );
@@ -150,13 +144,11 @@ const parseMessage = (format: Format, input: string) => {
   switch (format) {
     case 'text':
       return { argument: <CallArgument value={input} />, value: () => input };
-    case 'json':
-      try {
-        const value: unknown = JSON.parse(input);
-        return { argument: <CallArgument value={value} />, value: () => value };
-      } catch {
-        return undefined;
-      }
+    case 'json': {
+      const value = parseJson(input);
+      if (value === undefined) return undefined;
+      return { argument: <CallArgument value={value} />, value: () => value };
+    }
     case 'date':
       return { argument: <CodeFragment code="new Date()" />, value: () => new Date() };
     case 'function':
@@ -173,34 +165,26 @@ const PostMessage: FC<PostMessageProps> = ({ id, receiver, channel }) => {
 
   return (
     <Stack gap={1}>
-      <Stack direction="row" gap={1} flexWrap="wrap">
-        <TextField
+      <ArgumentFields>
+        <ArgumentField
           select
           label="Format"
-          size="small"
+          characters={10}
           value={format}
-          onChange={(event) => setFormat(event.target.value as Format)}
-          sx={{ minWidth: '7rem' }}
+          onChange={(value) => setFormat(value as Format)}
         >
           <MenuItem value="text">Text</MenuItem>
           <MenuItem value="json">JSON</MenuItem>
           <MenuItem value="date"><code>new Date()</code></MenuItem>
           <MenuItem value="function"><code>{'() => {}'}</code></MenuItem>
-        </TextField>
-        {(format === 'text' || format === 'json') && (
-          <TextField
-            label={<code>message</code>}
-            size="small"
-            multiline
-            maxRows={8}
-            value={input}
-            error={!message}
-            helperText={!message && 'Enter a valid JSON value.'}
-            onChange={(event) => (format === 'json' ? setJson : setText)(event.target.value)}
-            sx={{ flex: '1 1 11rem', minWidth: 0, '& textarea': codeTypography }}
-          />
+        </ArgumentField>
+        {format === 'text' && (
+          <ArgumentField label="message" multiline maxRows={8} value={text} onChange={setText} />
         )}
-      </Stack>
+        {format === 'json' && (
+          <JsonArgumentField label="message" valid={message !== undefined} value={json} onChange={setJson} />
+        )}
+      </ArgumentFields>
       <ObjectViewerPanel
         key={format + '/' + input}
         id={id + '/postMessage'}

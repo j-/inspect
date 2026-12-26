@@ -1,6 +1,7 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
+import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -80,12 +81,12 @@ const RequestWindowPanel: FC<RequestWindowPanelProps> = ({ pathname, pipWindow }
 
   return (
     <Stack gap={2}>
-      <Stack direction="row" gap={1} flexWrap="wrap">
+      <ArgumentFields>
         <NumberOptionField {...field('width')} />
         <NumberOptionField {...field('height')} />
         <BooleanOptionField {...field('disallowReturnToOpener')} />
         <BooleanOptionField {...field('preferInitialWindowPlacement')} />
-      </Stack>
+      </ArgumentFields>
 
       <ObjectViewerPanel
         key={revision}

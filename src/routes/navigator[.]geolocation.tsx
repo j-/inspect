@@ -1,6 +1,7 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
+import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -45,11 +46,11 @@ const PositionPanel: FC<PositionPanelProps> = ({ id, method }) => {
 
   return (
     <Stack gap={1}>
-      <Stack direction="row" gap={1} flexWrap="wrap">
+      <ArgumentFields>
         <BooleanOptionField {...field('enableHighAccuracy')} />
         <NumberOptionField {...field('timeout')} />
         <NumberOptionField {...field('maximumAge')} />
-      </Stack>
+      </ArgumentFields>
 
       <PositionCall key={revision} id={id} method={method} options={options} />
     </Stack>

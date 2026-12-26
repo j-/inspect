@@ -102,6 +102,18 @@ it('posts the displayed JS values and never simulates a received message', async
   expect(typeof channels[0].messages[3]).toBe('function');
 });
 
+it('accepts JSON primitives including null as message values', async () => {
+  const { a } = await setup();
+  open(a);
+  selectFormat(a, 'JSON');
+  for (const value of ['null', 'false', '0', '""']) {
+    fireEvent.change(within(a).getByLabelText('message'), { target: { value } });
+    expect(a.textContent).toContain('channelA.postMessage(' + value + ')');
+    click(a, 'postMessage()');
+  }
+  expect(channels[0].messages).toEqual([null, false, 0, '']);
+});
+
 it('shows the latest native message or messageerror and detaches listeners on close', async () => {
   const { a, b, unmount } = await setup();
   open(a);

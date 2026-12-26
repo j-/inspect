@@ -1,9 +1,8 @@
 import Box from '@mui/material/Box';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
+import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading, syntaxColors } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -11,7 +10,7 @@ import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
 import { PanelResult } from '#/components/PanelResult';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { createOptionSelect, NumberOptionField } from '#/components/RequestOptionField';
+import { createArgumentSelect, createOptionSelect, NumberOptionField } from '#/components/RequestOptionField';
 import { SensorInspector } from '#/components/SensorInspector';
 import { StatusAlert } from '#/components/StatusAlert';
 import { useRequestOptions } from '#/components/useRequestOptions';
@@ -24,28 +23,15 @@ export const Route = createFileRoute('/sensors')({
   component: RouteComponent,
 });
 
+const SensorField = createArgumentSelect(sensorNames, (name) => <code>{name}</code>);
+
 function RouteComponent() {
   const { pathname } = useLocation();
   const [name, setName] = useState<SensorName>('Accelerometer');
 
   return (
     <Stack gap={3}>
-      <TextField
-        select
-        id="sensor-type"
-        label="Sensor"
-        size="small"
-        value={name}
-        onChange={(event) => setName(event.target.value as SensorName)}
-        slotProps={{ select: { renderValue: () => <code>{name}</code> } }}
-        sx={{ alignSelf: 'start', width: '20rem', maxWidth: '100%' }}
-      >
-        {sensorNames.map((name) => (
-          <MenuItem key={name} value={name}>
-            <code>{name}</code>
-          </MenuItem>
-        ))}
-      </TextField>
+      <SensorField id="sensor-type" label="Sensor" value={name} onChange={setName} />
 
       <Stack gap={1}>
         {sensors[name].permissions.map((permission) => (
@@ -74,10 +60,10 @@ const SensorOptionsPanel: FC<SensorPanelProps> = ({ id, name }) => {
 
   return (
     <Stack gap={1}>
-      <Stack direction="row" gap={1} flexWrap="wrap">
+      <ArgumentFields>
         <NumberOptionField {...field('frequency')} />
         {sensors[name].referenceFrame && <ReferenceFrameField {...field('referenceFrame')} />}
-      </Stack>
+      </ArgumentFields>
       <SensorExample name={name} options={options} />
       <SensorConstructorPanel key={revision} id={id} name={name} options={options} />
     </Stack>

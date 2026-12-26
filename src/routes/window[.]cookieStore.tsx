@@ -1,7 +1,7 @@
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
+import { ArgumentField } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -29,14 +29,7 @@ function RouteComponent() {
       <ObjectViewerPanel id={pathname} heading={<CookieStoreHeading />} name="window.cookieStore" resource={resource} />
       <ObjectViewerPanel id={`${pathname}#all`} heading={<CookieStoreHeading method="getAll" />} resource={cookiesResource} />
       <Stack gap={1}>
-        <TextField
-          id={`${pathname}/name`}
-          label={<code>name</code>}
-          size="small"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          sx={{ alignSelf: 'start' }}
-        />
+        <ArgumentField id={`${pathname}/name`} label="name" value={name} onChange={setName} characters={30} />
         {queryMethods.map((method) => (
           <ObjectViewerPanel
             key={`${method}/${name}`}

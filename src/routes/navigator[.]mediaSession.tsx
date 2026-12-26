@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
 import { ActionSection, type ActionSectionProps } from '#/components/ActionSection';
+import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -258,11 +259,11 @@ const PositionStatePanel: FC<PositionStatePanelProps> = ({ id }) => {
   return (
     <Stack gap={1}>
       <Typography component="h2" variant="subtitle2" color="text.secondary">Position state</Typography>
-      <Stack direction="row" flexWrap="wrap" gap={1}>
+      <ArgumentFields>
         <NumberOptionField {...field('duration')} />
         <NumberOptionField {...field('position')} />
         <NumberOptionField {...field('playbackRate')} />
-      </Stack>
+      </ArgumentFields>
       <ObjectViewerPanel
         key={revision}
         id={id}

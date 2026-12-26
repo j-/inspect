@@ -1,6 +1,7 @@
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { ArgumentFields } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeFragment } from './CodeHeading';
 import { LanguageModelMethods } from './LanguageModelMethods';
@@ -45,10 +46,10 @@ export const LanguageModelInspector: FC<LanguageModelInspectorProps> = (props) =
         )}
         resource={availability}
       />
-      <Stack direction="row" gap={1} flexWrap="wrap" mt={2}>
+      <ArgumentFields mt={2}>
         <MonitorField {...field('monitor')} />
         <SignalField {...field('signal')} />
-      </Stack>
+      </ArgumentFields>
       <ModelCreation
         key={JSON.stringify([options, revision])}
         {...props}

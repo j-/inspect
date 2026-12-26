@@ -1,13 +1,12 @@
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
+import { JsonArgumentField, parseJsonObject } from './JsonArgumentField';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { PermissionPanel } from './PermissionPanel';
 import { eager, lazy, listen } from '#/resource';
-import { codeTypography } from '#/theme';
 import { onPromiseSettled } from '#/viewer/observePromise';
 
 type DeviceAccess = EventTarget & {
@@ -103,15 +102,6 @@ export const DeviceApiInspector: FC<DeviceApiInspectorProps> = ({ api }) => {
   );
 };
 
-const parseOptions = (input: string): object | undefined => {
-  try {
-    const value: unknown = JSON.parse(input);
-    if (value !== null && typeof value === 'object' && !Array.isArray(value)) return value;
-  } catch {
-    return undefined;
-  }
-};
-
 type DeviceRequestPanelProps = {
   id: string;
   name: string;
@@ -122,7 +112,7 @@ type DeviceRequestPanelProps = {
 
 const DeviceRequestPanel: FC<DeviceRequestPanelProps> = ({ id, name, defaultOptions, requestDevice, onFulfilled }) => {
   const [input, setInput] = useState(defaultOptions);
-  const options = parseOptions(input);
+  const options = parseJsonObject(input);
   const resource = options && lazy(() => {
     const result = requestDevice(options);
     onPromiseSettled(result, onFulfilled);
@@ -131,17 +121,13 @@ const DeviceRequestPanel: FC<DeviceRequestPanelProps> = ({ id, name, defaultOpti
 
   return (
     <Stack gap={1}>
-      <TextField
+      <JsonArgumentField
         id={`${id}-options`}
-        label={<><code>options</code> (JSON)</>}
-        size="small"
-        multiline
-        maxRows={8}
+        label="options (JSON)"
         value={input}
-        error={!options}
-        helperText={!options && 'Enter a JSON object.'}
-        onChange={(event) => setInput(event.target.value)}
-        sx={{ '& textarea': { ...codeTypography } }}
+        onChange={setInput}
+        objectOnly
+        valid={options !== undefined}
       />
       <ObjectViewerPanel
         key={input}

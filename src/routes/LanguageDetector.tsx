@@ -1,12 +1,11 @@
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
+import { ArgumentField } from '#/components/ArgumentField';
 import { CodeHeading } from '#/components/CodeHeading';
 import { LanguageModelInspector } from '#/components/LanguageModelInspector';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
-import { codeTypography } from '#/theme';
 
 export const Route = createFileRoute('/LanguageDetector')({
   component: RouteComponent,
@@ -30,18 +29,14 @@ function RouteComponent() {
       />
 
       <Stack gap={1}>
-        <TextField
-          label={<code>expectedInputLanguages</code>}
-          size="small"
+        <ArgumentField
+          label="expectedInputLanguages"
           placeholder="undefined"
           helperText="Optional comma-separated language tags, e.g. en-US, ja, fr"
+          isUnset={!options}
           value={languages}
-          onChange={(event) => setLanguages(event.target.value)}
-          slotProps={{
-            inputLabel: { shrink: true },
-            htmlInput: { spellCheck: false, autoCapitalize: 'none', style: codeTypography },
-          }}
-          sx={{ width: '24rem', maxWidth: '100%' }}
+          onChange={setLanguages}
+          characters={50}
         />
         <LanguageModelInspector id={pathname} api="LanguageDetector" options={options} />
       </Stack>

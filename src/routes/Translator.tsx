@@ -1,12 +1,11 @@
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useId, useState } from 'react';
+import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
 import { CodeHeading } from '#/components/CodeHeading';
 import { LanguageModelInspector } from '#/components/LanguageModelInspector';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
-import { codeTypography } from '#/theme';
 
 export const Route = createFileRoute('/Translator')({
   component: RouteComponent,
@@ -30,22 +29,21 @@ function RouteComponent() {
       />
 
       <Stack gap={1}>
-        <Stack direction="row" flexWrap="wrap" gap={1}>
+        <ArgumentFields>
           {(['sourceLanguage', 'targetLanguage'] as const).map((key) => (
-            <TextField
+            <ArgumentField
               key={key}
-              label={<code>{key}</code>}
-              size="small"
+              label={key}
               value={options[key]}
-              onChange={(event) => setOptions({ ...options, [key]: event.target.value })}
-              slotProps={{ htmlInput: { list, spellCheck: false, autoCapitalize: 'none', style: codeTypography } }}
-              sx={{ flex: '1 1 9rem', maxWidth: '12rem', minWidth: 0 }}
+              onChange={(value) => setOptions({ ...options, [key]: value })}
+              list={list}
+              characters={16}
             />
           ))}
           <datalist id={list}>
             {languages.map((language) => <option key={language} value={language} />)}
           </datalist>
-        </Stack>
+        </ArgumentFields>
         <LanguageModelInspector id={pathname} api="Translator" options={options} />
       </Stack>
     </Stack>

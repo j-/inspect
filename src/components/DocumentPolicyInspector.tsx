@@ -1,7 +1,7 @@
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { useLocation } from '@tanstack/react-router';
 import { useId, useMemo, useState, type FC } from 'react';
+import { ArgumentField, ArgumentFields } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
@@ -63,28 +63,19 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
       />
 
       <Stack gap={1}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-          <TextField
-            fullWidth
-            size="small"
-            label={<code>feature</code>}
-            value={feature}
-            onChange={(event) => setFeature(event.target.value)}
-            slotProps={{ htmlInput: { list: featureListId } }}
-          />
+        <ArgumentFields>
+          <ArgumentField label="feature" value={feature} onChange={setFeature} list={featureListId} />
           <datalist id={featureListId}>
             {features.map((item) => <option key={item} value={item} />)}
           </datalist>
-          <TextField
-            fullWidth
-            size="small"
-            label={<code>origin</code>}
+          <ArgumentField
+            label="origin"
             placeholder="Current origin"
+            isUnset={!origin}
             value={origin}
-            onChange={(event) => setOrigin(event.target.value)}
-            slotProps={{ inputLabel: { shrink: true } }}
+            onChange={setOrigin}
           />
-        </Stack>
+        </ArgumentFields>
 
         <ObjectViewerPanel
           id={pathname + '#allowsFeature'}

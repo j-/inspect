@@ -4,6 +4,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -160,12 +161,12 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
 
   return (
     <Stack gap={1}>
-      <Stack direction="row" gap={1} flexWrap="wrap">
+      <ArgumentFields>
         <ModeField {...field('mode')} disabled={busy} />
         <BooleanOptionField {...field('ifAvailable')} disabled={busy} />
         <BooleanOptionField {...field('steal')} disabled={busy} />
         <SignalField {...field('signal')} disabled={busy} />
-      </Stack>
+      </ArgumentFields>
 
       <ObjectViewerPanel
         key={revision}

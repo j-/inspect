@@ -1,11 +1,10 @@
-import Checkbox from '@mui/material/Checkbox';
 import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import FormLabel from '@mui/material/FormLabel';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
+import { ArgumentCheckbox } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -64,18 +63,13 @@ const RouteComponent: FC = () => {
           <FormLabel component="legend"><code>properties</code></FormLabel>
           <FormGroup row>
             {contactProperties.map((property) => (
-              <FormControlLabel
+              <ArgumentCheckbox
                 key={property}
-                control={(
-                  <Checkbox
-                    size="small"
-                    checked={properties.includes(property)}
-                    onChange={(_, checked) => setProperties((current) => checked
-                      ? [...current, property]
-                      : current.filter((name) => name !== property))}
-                  />
-                )}
-                label={<code>{property}</code>}
+                label={property}
+                value={properties.includes(property)}
+                onChange={(checked) => setProperties((current) => checked
+                  ? [...current, property]
+                  : current.filter((name) => name !== property))}
               />
             ))}
           </FormGroup>

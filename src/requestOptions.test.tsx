@@ -6,6 +6,9 @@ import { createOptionSelect } from '#/components/RequestOptionField';
 import { Route as ContactsRoute } from '#/routes/navigator[.]contacts';
 import { Route as GeolocationRoute } from '#/routes/navigator[.]geolocation';
 import { Route as LocksRoute } from '#/routes/navigator[.]locks';
+import { Route as MediaRoute } from '#/routes/navigator[.]mediaDevices[.]getUserMedia()';
+import { Route as ShareRoute } from '#/routes/navigator[.]share()';
+import { Route as CryptoRoute } from '#/routes/window[.]crypto';
 import { Route as PictureInPictureRoute } from '#/routes/window[.]documentPictureInPicture';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
@@ -14,8 +17,11 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 }));
 
 const Contacts = ContactsRoute.options.component!;
+const Crypto = CryptoRoute.options.component!;
 const Geolocation = GeolocationRoute.options.component!;
 const Locks = LocksRoute.options.component!;
+const Media = MediaRoute.options.component!;
+const Share = ShareRoute.options.component!;
 const PictureInPicture = PictureInPictureRoute.options.component!;
 
 afterEach(() => {
@@ -31,7 +37,7 @@ const selectOption = (name: string, literal: string) => {
 };
 
 const click = async (name: string) => {
-  await act(async () => { fireEvent.click(screen.getAllByRole('button', { name })[0]); });
+  await act(async () => { fireEvent.click(screen.getAllByText(name, { selector: 'button' })[0]); });
 };
 
 const heading = (method: string) => (
@@ -208,4 +214,90 @@ it('matches the Picture-in-Picture arguments and removes stale rejections when i
   await click('Evaluate');
   expect(requestWindow).toHaveBeenLastCalledWith();
   expect(matchMedia).not.toHaveBeenCalled();
+});
+
+it('distinguishes omitted share data from empty text and file arrays in both calls', async () => {
+  const canShare = vi.fn().mockReturnValue(true);
+  const share = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { canShare, share });
+  render(<Share />);
+
+  await click('navigator.canShare()');
+  expect(canShare).toHaveBeenCalledExactlyOnceWith();
+  const toggle = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name }));
+  toggle('text');
+  const text = screen.getByRole('textbox', { name: 'text' });
+  expect((text as HTMLTextAreaElement).value).toBe('Share data text');
+  fireEvent.change(text, { target: { value: '' } });
+  toggle('files');
+  expect(heading('navigator.share')).toBe('navigator.share({\n  text: "",\n  files: [],\n})');
+  await click('navigator.canShare()');
+  await click('navigator.share()');
+  expect(canShare).toHaveBeenLastCalledWith({ text: '', files: [] });
+  expect(share).toHaveBeenCalledExactlyOnceWith({ text: '', files: [] });
+
+  toggle('text');
+  await click('Add example file');
+  await click('navigator.share()');
+  expect(share).toHaveBeenLastCalledWith({ files: [expect.any(File)] });
+  toggle('files');
+  expect(heading('navigator.canShare')).toBe('navigator.canShare()');
+  await click('navigator.share()');
+  expect(share).toHaveBeenLastCalledWith();
+});
+
+it('keeps custom media constraints in sync across the builder, JSON and the actual call', async () => {
+  const stop = vi.fn();
+  const stream = Object.assign(new EventTarget(), { getTracks: () => [{ stop }] });
+  const getUserMedia = vi.fn().mockResolvedValue(stream);
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+  render(<Media />);
+
+  await click('Evaluate');
+  expect(getUserMedia).toHaveBeenCalledExactlyOnceWith();
+  selectOption('audio', 'false');
+  expect(stop).toHaveBeenCalledTimes(1);
+  selectOption('video', 'Custom…');
+  await click('Evaluate');
+  expect(getUserMedia).toHaveBeenLastCalledWith({ audio: false, video: {} });
+  selectOption('Add constraint', 'width');
+  selectOption('Mode', 'min / max');
+  fireEvent.change(screen.getByLabelText('min'), { target: { value: '' } });
+  fireEvent.change(screen.getByLabelText('max'), { target: { value: '0' } });
+  selectOption('Edit as', 'JSON');
+  const input = screen.getByLabelText('video constraints JSON') as HTMLTextAreaElement;
+  expect(JSON.parse(input.value)).toEqual({ width: { max: 0 } });
+  await click('Evaluate');
+  expect(getUserMedia).toHaveBeenLastCalledWith({ audio: false, video: { width: { max: 0 } } });
+
+  fireEvent.change(input, { target: { value: '[]' } });
+  expect(screen.getByText('Enter a JSON object.')).toBeTruthy();
+  expect(heading('navigator.mediaDevices')).toBe('navigator.mediaDevices.getUserMedia(…)');
+  expect(screen.queryByRole('button', { name: 'Evaluate' })).toBeNull();
+  fireEvent.change(input, { target: { value: '{"torch":true}' } });
+  selectOption('audio', 'undefined');
+  selectOption('Edit as', 'Builder');
+  expect(heading('navigator.mediaDevices')).toContain('torch: true');
+  await click('Evaluate');
+  expect(getUserMedia).toHaveBeenLastCalledWith({ video: { torch: true } });
+});
+
+it('preserves required numeric and string choices without adding an undefined option', async () => {
+  const getRandomValues = vi.fn();
+  const digest = vi.fn().mockResolvedValue(new ArrayBuffer(0));
+  vi.stubGlobal('crypto', { getRandomValues, subtle: { digest } });
+  await act(async () => { render(<Crypto />); });
+
+  selectOption('length', '32');
+  expect(heading('window.crypto.getRandomValues')).toContain('new Uint8Array(32)');
+  await click('window.crypto.getRandomValues()');
+  expect(getRandomValues).toHaveBeenCalledExactlyOnceWith(new Uint8Array(32));
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: /^algorithm/ }));
+  const options = screen.getAllByRole('option');
+  expect(options.map((option) => option.textContent)).toEqual(['"SHA-1"', '"SHA-256"', '"SHA-384"', '"SHA-512"']);
+  fireEvent.click(options[2]);
+  fireEvent.change(screen.getByRole('textbox', { name: 'text' }), { target: { value: 'a\nb' } });
+  expect(heading('window.crypto.subtle.digest')).toContain('"SHA-384", new TextEncoder().encode("a\\nb")');
+  await click('window.crypto.subtle.digest()');
+  expect(digest).toHaveBeenCalledExactlyOnceWith('SHA-384', new TextEncoder().encode('a\nb'));
 });

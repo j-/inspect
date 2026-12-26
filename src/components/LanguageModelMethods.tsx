@@ -1,7 +1,7 @@
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { ArgumentField, ArgumentFields } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeFragment, CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
@@ -40,17 +40,10 @@ export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiv
           This instance has been destroyed. Call <code>create()</code> again for a new instance.
         </StatusAlert>
       )}
-      <TextField
-        label={<code>input</code>}
-        multiline
-        minRows={2}
-        size="small"
-        value={input}
-        onChange={(event) => setInput(event.target.value)}
-      />
-      <Stack alignItems="start">
+      <ArgumentFields>
+        <ArgumentField label="input" multiline minRows={2} value={input} onChange={setInput} />
         <SignalField {...field('signal')} />
-      </Stack>
+      </ArgumentFields>
       <Stack key={JSON.stringify([input, props.withSignal])} gap={2}>
         {receiver === 'translator' ? (
           <>

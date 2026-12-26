@@ -2,27 +2,16 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useId, useState, type FC, type ReactNode } from 'react';
-import { codeTypography } from '#/theme';
-import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
+import { useId, useState, type FC } from 'react';
+import { ArgumentField, ArgumentFields } from './ArgumentField';
+import { isJsonObject, JsonArgumentField } from './JsonArgumentField';
+import { createArgumentSelect, NumberOptionField } from './RequestOptionField';
 
 export type MediaOption = 'audio' | 'video';
 type ConstraintObject = Record<string, unknown>;
 
-export function parseMediaConstraints(json: string): ConstraintObject | null {
-  try {
-    const value: unknown = JSON.parse(json);
-    return isConstraintObject(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function isConstraintObject(value: unknown): value is ConstraintObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+const BooleanField = createArgumentSelect([true, false]);
 
 const commonConstraints = {
   audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
@@ -54,31 +43,28 @@ export const MediaConstraintsBuilder: FC<MediaConstraintsBuilderProps> = ({
   return (
     <Stack component="fieldset" gap={2} sx={{ m: 0, p: 2, minWidth: 0, border: 1, borderColor: 'divider' }}>
       <Box component="legend" sx={{ px: 0.5 }}><code>{track}</code> constraints</Box>
-      <TextField
+      <ArgumentField
         id={`${id}-format`}
         select
-        size="small"
         label="Edit as"
         value={format}
-        onChange={(event) => setFormat(event.target.value === 'json' ? 'json' : 'builder')}
-        sx={{ alignSelf: 'start', minWidth: '10ch' }}
+        onChange={(value) => setFormat(value === 'json' ? 'json' : 'builder')}
+        characters={7}
       >
         <MenuItem value="builder" disabled={!constraints}>Builder</MenuItem>
         <MenuItem value="json">JSON</MenuItem>
-      </TextField>
+      </ArgumentField>
 
       {format === 'json' || !constraints ? (
-        <TextField
+        <JsonArgumentField
           id={`${id}-json`}
           label={`${track} constraints JSON`}
-          multiline
           minRows={3}
           maxRows={14}
           value={json}
-          error={!constraints}
-          helperText={!constraints ? 'Enter a valid JSON object to run the request.' : undefined}
-          onChange={(event) => onChange(event.target.value)}
-          slotProps={{ input: { sx: { ...codeTypography } } }}
+          onChange={onChange}
+          objectOnly
+          valid={constraints !== null}
         />
       ) : (
         <>
@@ -98,20 +84,19 @@ export const MediaConstraintsBuilder: FC<MediaConstraintsBuilderProps> = ({
           ))}
           {hasOtherFields && <Typography variant="body2">Use JSON to edit additional constraints.</Typography>}
           {available.length > 0 && (
-            <TextField
+            <ArgumentField
               id={`${id}-add`}
               select
-              size="small"
               label="Add constraint"
               value=""
-              onChange={(event) => {
-                const field = available.find(([name]) => name === event.target.value);
+              onChange={(value) => {
+                const field = available.find(([name]) => name === value);
                 if (field) save({ ...current, [field[0]]: field[1] });
               }}
-              sx={{ alignSelf: 'start', minWidth: '15ch' }}
+              characters={16}
             >
               {available.map(([name]) => <MenuItem key={name} value={name}><code>{name}</code></MenuItem>)}
-            </TextField>
+            </ArgumentField>
           )}
         </>
       )}
@@ -122,16 +107,18 @@ export const MediaConstraintsBuilder: FC<MediaConstraintsBuilderProps> = ({
 type ConstraintValue = number | boolean;
 type ConstraintMode = 'value' | 'ideal' | 'exact' | 'range';
 
+type Bounds = { min?: number; max?: number };
+
 type EditableConstraint =
   | { mode: 'value' | 'ideal' | 'exact'; value: ConstraintValue }
-  | { mode: 'range'; value: number; bounds: { min?: number; max?: number } };
+  | { mode: 'range'; value: number; bounds: Bounds };
 
 function readConstraint(value: unknown, defaultValue: ConstraintValue): EditableConstraint | null {
   if (typeof value === typeof defaultValue) {
     return { mode: 'value', value: value as ConstraintValue };
   }
 
-  if (!isConstraintObject(value)) return null;
+  if (!isJsonObject(value)) return null;
   const keys = Object.keys(value);
   const key = keys[0];
   if (keys.length === 1 && (key === 'ideal' || key === 'exact') && typeof value[key] === typeof defaultValue) {
@@ -141,11 +128,34 @@ function readConstraint(value: unknown, defaultValue: ConstraintValue): Editable
   if (typeof defaultValue === 'number' && keys.every((key) =>
     (key === 'min' || key === 'max') && typeof value[key] === 'number',
   )) {
-    return { mode: 'range', value: defaultValue, bounds: value as { min?: number; max?: number } };
+    return { mode: 'range', value: defaultValue, bounds: value as Bounds };
   }
 
   return null;
 }
+
+type ConstraintBoundsProps = {
+  value: Bounds;
+  onChange: (bounds: Bounds) => void;
+};
+
+const ConstraintBounds: FC<ConstraintBoundsProps> = ({ value, onChange }) => (
+  <ArgumentFields>
+    {(['min', 'max'] as const).map((bound) => (
+      <NumberOptionField
+        key={bound}
+        label={bound}
+        value={value[bound]}
+        onChange={(number) => {
+          const next = { ...value };
+          if (number === undefined) delete next[bound];
+          else next[bound] = number;
+          onChange(next);
+        }}
+      />
+    ))}
+  </ArgumentFields>
+);
 
 type ConstraintRowProps = {
   name: string;
@@ -173,100 +183,56 @@ const ConstraintRow: FC<ConstraintRowProps> = ({ name, value, defaultValue, onCh
   };
 
   return (
-    <Stack component="fieldset" gap={1} sx={{ m: 0, p: 1, minWidth: 0, border: 1, borderColor: 'divider' }}>
+    <Stack
+      component="fieldset"
+      aria-describedby={constraint ? `${id}-help` : undefined}
+      gap={1}
+      sx={{ m: 0, p: 1, minWidth: 0, border: 1, borderColor: 'divider' }}
+    >
       <Box component="legend" sx={{ px: 0.5 }}><code>{name}</code></Box>
       {!constraint ? (
         <Typography variant="body2">Edit this value in JSON.</Typography>
       ) : (
-        <Stack direction="row" gap={1} flexWrap="wrap" alignItems="start">
-          <TextField
-            id={`${id}-mode`}
-            select
-            size="small"
-            label="Mode"
-            value={constraint.mode}
-            helperText={modeHelp[constraint.mode]}
-            onChange={(event) => setMode(event.target.value as ConstraintMode)}
-            sx={{ minWidth: '16ch' }}
-          >
-            <MenuItem value="value">Value</MenuItem>
-            <MenuItem value="ideal"><code>ideal</code></MenuItem>
-            <MenuItem value="exact"><code>exact</code></MenuItem>
-            {typeof defaultValue === 'number' && <MenuItem value="range"><code>min</code> / <code>max</code></MenuItem>}
-          </TextField>
-          {constraint.mode === 'range' ? (
-            (['min', 'max'] as const).map((bound) => (
-              <ConstraintNumberInput
-                key={bound}
-                label={<code>{bound}</code>}
-                value={constraint.bounds[bound]}
-                onChange={(number) => {
-                  const bounds = { ...constraint.bounds };
-                  if (number === undefined) delete bounds[bound];
-                  else bounds[bound] = number;
-                  onChange(bounds);
-                }}
-              />
-            ))
-          ) : typeof constraint.value === 'boolean' ? (
-            <TextField
-              id={`${id}-boolean`}
+        <>
+          <ArgumentFields>
+            <ArgumentField
+              id={`${id}-mode`}
               select
-              size="small"
-              label="Value"
-              value={String(constraint.value)}
-              onChange={(event) => {
-                const next = event.target.value === 'true';
-                onChange(constraint.mode === 'value' ? next : { [constraint.mode]: next });
-              }}
+              label="Mode"
+              value={constraint.mode}
+              onChange={(value) => setMode(value as ConstraintMode)}
+              characters={10}
             >
-              <MenuItem value="true"><ObjectViewBoolean value={true} /></MenuItem>
-              <MenuItem value="false"><ObjectViewBoolean value={false} /></MenuItem>
-            </TextField>
-          ) : (
-            <ConstraintNumberInput
-              key={constraint.mode}
-              label="Value"
-              value={constraint.value}
-              onChange={(number) => {
-                if (number !== undefined) onChange(constraint.mode === 'value' ? number : { [constraint.mode]: number });
-              }}
-            />
-          )}
-        </Stack>
+              <MenuItem value="value">Value</MenuItem>
+              <MenuItem value="ideal"><code>ideal</code></MenuItem>
+              <MenuItem value="exact"><code>exact</code></MenuItem>
+              {typeof defaultValue === 'number' && <MenuItem value="range"><code>min</code> / <code>max</code></MenuItem>}
+            </ArgumentField>
+            {constraint.mode === 'range' ? (
+              <ConstraintBounds value={constraint.bounds} onChange={onChange} />
+            ) : typeof constraint.value === 'boolean' ? (
+              <BooleanField
+                id={`${id}-boolean`}
+                label="Value"
+                value={constraint.value}
+                onChange={(next) => onChange(constraint.mode === 'value' ? next : { [constraint.mode]: next })}
+              />
+            ) : (
+              <NumberOptionField
+                key={constraint.mode}
+                label="Value"
+                required
+                value={constraint.value}
+                onChange={(next) => onChange(constraint.mode === 'value' ? next : { [constraint.mode]: next })}
+              />
+            )}
+          </ArgumentFields>
+          <Typography id={`${id}-help`} variant="body2" color="text.secondary">
+            {modeHelp[constraint.mode]}
+          </Typography>
+        </>
       )}
       <Button size="small" sx={{ alignSelf: 'start' }} onClick={onRemove} aria-label={`Remove ${name}`}>Remove</Button>
     </Stack>
-  );
-};
-
-type ConstraintNumberInputProps = {
-  label: ReactNode;
-  value: number | undefined;
-  onChange: (value: number | undefined) => void;
-};
-
-const ConstraintNumberInput: FC<ConstraintNumberInputProps> = ({ label, value, onChange }) => {
-  const id = useId();
-  const [draft, setDraft] = useState<string | null>(null);
-
-  return (
-    <TextField
-      id={id}
-      size="small"
-      type="number"
-      label={label}
-      value={draft ?? value ?? ''}
-      onBlur={() => setDraft(null)}
-      onChange={(event) => {
-        const raw = event.target.value;
-        setDraft(raw);
-        const number = Number(raw);
-        if (!raw) onChange(undefined);
-        else if (Number.isFinite(number)) onChange(number);
-      }}
-      slotProps={{ htmlInput: { step: 'any' } }}
-      sx={{ width: '13ch' }}
-    />
   );
 };

@@ -1,10 +1,9 @@
 import Box from '@mui/material/Box';
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import sampleVideoUrl from '#/assets/picture-in-picture.mp4?url';
+import { ArgumentCheckbox } from '#/components/ArgumentField';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -40,10 +39,7 @@ function RouteComponent() {
         disablePictureInPicture={disabled}
         sx={{ display: 'block', maxWidth: '100%', width: 320 }}
       />
-      <FormControlLabel
-        control={<Checkbox checked={disabled} onChange={(_, checked) => setDisabled(checked)} />}
-        label={<code>video.disablePictureInPicture</code>}
-      />
+      <ArgumentCheckbox label="video.disablePictureInPicture" value={disabled} onChange={setDisabled} />
 
       <ObjectViewerPanel
         id={`${pathname}#requestPictureInPicture`}

@@ -1,7 +1,7 @@
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FC } from 'react';
+import { ArgumentField } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -83,26 +83,16 @@ const SpeakPanel: FC<SpeakPanelProps> = ({ id, voices, onPlaybackChange }) => {
 
   return (
     <Stack gap={1}>
-      <TextField
-        id={id + '/text'}
-        label={<code>text</code>}
-        size="small"
-        multiline
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-      />
-      <TextField
+      <ArgumentField id={id + '/text'} label="text" multiline value={text} onChange={setText} />
+      <ArgumentField
         id={id + '/voice'}
-        label={<code>voice</code>}
-        size="small"
+        label="voice"
         placeholder="Browser default"
+        isUnset={!voice}
         value={voiceInput}
-        onChange={(event) => setVoiceInput(event.target.value)}
+        onChange={setVoiceInput}
+        list={voiceListId}
         helperText={voiceQuery && !voice ? 'No matching voice. speak() will use the browser default.' : undefined}
-        slotProps={{
-          inputLabel: { shrink: true },
-          htmlInput: { list: voiceListId },
-        }}
       />
       <datalist id={voiceListId}>
         {voices.map(({ voiceURI, name, lang }) => (
