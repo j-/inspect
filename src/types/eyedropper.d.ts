@@ -16,6 +16,8 @@ interface EyeDropperConstructor {
   new (): EyeDropper
 }
 
+declare const EyeDropper: EyeDropperConstructor;
+
 interface Window {
   EyeDropper?: EyeDropperConstructor | undefined
 }

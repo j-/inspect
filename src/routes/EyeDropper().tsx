@@ -15,15 +15,9 @@ function RouteComponent() {
     <Stack gap={4}>
       <ObjectViewerPanel
         id={pathname}
-        heading={<CodeHeading code="EyeDropper" />}
-        name="EyeDropper"
-        resource={eager(() => EyeDropper)}
-        actions={[
-          {
-            buttonProps: { children: <code>new EyeDropper()</code> },
-            resource: () => eager(() => new EyeDropper()),
-          },
-        ]}
+        heading={<CodeHeading code="window.EyeDropper" />}
+        name="window.EyeDropper"
+        resource={eager(() => window.EyeDropper)}
       />
 
       <ObjectViewerPanel
@@ -31,12 +25,12 @@ function RouteComponent() {
         heading={<CodeHeading code="new EyeDropper()" />}
         name="new EyeDropper()"
         resource={eager(() => new EyeDropper())}
-        actions={[
+        actions={(value) => value instanceof EyeDropper ? [
           {
             buttonProps: { children: <code>.open()</code> },
-            resource: (value) => eager(() => value.open()),
+            resource: () => eager(() => value.open()),
           },
-        ]}
+        ] : []}
       />
     </Stack>
   );

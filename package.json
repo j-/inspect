@@ -10,6 +10,7 @@
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "bunx --bun eslint src",
     "predeploy": "bun run build",
@@ -55,8 +56,8 @@
     "gh-pages": "^6.3.0",
     "globals": "^17.4.0",
     "jsdom": "^28.1.0",
-    "typescript": "^5.7.2",
-    "typescript-eslint": "^8.57.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.58.2",
     "vite": "^7.3.1",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^3.0.5"
