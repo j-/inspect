@@ -27,22 +27,31 @@ const mediaSession = eager(() => navigator.mediaSession, {
   subscribe: ({ refresh }) => poll(refresh, 1000),
 });
 
+const sampleMetadata = {
+  title: 'Podcast Episode Title',
+  artist: 'Podcast Host',
+  album: 'Podcast Name',
+  artwork: [{ src: import.meta.env.BASE_URL + 'logo512.png' }],
+} satisfies MediaMetadataInit;
+
 const sessionActions: ActionSectionProps[] = [
   {
-    buttonProps: { children: <code>.metadata = new MediaMetadata(…)</code> },
-    resource: () => lazy(() => navigator.mediaSession.metadata = new MediaMetadata({
-      title: 'Podcast Episode Title',
-      artist: 'Podcast Host',
-      album: 'Podcast Name',
-      artwork: [{ src: import.meta.env.BASE_URL + 'logo512.png' }],
-    })),
+    buttonProps: {
+      children: (
+        <CodeHeading>
+          <CodeFragment code="navigator.mediaSession.metadata = new MediaMetadata(" />
+          <CallArgument value={sampleMetadata} />)
+        </CodeHeading>
+      ),
+    },
+    resource: () => lazy(() => navigator.mediaSession.metadata = new MediaMetadata(sampleMetadata)),
   },
   {
-    buttonProps: { children: <code>.metadata = null</code> },
+    buttonProps: { children: <CodeHeading code="navigator.mediaSession.metadata = null" /> },
     resource: () => lazy(() => navigator.mediaSession.metadata = null),
   },
   ...(['none', 'paused', 'playing'] as const).map((state) => ({
-    buttonProps: { children: <code>.playbackState = "{state}"</code> },
+    buttonProps: { children: <code>navigator.mediaSession.playbackState = "{state}"</code> },
     resource: () => lazy(() => navigator.mediaSession.playbackState = state),
   })),
 ];
@@ -151,38 +160,39 @@ type Handler = (details: ActionDetails) => void;
 type ActionSession = {
   setActionHandler(action: Action, handler: Handler | null): void;
 };
+const setActionHandler = (action: Action, handler: Handler | null) =>
+  (navigator.mediaSession as ActionSession).setActionHandler(action, handler);
+
 type MediaActionPanelProps = { id: string; action: Action };
 
 const MediaActionPanel: FC<MediaActionPanelProps> = ({ id, action }) => {
   const { state, viewerKey, run } = useResourceEvaluation();
-  const installed = useRef<{ session: ActionSession; handler: Handler } | null>(null);
+  const installed = useRef<Handler | null>(null);
   const [calls, setCalls] = useState<{ count: number; details?: ActionDetails }>();
 
   useEffect(() => () => {
-    const registration = installed.current;
+    if (!installed.current) return;
     installed.current = null;
-    if (!registration) return;
     try {
-      registration.session.setActionHandler(action, null);
+      setActionHandler(action, null);
     } catch (error) {
       console.error('Failed to remove the media session handler for', action, error);
     }
   }, [action]);
 
   const register = () => {
-    const session: ActionSession = navigator.mediaSession;
     const handler: Handler = (details) => {
-      if (installed.current?.handler !== handler) return;
+      if (installed.current !== handler) return;
       setCalls((previous) => ({ count: (previous?.count ?? 0) + 1, details }));
     };
-    const result = session.setActionHandler(action, handler);
-    installed.current = { session, handler };
+    const result = setActionHandler(action, handler);
+    installed.current = handler;
     setCalls({ count: 0 });
     return result;
   };
 
   const remove = () => {
-    const result = installed.current?.session.setActionHandler(action, null);
+    const result = setActionHandler(action, null);
     installed.current = null;
     setCalls(undefined);
     return result;
@@ -211,7 +221,7 @@ const MediaActionPanel: FC<MediaActionPanelProps> = ({ id, action }) => {
           <ActionSection
             key={viewerKey}
             buttonProps={{
-              children: <code>setActionHandler("{action}", null)</code>,
+              children: <code>navigator.mediaSession.setActionHandler("{action}", null)</code>,
               disabled: !calls,
             }}
             resource={() => lazy(remove)}

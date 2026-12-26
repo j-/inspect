@@ -8,7 +8,6 @@ import { createRoot } from 'react-dom/client';
 import type { ActionSectionProps } from './ActionSection';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
-import { getPictureInPictureWindow } from '#/pictureInPicture';
 import { eager, listen } from '#/resource';
 import { theme } from '#/theme';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
@@ -39,17 +38,15 @@ type PictureInPictureWindowPanelProps = {
   id: string;
 };
 
-function createCloseWindowAction(label: string): ActionSectionProps {
-  return {
-    buttonProps: { children: <code>{label}</code> },
-    resource: () => eager(() => getPictureInPictureWindow()?.close()),
-  };
-}
+export const pictureInPictureRequestResultActions: ActionSectionProps[] = [{
+  buttonProps: { children: <code>result.close()</code> },
+  resource: (result) => eager(() => (result as Window).close()),
+}];
 
-export const pictureInPictureRequestResultActions = [createCloseWindowAction('window.close()')];
-const pictureInPictureWindowActions = [
-  createCloseWindowAction('window.documentPictureInPicture.window.close()'),
-];
+const pictureInPictureWindowActions: ActionSectionProps[] = [{
+  buttonProps: { children: <code>window.documentPictureInPicture.window.close()</code> },
+  resource: () => eager(() => window.documentPictureInPicture!.window!.close()),
+}];
 
 export function PictureInPictureWindowPanel({ pipWindow, id }: PictureInPictureWindowPanelProps) {
   return (
@@ -57,8 +54,8 @@ export function PictureInPictureWindowPanel({ pipWindow, id }: PictureInPictureW
       key={pipWindow ? 'open' : 'closed'}
       id={id}
       heading={<CodeHeading code="window.documentPictureInPicture.window" />}
-      name="window"
-      resource={eager(getPictureInPictureWindow, {
+      name="window.documentPictureInPicture.window"
+      resource={eager(() => window.documentPictureInPicture!.window, {
         subscribeToValue: (value, { refresh }) => listen(value, refresh, 'resize', 'focus', 'blur'),
       })}
       actions={pipWindow ? pictureInPictureWindowActions : undefined}

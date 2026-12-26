@@ -12,10 +12,9 @@ export const Route = createFileRoute('/window.cookieStore')({
   component: RouteComponent,
 });
 
-const getCookieStore = () => window.cookieStore;
-const cookieStoreResource = eager(getCookieStore);
-const cookiesResource = eager(() => getCookieStore().getAll(), {
-  subscribe: ({ reevaluate }) => listen(getCookieStore(), reevaluate, 'change'),
+const cookieStoreResource = eager(() => window.cookieStore);
+const cookiesResource = eager(() => window.cookieStore.getAll(), {
+  subscribe: ({ reevaluate }) => listen(window.cookieStore, reevaluate, 'change'),
 });
 const queryMethods = ['get', 'getAll'] as const;
 
@@ -35,7 +34,7 @@ type CookieStoreDetailsProps = {
 };
 
 const CookieStoreDetails: FC<CookieStoreDetailsProps> = ({ id }) => {
-  const store = getCookieStore();
+  const store = window.cookieStore;
   const [name, setName] = useState('');
   const [lastChange, setLastChange] = useState<CookieChangeEvent>();
   const changeResource = useMemo(() => lastChange && eager(() => lastChange), [lastChange]);
@@ -74,7 +73,7 @@ const CookieStoreDetails: FC<CookieStoreDetailsProps> = ({ id }) => {
               id={`${id}#${method}-by-name`}
               heading={<CookieStoreHeading method={method} name={name} />}
               resource={lazy<CookieListItem | CookieList | null>(
-                () => store[method](name),
+                () => method === 'get' ? window.cookieStore.get(name) : window.cookieStore.getAll(name),
                 { label: `window.cookieStore.${method}(name)` },
               )}
             />

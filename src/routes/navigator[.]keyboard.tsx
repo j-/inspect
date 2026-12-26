@@ -70,7 +70,7 @@ function RouteComponent() {
         deferContentUntilOpen
         heading={<CallHeading code="Array.from((await navigator.keyboard.getLayoutMap()).entries())" />}
         resource={eager(
-          async () => Array.from((await navigator.keyboard.getLayoutMap()).entries()),
+          () => navigator.keyboard.getLayoutMap().then((layout) => Array.from(layout.entries())),
           { subscribe: ({ reevaluate }) => listen(navigator.keyboard, reevaluate, 'layoutchange') },
         )}
       />

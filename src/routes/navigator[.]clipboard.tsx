@@ -33,7 +33,7 @@ const clipboardItemActions = (result: unknown): ActionSectionProps[] => {
         </CallHeading>
       ),
     },
-    resource: () => eager(() => item.getType(type)),
+    resource: () => eager(() => (result[index] as ClipboardItem).getType(type)),
     actions: blobActions,
   })));
 };

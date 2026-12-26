@@ -21,14 +21,6 @@ type BatteryEventEntry = {
   resource: Resource<Event>;
 };
 
-const getBattery = () => {
-  const batteryNavigator = navigator as BatteryNavigator;
-  if (typeof batteryNavigator.getBattery !== 'function') {
-    throw new DOMException('navigator.getBattery() is unavailable.', 'NotSupportedError');
-  }
-  return batteryNavigator.getBattery();
-};
-
 function RouteComponent() {
   const { pathname } = useLocation();
   const [events, setEvents] = useState<BatteryEventEntry[]>([]);
@@ -36,7 +28,7 @@ function RouteComponent() {
   const nextEventId = useRef(0);
 
   const batteryResource = useMemo<Resource<EventTarget>>(() => ({
-    ...eager(getBattery),
+    ...eager(() => (navigator as BatteryNavigator).getBattery!()),
     subscribeToValue: (battery, { refresh }) => {
       const unsubscribe = listen(battery, (event) => {
         const entry = { id: nextEventId.current++, type: event.type, resource: eager(() => event) };

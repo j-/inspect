@@ -62,7 +62,7 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={pathname + '#Locale'}
         heading={<CodeHeading code="new Intl.Locale('en-GB')" />}
-        name="new Intl.Locale()"
+        name="new Intl.Locale('en-GB')"
         resource={eager(() => new Intl.Locale('en-GB'))}
       />
 

@@ -12,23 +12,25 @@ import { createOptionSelect } from './RequestOptionField';
 import { StatusAlert } from './StatusAlert';
 import { useRequestOptions } from './useRequestOptions';
 import { useResourceEvaluation } from './useResourceEvaluation';
-import { eager, lazy } from '#/resource';
+import { eager, lazy, type ResourceState } from '#/resource';
 
 type LanguageModelMethodsProps = {
   id: string;
   closed: boolean;
   onDestroy: () => void;
 } & (
-  | { receiver: 'translator'; model: Translator }
-  | { receiver: 'detector'; model: LanguageDetector }
+  | { receiver: 'translator'; translator: Translator; detector?: never }
+  | { receiver: 'detector'; detector: LanguageDetector; translator?: never }
 );
 
 const SignalField = createOptionSelect(['controller.signal'] as const, 'expression');
 
-export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiver, model, closed, onDestroy }) => {
+export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiver, translator, detector, closed, onDestroy }) => {
   const [input, setInput] = useState('Hello, how are you?');
   const { field, options } = useRequestOptions<{ signal: 'controller.signal' }>(id + '/input');
-  const quota = useMemo(() => eager(() => model.inputQuota), [model]);
+  const quota = useMemo(() => eager(() => receiver === 'translator'
+    ? translator.inputQuota
+    : detector.inputQuota), [receiver, translator, detector]);
   const props = { id, receiver, input, withSignal: !!options?.signal };
 
   return (
@@ -52,17 +54,23 @@ export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiv
       <Stack key={JSON.stringify([input, props.withSignal])} gap={2}>
         {receiver === 'translator' ? (
           <>
-            <Operation {...props} method="translate" evaluate={(...args) => model.translate(...args)} />
+            <Operation {...props} method="translate" evaluate={(...args) => translator.translate(...args)} />
             <Operation
               {...props}
               method="translateStreaming"
-              evaluate={(...args) => model.translateStreaming(...args)}
+              evaluate={(...args) => translator.translateStreaming(...args)}
             />
           </>
         ) : (
-          <Operation {...props} method="detect" evaluate={(...args) => model.detect(...args)} />
+          <Operation {...props} method="detect" evaluate={(...args) => detector.detect(...args)} />
         )}
-        <Operation {...props} method="measureInputUsage" evaluate={(...args) => model.measureInputUsage(...args)} />
+        <Operation
+          {...props}
+          method="measureInputUsage"
+          evaluate={(...args) => receiver === 'translator'
+            ? translator.measureInputUsage(...args)
+            : detector.measureInputUsage(...args)}
+        />
       </Stack>
       <ObjectViewerPanel
         id={id + '#inputQuota'}
@@ -75,7 +83,7 @@ export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiv
         id={id + '#destroy'}
         heading={<CallHeading receiver={receiver} method="destroy" />}
         resource={lazy(() => {
-          const result = model.destroy();
+          const result = receiver === 'translator' ? translator.destroy() : detector.destroy();
           onDestroy();
           return result;
         }, { label: 'destroy()' })}
@@ -150,36 +158,58 @@ type TranslationStreamProps = {
   onReading: (reading: boolean) => void;
 };
 
+type ReadFailure = Extract<ResourceState, { status: 'error' }>;
+
+const collectChunks = async (
+  reader: ReadableStreamDefaultReader<string>,
+  append: (chunk: string) => void,
+): Promise<ReadFailure | undefined> => {
+  while (true) {
+    let pending: Promise<ReadableStreamReadResult<string>> | undefined;
+    try {
+      pending = reader.read();
+      const { done, value } = await pending;
+      if (done) return;
+      append(value);
+    } catch (error) {
+      // A throw before read() returns a Promise is a synchronous exception.
+      return { status: 'error', error, fromPromise: pending !== undefined, evaluatedAt: Date.now() };
+    }
+  }
+};
+
 const TranslationStream: FC<TranslationStreamProps> = ({ id, stream, onReading }) => {
   const [chunks, setChunks] = useState<string[]>([]);
+  const [reading, setReading] = useState(false);
+  const [readError, setReadError] = useState<ReadFailure>();
+  const [releaseError, setReleaseError] = useState<{ error: unknown }>();
+
   const getReader = useMemo(() => eager(() => stream.getReader(), {
     subscribeToValue: (reader) => {
       // Refresh the stream's locked getter when we acquire or release its reader.
+      let active = true;
+      setReading(true);
       onReading(true);
+      const append = (chunk: string) => setChunks((previous) => [...previous, chunk]);
+      void collectChunks(reader, append).then((failure) => {
+        try {
+          reader.releaseLock();
+        } catch (error) {
+          if (active) setReleaseError({ error });
+        }
+        if (!active) return;
+        setReadError(failure);
+        setReading(false);
+        onReading(false);
+      });
       return () => {
+        active = false;
         if (stream.locked) void reader.cancel().catch(() => {});
         onReading(false);
       };
     },
   }), [stream, onReading]);
   const { state } = useResourceEvaluation(getReader);
-  const reader = state.status === 'success' ? state.value as ReadableStreamDefaultReader<string> : undefined;
-  const read = useMemo(() => {
-    if (!reader) return;
-    return eager(async () => {
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) return;
-          setChunks((previous) => [...previous, value]);
-        }
-      } finally {
-        reader.releaseLock();
-        onReading(false);
-      }
-    });
-  }, [reader, onReading]);
-  const { state: reading } = useResourceEvaluation(read);
 
   if (state.status === 'error') {
     return <ObjectViewerPanel id={id + '#reader'} heading={<CallHeading code="stream.getReader()" />} result={state} />;
@@ -187,22 +217,28 @@ const TranslationStream: FC<TranslationStreamProps> = ({ id, stream, onReading }
 
   return (
     <Stack gap={1}>
-      {reading.status === 'pending' && <StatusAlert>Reading the translation stream…</StatusAlert>}
+      {reading && <StatusAlert>Reading the translation stream…</StatusAlert>}
       <ObjectViewerPanel
         id={id + '#chunks'}
         heading={<CodeHeading code={`const reader = stream.getReader()
 const chunks = []
-while (true) {
-  const { done, value } = await reader.read()
-  if (done) break
-  chunks.push(value)
-}
-reader.releaseLock()`} />}
+try {
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    chunks.push(value)
+  }
+} finally {
+  reader.releaseLock()
+}`} />}
         result={{ value: chunks }}
         name="chunks"
       />
-      {reading.status === 'error' && (
-        <ObjectViewerPanel id={id + '#read'} heading={<CallHeading code="reader.read()" />} result={reading} />
+      {readError && (
+        <ObjectViewerPanel id={id + '#read'} heading={<CallHeading code="reader.read()" />} result={readError} />
+      )}
+      {releaseError && (
+        <ObjectViewerPanel id={id + '#release'} heading={<CallHeading code="reader.releaseLock()" />} result={releaseError} />
       )}
       <ObjectViewerPanel
         id={id + '#translation'}

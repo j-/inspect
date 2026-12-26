@@ -190,6 +190,21 @@ it('distinguishes synchronous browser errors from rejected model promises', asyn
   expect(screen.queryByText('detect()', { selector: 'button' })).toBeNull();
 });
 
+it('reports synchronous reader and release errors against their own calls', async () => {
+  const reader = {
+    read() { throw new TypeError('Read failed'); },
+    releaseLock() { throw new TypeError('Release failed'); },
+  };
+  const model = { ...session(), translateStreaming: () => ({ getReader: () => reader }) };
+  vi.stubGlobal('Translator', { availability: async () => 'available', create: async () => model });
+  await act(async () => render(<Translate />));
+  await click('create()');
+  await click('translateStreaming()');
+  expect(panel('reader.read()')).toContain('TypeError: Read failed');
+  expect(panel('reader.read()')).not.toContain('Promise(rejected)');
+  expect(panel('reader.releaseLock()')).toContain('TypeError: Release failed');
+});
+
 it('preserves streamed text on read failure and cancels a replaced stream', async () => {
   const cancel = vi.fn();
   let controller!: ReadableStreamDefaultController<string>;

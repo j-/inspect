@@ -7,13 +7,30 @@ import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { eager } from '#/resource';
 
+// Use the expressions in the headings so native errors name the policy API.
+const policies = {
+  featurePolicy: {
+    features: () => document.featurePolicy!.features(),
+    allowedFeatures: () => document.featurePolicy!.allowedFeatures(),
+    allowsFeature: (...args) => document.featurePolicy!.allowsFeature(...args),
+    getAllowlistForFeature: (feature) => document.featurePolicy!.getAllowlistForFeature(feature),
+  },
+  permissionsPolicy: {
+    features: () => document.permissionsPolicy!.features(),
+    allowedFeatures: () => document.permissionsPolicy!.allowedFeatures(),
+    allowsFeature: (...args) => document.permissionsPolicy!.allowsFeature(...args),
+    getAllowlistForFeature: (feature) => document.permissionsPolicy!.getAllowlistForFeature(feature),
+  },
+} satisfies Record<string, FeaturePolicy>;
+
 type DocumentPolicyInspectorProps = {
-  api: 'featurePolicy' | 'permissionsPolicy';
+  api: keyof typeof policies;
 };
 
 export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api }) => {
   const { pathname } = useLocation();
   const name = `document.${api}`;
+  const policy = policies[api];
   const receiver = ['document.', [api, 'property']] as const;
   const featureListId = useId();
   const [features, setFeatures] = useState<string[]>([]);
@@ -23,18 +40,18 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
   const resources = useMemo(() => ({
     policy: eager(() => document[api]),
     features: eager(() => {
-      const result = document[api]!.features();
+      const result = policy.features();
       setFeatures(result ?? []);
       return result;
     }),
-    allowedFeatures: eager(() => document[api]!.allowedFeatures()),
-  }), [api]);
+    allowedFeatures: eager(policy.allowedFeatures),
+  }), [api, policy]);
 
   const allowsFeature = useMemo(() => eager(() => origin
-    ? document[api]!.allowsFeature(feature, origin)
-    : document[api]!.allowsFeature(feature)), [api, feature, origin]);
+    ? policy.allowsFeature(feature, origin)
+    : policy.allowsFeature(feature)), [policy, feature, origin]);
 
-  const allowlist = useMemo(() => eager(() => document[api]!.getAllowlistForFeature(feature)), [api, feature]);
+  const allowlist = useMemo(() => eager(() => policy.getAllowlistForFeature(feature)), [policy, feature]);
 
   return (
     <Stack gap={4}>

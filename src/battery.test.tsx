@@ -14,6 +14,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('shows the native call error when getBattery is missing', async () => {
+  vi.stubGlobal('navigator', {});
+  const Battery = Route.options.component!;
+  await act(async () => { render(<Battery />); });
+  expect(screen.getByRole('alert').textContent).toBe('TypeError: navigator.getBattery is not a function');
+});
+
 it('shows the battery event prompt only for an active subscription with no recorded events', async () => {
   const battery = new EventTarget();
   let resolve!: (battery: EventTarget) => void;

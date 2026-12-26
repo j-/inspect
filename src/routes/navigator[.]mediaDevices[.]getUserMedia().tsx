@@ -44,7 +44,7 @@ const RouteComponent: FC = () => {
       {video === 'custom' && (
         <MediaConstraintsBuilder track="video" json={videoJson} constraints={videoConstraints} onChange={setVideoJson} />
       )}
-      <MediaRequestPanel key={JSON.stringify(options)} id={pathname} options={options} />
+      <MediaRequestPanel key={JSON.stringify([audio, video, audioJson, videoJson])} id={pathname} options={options} />
     </Stack>
   );
 };
@@ -97,7 +97,11 @@ type MediaRequestPanelProps = {
   options: MediaOptions | null;
 };
 
-const trackMethods = ['getTracks', 'getAudioTracks', 'getVideoTracks'] as const;
+const trackMethods = {
+  getTracks: (result: MediaStream) => result.getTracks(),
+  getAudioTracks: (result: MediaStream) => result.getAudioTracks(),
+  getVideoTracks: (result: MediaStream) => result.getVideoTracks(),
+};
 
 type MediaRequest = {
   stream?: MediaStream;
@@ -151,11 +155,10 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
       <ObjectViewerPanel
         id={id}
         heading={<MediaRequestHeading options={options} />}
-        name="navigator.mediaDevices.getUserMedia()"
         resource={resource}
-        actions={options ? trackMethods.map((method) => ({
+        actions={options ? Object.entries(trackMethods).map(([method, getTracks]) => ({
           buttonProps: { children: <code>result.{method}()</code> },
-          resource: (stream: unknown) => lazy(() => (stream as MediaStream)[method](), {
+          resource: (stream: unknown) => lazy(() => getTracks(stream as MediaStream), {
             subscribe: ({ reevaluate }) => poll(reevaluate, 1000),
           }),
         })) : undefined}

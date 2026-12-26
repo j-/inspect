@@ -6,6 +6,7 @@ import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { eager, lazy, listen } from '#/resource';
+import { onPromiseSettled } from '#/viewer/observePromise';
 import type { PathCommentFunction } from '#/viewer/types';
 
 export const Route = createFileRoute('/navigator.storage')({
@@ -32,10 +33,11 @@ function RouteComponent() {
   const { pathname } = useLocation();
   const [storageEvents] = useState(() => new EventTarget());
 
-  const persist = () => navigator.storage.persist().then((granted) => {
-    storageEvents.dispatchEvent(new Event('persist'));
-    return granted;
-  });
+  const persist = () => {
+    const request = navigator.storage.persist();
+    onPromiseSettled(request, () => storageEvents.dispatchEvent(new Event('persist')));
+    return request;
+  };
 
   return (
     <Stack gap={4}>

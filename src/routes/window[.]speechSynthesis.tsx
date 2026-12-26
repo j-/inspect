@@ -10,7 +10,11 @@ import { eager, lazy, listen } from '#/resource';
 
 const getSpeechSynthesis = () => window.speechSynthesis;
 
-const playbackMethods = ['pause', 'resume', 'cancel'] as const;
+const playbackMethods = {
+  pause: () => window.speechSynthesis.pause(),
+  resume: () => window.speechSynthesis.resume(),
+  cancel: () => window.speechSynthesis.cancel(),
+};
 const utteranceEvents = ['start', 'pause', 'resume', 'end', 'error'] as const;
 
 type SpeakPanelProps = {
@@ -46,8 +50,9 @@ const SpeakPanel: FC<SpeakPanelProps> = ({ id, voices, onPlaybackChange }) => {
   }, []);
 
   const speak = () => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    if (voice) utterance.voice = voice;
+    const utterance = voice
+      ? Object.assign(new SpeechSynthesisUtterance(text), { voice })
+      : new SpeechSynthesisUtterance(text);
     const subscription = new AbortController();
     const subscriptions = subscriptionsRef.current;
     const unsubscribe = () => {
@@ -179,13 +184,13 @@ const RouteComponent: FC = () => {
         resource={synthesisResource}
       />
       <SpeakPanel id={pathname + '#speak'} voices={voices} onPlaybackChange={refreshPlayback} />
-      {playbackMethods.map((method) => (
+      {Object.entries(playbackMethods).map(([method, invoke]) => (
         <ObjectViewerPanel
           key={method}
           id={pathname + '#' + method}
           heading={<CallHeading receiver="window.speechSynthesis" method={method} />}
           resource={lazy(() => {
-            const result = window.speechSynthesis[method]();
+            const result = invoke();
             refreshPlayback();
             return result;
           }, { label: method + '()' })}
@@ -194,6 +199,7 @@ const RouteComponent: FC = () => {
       <ObjectViewerPanel
         id={pathname + '#getVoices'}
         heading={<CallHeading code="window.speechSynthesis.getVoices()" />}
+        name="voices"
         resource={voicesResource}
         collapsible
         deferContentUntilOpen

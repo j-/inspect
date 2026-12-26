@@ -110,9 +110,12 @@ const PositionCall: FC<PositionCallProps> = ({ id, method, options }) => {
       if (active.current === request) setResult({ name: 'error', value: error });
     };
 
-    const value = options
-      ? navigator.geolocation[method](successCallback, errorCallback, options)
-      : navigator.geolocation[method](successCallback, errorCallback);
+    const args: Parameters<Geolocation['getCurrentPosition']> = options
+      ? [successCallback, errorCallback, options]
+      : [successCallback, errorCallback];
+    const value = method === 'getCurrentPosition'
+      ? navigator.geolocation.getCurrentPosition(...args)
+      : navigator.geolocation.watchPosition(...args);
     setResult((current) => current ?? 'waiting');
     if (typeof value === 'number') {
       request.watchId = value;

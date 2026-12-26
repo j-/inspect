@@ -204,8 +204,8 @@ const ModelCreation: FC<ModelCreationProps> = ({ api, id, options, withMonitor, 
           key={viewerKey}
           id={id}
           {...(api === 'Translator'
-            ? { receiver: 'translator', model: state.value as Translator }
-            : { receiver: 'detector', model: state.value as LanguageDetector })}
+            ? { receiver: 'translator', translator: state.value as Translator }
+            : { receiver: 'detector', detector: state.value as LanguageDetector })}
           closed={closed}
           onDestroy={close}
         />

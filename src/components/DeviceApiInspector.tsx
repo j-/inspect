@@ -9,6 +9,7 @@ import { PermissionPanel } from './PermissionPanel';
 import { UnavailableAlert } from './StatusAlert';
 import { eager, lazy, listen } from '#/resource';
 import { codeTypography } from '#/theme';
+import { onPromiseSettled } from '#/viewer/observePromise';
 
 type DeviceAccess = EventTarget & {
   getDevices?: () => Promise<object[]>;
@@ -26,14 +27,17 @@ type DeviceNavigator = Navigator & {
 const deviceApis = {
   usb: {
     getDevices: () => (navigator as DeviceNavigator).usb!.getDevices!(),
+    requestDevice: (options: object) => (navigator as DeviceNavigator).usb!.requestDevice!(options),
     requestDefaults: '{"filters": []}',
   },
   hid: {
     getDevices: () => (navigator as DeviceNavigator).hid!.getDevices!(),
+    requestDevice: (options: object) => (navigator as DeviceNavigator).hid!.requestDevice!(options),
     requestDefaults: '{"filters": []}',
   },
   bluetooth: {
     getDevices: () => (navigator as DeviceNavigator).bluetooth!.getDevices!(),
+    requestDevice: (options: object) => (navigator as DeviceNavigator).bluetooth!.requestDevice!(options),
     requestDefaults: '{"acceptAllDevices": true}',
   },
 };
@@ -85,9 +89,8 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
   }, [api, target, requestEvents]);
 
   const availabilityResource = useMemo(() => {
-    const getAvailability = bluetooth?.getAvailability;
-    if (typeof getAvailability !== 'function') return;
-    return eager(() => getAvailability.call(bluetooth), {
+    if (typeof bluetooth?.getAvailability !== 'function') return;
+    return eager(() => (navigator as DeviceNavigator).bluetooth!.getAvailability!(), {
       subscribe: ({ reevaluate }) => listen(bluetooth, reevaluate, 'availabilitychanged'),
     });
   }, [bluetooth]);
@@ -109,8 +112,6 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
     );
   }
 
-  const requestDevice = target.requestDevice;
-
   return (
     <>
       {api === 'bluetooth' && (availabilityResource ? (
@@ -130,12 +131,12 @@ const DeviceApiDetails: FC<DeviceApiDetailsProps> = ({ api, id }) => {
 
       {devicesPanel}
 
-      {typeof requestDevice === 'function' ? (
+      {typeof target.requestDevice === 'function' ? (
         <DeviceRequestPanel
           id={`${id}#requestDevice`}
           name={name}
           defaultOptions={deviceApis[api].requestDefaults}
-          requestDevice={(options) => requestDevice.call(target, options)}
+          requestDevice={deviceApis[api].requestDevice}
           onFulfilled={() => requestEvents.dispatchEvent(new Event('fulfilled'))}
         />
       ) : <UnavailableAlert name={`${name}.requestDevice()`} />}
@@ -162,13 +163,10 @@ type DeviceRequestPanelProps = {
 
 const DeviceRequestPanel: FC<DeviceRequestPanelProps> = ({ id, name, defaultOptions, requestDevice, onFulfilled }) => {
   const [input, setInput] = useState(defaultOptions);
-  const [submitted, setSubmitted] = useState<object>();
   const options = parseOptions(input);
-  const shownOptions = submitted ?? options;
   const resource = options && lazy(() => {
-    setSubmitted(options);
     const result = requestDevice(options);
-    void result.then(onFulfilled, () => {});
+    onPromiseSettled(result, onFulfilled);
     return result;
   }, { label: 'requestDevice()' });
 
@@ -187,10 +185,11 @@ const DeviceRequestPanel: FC<DeviceRequestPanelProps> = ({ id, name, defaultOpti
         sx={{ '& textarea': { ...codeTypography } }}
       />
       <ObjectViewerPanel
+        key={input}
         id={id}
         heading={(
           <CallHeading receiver={name} method="requestDevice">
-            {shownOptions ? <CallArgument value={shownOptions} /> : '…'}
+            {options ? <CallArgument value={options} /> : '…'}
           </CallHeading>
         )}
         resource={resource}

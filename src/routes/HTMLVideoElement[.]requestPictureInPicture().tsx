@@ -25,13 +25,6 @@ function RouteComponent() {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [disabled, setDisabled] = useState(false);
 
-  function requestPictureInPicture() {
-    if (!video?.requestPictureInPicture) {
-      throw new DOMException('Video Picture-in-Picture is unavailable', 'NotSupportedError');
-    }
-    return video.requestPictureInPicture();
-  }
-
   return (
     <Stack gap={2}>
       <Box
@@ -55,7 +48,7 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={`${pathname}#requestPictureInPicture`}
         heading={<CallHeading code="video.requestPictureInPicture()" />}
-        resource={lazy(requestPictureInPicture, { label: 'video.requestPictureInPicture()' })}
+        resource={lazy(() => video!.requestPictureInPicture(), { label: 'video.requestPictureInPicture()' })}
       />
       <ObjectViewerPanel
         id={`${pathname}#pictureInPictureEnabled`}

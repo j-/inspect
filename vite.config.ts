@@ -24,7 +24,9 @@ const config = defineConfig({
             plugins: [{
               name: 'minify-non-route-identifiers',
               renderChunk(code, chunk) {
+                // Route helpers can become shared chunks when several routes use them.
                 if (chunk.facadeModuleId?.includes('/src/routes/')) return null;
+                if (chunk.moduleIds.some((id) => /\/src\/components\/\w+Inspector\.tsx$/.test(id))) return null;
                 return transformWithEsbuild(code, chunk.fileName, {
                   loader: 'js',
                   format: 'esm',

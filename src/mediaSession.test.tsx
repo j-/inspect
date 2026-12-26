@@ -53,7 +53,7 @@ const register = (action: string) => {
 };
 
 const remove = (action: string) => {
-  fireEvent.click(within(panel(action)).getByText(`setActionHandler("${action}", null)`));
+  fireEvent.click(within(panel(action)).getByText(`navigator.mediaSession.setActionHandler("${action}", null)`));
 };
 
 it('offers every action without registering on page load and removes only installed handlers', async () => {

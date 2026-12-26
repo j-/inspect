@@ -3,7 +3,8 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
-import { CallHeading } from '#/components/CallHeading';
+import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { CodeFragment } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager, listen } from '#/resource';
 
@@ -12,17 +13,13 @@ export const Route = createFileRoute('/Image()')({
 });
 
 function createImageResource(width: number, height: number, src: string) {
-  return eager(() => {
-    const image = new Image(width, height);
-    image.src = src;
-    return image;
-  }, {
+  return eager(() => Object.assign(new Image(width, height), { src }), {
     subscribeToValue: (image, { refresh }) => listen(image, refresh, 'load', 'error'),
   });
 }
 
-const sampleImage = createImageResource(100, 100,
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAn8B9pXrHAAAAABJRU5ErkJggg==');
+const sampleSrc = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAn8B9pXrHAAAAABJRU5ErkJggg==';
+const sampleImage = createImageResource(100, 100, sampleSrc);
 
 function RouteComponent() {
   const [uploadedSrc, setUploadedSrc] = useState<string | null>(null);
@@ -92,7 +89,12 @@ function RouteComponent() {
 
       <ObjectViewerPanel
         id={pathname}
-        heading={<CallHeading code="new Image(100, 100)" />}
+        heading={(
+          <CallHeading receiver="Object" method="assign">
+            <CodeFragment code="new Image(100, 100), " />
+            <CallArgument value={{ src: sampleSrc }} />
+          </CallHeading>
+        )}
         resource={sampleImage}
         filterKeys={(_thisObject, _fullPath, key) => !(key in HTMLElement.prototype)}
       />

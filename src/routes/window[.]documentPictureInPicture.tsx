@@ -59,8 +59,9 @@ const RequestWindowPanel: FC<RequestWindowPanelProps> = ({ pathname, pipWindow }
   const { field, options, revision } = useRequestOptions<DocumentPictureInPictureOptions>(pathname);
 
   function requestWindow() {
-    const api = window.documentPictureInPicture!;
-    const request = options ? api.requestWindow(options) : api.requestWindow();
+    const request = options
+      ? window.documentPictureInPicture!.requestWindow(options)
+      : window.documentPictureInPicture!.requestWindow();
     onPromiseSettled(request, (pipWindow) => {
       rememberPictureInPictureWindow(pipWindow);
       showPictureInPictureInspector(pipWindow);
@@ -88,7 +89,7 @@ const RequestWindowPanel: FC<RequestWindowPanelProps> = ({ pathname, pipWindow }
         resource={lazy(requestWindow, {
           subscribeToValue: (value, { refresh }) => subscribeToPictureInPictureResult(value, refresh),
         })}
-        actions={pipWindow ? pictureInPictureRequestResultActions : undefined}
+        actions={(result) => pipWindow && result === pipWindow ? pictureInPictureRequestResultActions : []}
         defaultIsExpanded={(_, path) => path.length === 0}
       />
     </Stack>

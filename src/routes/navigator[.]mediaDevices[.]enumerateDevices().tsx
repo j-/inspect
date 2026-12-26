@@ -6,8 +6,8 @@ import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager, listen } from '#/resource';
 
-type TorchCapabilities = MediaTrackCapabilities & {
-  torch?: boolean | boolean[];
+type VideoInput = MediaDeviceInfo & {
+  getCapabilities?(): (MediaTrackCapabilities & { torch?: boolean | boolean[] }) | undefined;
 };
 
 const RouteComponent: FC = () => {
@@ -32,12 +32,9 @@ const RouteComponent: FC = () => {
   .map((device) => [device.label, device.getCapabilities?.()?.torch])`} />
         )}
         resource={eager(
-          async () => Array.from(await navigator.mediaDevices.enumerateDevices())
+          () => navigator.mediaDevices.enumerateDevices().then((devices) => Array.from(devices)
             .filter((device) => device.kind === 'videoinput')
-            .map((device) => {
-              const capabilities: TorchCapabilities | undefined = (device as InputDeviceInfo).getCapabilities?.();
-              return [device.label, capabilities?.torch];
-            }),
+            .map((device: VideoInput) => [device.label, device.getCapabilities?.()?.torch])),
           { subscribe: ({ reevaluate }) => listen(navigator.mediaDevices, reevaluate, 'devicechange') },
         )}
       />

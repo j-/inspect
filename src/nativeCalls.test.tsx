@@ -4,9 +4,13 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectViewerPanel, type ObjectViewerPanelProps } from '#/components/ObjectViewerPanel';
 import { PermissionPanel } from '#/components/PermissionPanel';
-import { showPictureInPictureInspector } from '#/components/PictureInPictureWindowPanel';
+import { pictureInPictureRequestResultActions, showPictureInPictureInspector } from '#/components/PictureInPictureWindowPanel';
+import { Route as VideoRoute } from '#/routes/HTMLVideoElement[.]requestPictureInPicture()';
+import { Route as KeyboardRoute } from '#/routes/navigator[.]keyboard';
+import { Route as DevicesRoute } from '#/routes/navigator[.]mediaDevices[.]enumerateDevices()';
 import { Route as MediaRoute } from '#/routes/navigator[.]mediaDevices[.]getUserMedia()';
 import { Route as PermissionsRoute } from '#/routes/navigator[.]permissions';
+import { Route as StorageRoute } from '#/routes/navigator[.]storage';
 import { Route as PictureInPictureRoute } from '#/routes/window[.]documentPictureInPicture';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
@@ -19,22 +23,25 @@ vi.mock('#/components/ObjectViewerPanel', () => ({
   ObjectViewerPanel: vi.fn(({ heading }: ObjectViewerPanelProps) => <>{heading}</>),
 }));
 
-vi.mock('#/components/PictureInPictureWindowPanel', () => ({
-  PictureInPictureDisplayModePanel: () => null,
-  PictureInPictureWindowPanel: () => null,
-  pictureInPictureRequestResultActions: [],
+vi.mock('#/components/PictureInPictureWindowPanel', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   showPictureInPictureInspector: vi.fn(),
 }));
 
+const Video = VideoRoute.options.component!;
+const Keyboard = KeyboardRoute.options.component!;
+const Devices = DevicesRoute.options.component!;
 const Media = MediaRoute.options.component!;
 const Permissions = PermissionsRoute.options.component!;
+const Storage = StorageRoute.options.component!;
 const PictureInPicture = PictureInPictureRoute.options.component!;
 const query = vi.fn();
 const getUserMedia = vi.fn();
 const requestWindow = vi.fn();
+const persist = vi.fn();
 
 beforeEach(() => {
-  vi.stubGlobal('navigator', { permissions: { query }, mediaDevices: { getUserMedia } });
+  vi.stubGlobal('navigator', { permissions: { query }, mediaDevices: { getUserMedia }, storage: { persist } });
   vi.stubGlobal('documentPictureInPicture', Object.assign(new EventTarget(), { window: null, requestWindow }));
 });
 
@@ -46,7 +53,7 @@ afterEach(() => {
 });
 
 const evaluationFor = (id: string) => {
-  const panel = vi.mocked(ObjectViewerPanel).mock.calls.find(([props]) => props.id === id);
+  const panel = vi.mocked(ObjectViewerPanel).mock.calls.filter(([props]) => props.id === id).at(-1);
   if (!panel?.[0].resource) throw new Error(`Missing resource for ${id}`);
   return panel[0].resource.evaluate;
 };
@@ -55,6 +62,7 @@ describe.each([
   { method: 'query', call: query, element: <PermissionPanel id="camera" name="camera" />, id: 'camera' },
   { method: 'getUserMedia', call: getUserMedia, element: <Media />, id: '/test' },
   { method: 'requestWindow', call: requestWindow, element: <PictureInPicture />, id: '/test#requestWindow' },
+  { method: 'persist', call: persist, element: <Storage />, id: '/test#persist' },
 ])('$method()', ({ method, call, element, id }) => {
   it('preserves a synchronous exception', () => {
     const error = new TypeError('invalid argument');
@@ -78,6 +86,19 @@ describe.each([
     });
     if (method === 'query') expect(screen.getByTitle('Permission query failed')).toBeTruthy();
   });
+});
+
+it.each([
+  { element: <Keyboard />, api: 'keyboard', method: 'getLayoutMap', id: '/test#layoutMapEntries' },
+  { element: <Devices />, api: 'mediaDevices', method: 'enumerateDevices', id: '/test#video-torch-capabilities' },
+])('preserves throws before awaiting $method() and rejections afterwards', async ({ element, api, method, id }) => {
+  const error = new TypeError('failed to start');
+  const call = vi.fn().mockImplementationOnce(() => { throw error; }).mockRejectedValueOnce(error);
+  vi.stubGlobal('navigator', { [api]: { [method]: call } });
+  render(element);
+  const evaluate = evaluationFor(id);
+  expect(evaluate).toThrow(error);
+  await expect(evaluate()).rejects.toBe(error);
 });
 
 it('updates the permission icon from the native status', async () => {
@@ -149,7 +170,22 @@ it('exposes the native property access error when Document Picture-in-Picture is
   vi.stubGlobal('documentPictureInPicture', undefined);
   render(<PictureInPicture />);
   expect(evaluationFor('/test#requestWindow')).toThrow(TypeError);
+  expect(evaluationFor('/test#window')).toThrow(TypeError);
   expect(showPictureInPictureInspector).not.toHaveBeenCalled();
+});
+
+it('closes the window returned by the request even if the current window has changed', () => {
+  const original = { close: vi.fn() };
+  const current = { close: vi.fn() };
+  vi.stubGlobal('documentPictureInPicture', { window: current });
+  pictureInPictureRequestResultActions[0].resource(original).evaluate();
+  expect(original.close).toHaveBeenCalledExactlyOnceWith();
+  expect(current.close).not.toHaveBeenCalled();
+});
+
+it('calls the video element directly when requestPictureInPicture is unavailable', () => {
+  render(<Video />);
+  expect(evaluationFor('/test#requestPictureInPicture')).toThrow('video.requestPictureInPicture is not a function');
 });
 
 it('keeps the native window result when setting up its inspector fails', async () => {
