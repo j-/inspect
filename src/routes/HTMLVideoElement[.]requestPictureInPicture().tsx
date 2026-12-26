@@ -44,7 +44,7 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={`${pathname}#requestPictureInPicture`}
         heading={<CallHeading code="video.requestPictureInPicture()" />}
-        resource={lazy(() => video!.requestPictureInPicture(), { label: 'video.requestPictureInPicture()' })}
+        resource={lazy(() => video!.requestPictureInPicture(), { label: 'requestPictureInPicture()' })}
       />
       <ObjectViewerPanel
         id={`${pathname}#pictureInPictureEnabled`}
@@ -68,7 +68,7 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={`${pathname}#exitPictureInPicture`}
         heading={<CallHeading code="document.exitPictureInPicture()" />}
-        resource={lazy(() => document.exitPictureInPicture(), { label: 'document.exitPictureInPicture()' })}
+        resource={lazy(() => document.exitPictureInPicture(), { label: 'exitPictureInPicture()' })}
       />
     </Stack>
   );

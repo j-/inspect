@@ -1,14 +1,10 @@
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
-import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import TerminalOutlinedIcon from '@mui/icons-material/TerminalOutlined';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
-import { alpha } from '@mui/material/styles';
-import Tooltip from '@mui/material/Tooltip';
-import { useRef, useState, type FC, type ReactElement } from 'react';
+import { useRef, useState, type FC } from 'react';
+import { ClearButton, ControlRow, EvaluationButton, UtilityButton } from './ControlButton';
 import { PanelError } from './PanelError';
 import type { PanelState } from './panelState';
 
@@ -27,35 +23,6 @@ type CopyFailure = {
   state: PanelState;
   noJSON: true;
 };
-
-type UtilityButtonProps = {
-  label: string;
-  icon: ReactElement;
-  onClick: () => void;
-};
-
-const controlHeight = { xs: 36, sm: 32 };
-
-const UtilityButton: FC<UtilityButtonProps> = ({ label, icon, onClick }) => (
-  <Tooltip title={label}>
-    <Button
-      size="small"
-      aria-label={label}
-      onClick={onClick}
-      sx={{
-        gap: 0.75,
-        color: 'text.secondary',
-        justifyContent: 'center',
-        minWidth: 40,
-        minHeight: controlHeight,
-        px: 1,
-      }}
-    >
-      {icon}
-      <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{label}</Box>
-    </Button>
-  </Tooltip>
-);
 
 export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label, onClear }) => {
   const [failure, setFailure] = useState<CopyFailure>();
@@ -88,45 +55,37 @@ export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label
 
   return (
     <Stack gap={1}>
-      <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-        {onEvaluate && (
-          <Button
-            size="small"
+      <ControlRow>
+        {onEvaluate ? (
+          <EvaluationButton
+            label={label}
+            pending={state.status === 'pending'}
+            repeat={state.status !== 'idle'}
             onClick={onEvaluate}
-            disabled={state.status === 'pending'}
-            startIcon={label || state.status === 'idle' ? <PlayArrowRoundedIcon /> : <RefreshRoundedIcon />}
-            sx={(theme) => ({
-              px: 1.5,
-              minHeight: controlHeight,
-              color: 'primary.dark',
-              bgcolor: alpha(theme.palette.primary.main, 0.09),
-              '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.15) },
-            })}
-          >
-            {label ?? (state.status === 'idle' ? 'Evaluate' : 'Re-evaluate')}
-          </Button>
-        )}
+          />
+        ) : state.status === 'pending' && <CircularProgress size={16} aria-label="Evaluating" />}
         {state.status === 'success' && (
-          <Stack direction="row" gap={0.5} sx={{ ml: onEvaluate ? 'auto' : 0 }}>
+          <Stack direction="row" flexWrap="wrap" gap={0.5} sx={{ ml: onEvaluate ? 'auto' : 0 }}>
             <UtilityButton
+              compact
               label="Log to console"
               icon={<TerminalOutlinedIcon fontSize="small" />}
               onClick={() => console.log(state.value)}
             />
-            <UtilityButton label="Copy to clipboard" icon={<ContentCopyOutlinedIcon fontSize="small" />} onClick={copy} />
+            <UtilityButton
+              compact
+              label="Copy to clipboard"
+              icon={<ContentCopyOutlinedIcon fontSize="small" />}
+              onClick={copy}
+            />
           </Stack>
         )}
         {onClear && (
-          <Button
-            size="small"
-            sx={{ ml: 'auto', minWidth: 0, minHeight: controlHeight, color: 'text.secondary' }}
-            onClick={onClear}
-          >
-            Clear
-          </Button>
+          <Box sx={{ ml: state.status === 'success' && onEvaluate ? 0 : 'auto' }}>
+            <ClearButton onClick={onClear} />
+          </Box>
         )}
-        {state.status === 'pending' && <CircularProgress size={16} />}
-      </Stack>
+      </ControlRow>
       {failure?.state === state && (
         'noJSON' in failure ? (
           <Box role="alert" typography="body2" color="error.dark">

@@ -1,14 +1,15 @@
-import Button, { type ButtonProps } from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { alpha } from '@mui/material/styles';
-import { useId, useMemo, type FC } from 'react';
+import { useId, useMemo, type FC, type ReactNode } from 'react';
 import type { Resource } from '../resource';
+import { ActionButton } from './ControlButton';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import type { PanelState } from './panelState';
 import { useResourceEvaluation } from './useResourceEvaluation';
 
 export type ActionSectionProps = {
-  buttonProps: ButtonProps;
+  label: ReactNode;
+  disabled?: boolean;
   resource: (value: unknown) => Resource;
   actions?: ActionSectionProps[];
 };
@@ -39,7 +40,8 @@ export const PanelActions: FC<PanelActionsProps> = ({ actions, state }) => {
 type ActionProps = ActionSectionProps & { resourceValue?: unknown };
 
 export const ActionSection: FC<ActionProps> = ({
-  buttonProps: { sx = [], ...buttonProps },
+  label,
+  disabled,
   resource,
   resourceValue,
   actions,
@@ -49,26 +51,9 @@ export const ActionSection: FC<ActionProps> = ({
 
   return (
     <Stack gap={1} width="100%">
-      <Button
-        {...buttonProps}
-        variant="outlined"
-        color="secondary"
-        size="small"
-        sx={[
-          {
-            alignSelf: 'flex-start',
-            maxWidth: '100%',
-            minHeight: { xs: 36, sm: 32 },
-            color: 'secondary.dark',
-            borderColor: (theme) => alpha(theme.palette.secondary.main, 0.24),
-          },
-          ...(Array.isArray(sx) ? sx : [sx]),
-        ]}
-        onClick={(e) => {
-          buttonProps.onClick?.(e);
-          run(resource(resourceValue));
-        }}
-      />
+      <ActionButton disabled={disabled} onClick={() => run(resource(resourceValue))}>
+        {label}
+      </ActionButton>
 
       {state.status !== 'idle' && (
         <ObjectViewerPanel

@@ -1,10 +1,11 @@
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useId, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from './ArgumentField';
+import { UtilityButton } from './ControlButton';
 import { isJsonObject, JsonArgumentField } from './JsonArgumentField';
 import { createArgumentSelect, NumberOptionField } from './RequestOptionField';
 
@@ -232,7 +233,7 @@ const ConstraintRow: FC<ConstraintRowProps> = ({ name, value, defaultValue, onCh
           </Typography>
         </>
       )}
-      <Button size="small" sx={{ alignSelf: 'start' }} onClick={onRemove} aria-label={`Remove ${name}`}>Remove</Button>
+      <UtilityButton label={`Remove ${name}`} icon={<RemoveCircleOutlineIcon fontSize="small" />} onClick={onRemove} />
     </Stack>
   );
 };

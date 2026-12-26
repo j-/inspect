@@ -1,10 +1,11 @@
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { ArgumentCheckbox, ArgumentFields, OptionalTextField, type FieldProps } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { ClearButton, ControlRow, FileButton, UtilityButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { lazy } from '#/resource';
@@ -51,7 +52,7 @@ const RouteComponent: FC = () => {
           key={`${method}/${revision}`}
           id={`${pathname}#${method}`}
           heading={<ShareHeading method={method} data={data} />}
-          resource={lazy<boolean | void>(() => evaluate(method), { label: `navigator.${method}()` })}
+          resource={lazy<boolean | void>(() => evaluate(method), { label: method + '()' })}
         />
       ))}
     </Stack>
@@ -72,38 +73,18 @@ const ShareFilesField: FC<FieldProps<File[] | undefined>> = ({ id, label, value:
     />
     {files && (
       <>
-        <Stack direction="row" gap={1} flexWrap="wrap">
-          <Button component="label" size="small" variant="outlined">
-            Choose files
-            <Box
-              component="input"
-              type="file"
-              multiple
-              sx={{
-                clipPath: 'inset(50%)',
-                position: 'absolute',
-                width: '1px',
-                height: '1px',
-                overflow: 'hidden',
-              }}
-              onChange={(event) => {
-                const selected = Array.from(event.target.files ?? []);
-                if (selected.length) onChange([...files, ...selected]);
-                event.target.value = '';
-              }}
-            />
-          </Button>
-          <Button
-            size="small"
+        <ControlRow>
+          <FileButton label="Choose files" multiple onSelect={(selected) => onChange([...files, ...selected])} />
+          <UtilityButton
+            label="Add example file"
+            icon={<AddRoundedIcon fontSize="small" />}
             onClick={() => onChange([
               ...files,
               new File(['Example file content'], 'example.txt', { type: 'text/plain' }),
             ])}
-          >
-            Add example file
-          </Button>
-          {files.length > 0 && <Button size="small" onClick={() => onChange([])}>Clear files</Button>}
-        </Stack>
+          />
+          {files.length > 0 && <ClearButton label="Clear files" onClick={() => onChange([])} />}
+        </ControlRow>
         {files.length > 0 && (
           <Box component="ul" sx={{ my: 0, pl: 3 }}>
             {files.map((file, index) => (

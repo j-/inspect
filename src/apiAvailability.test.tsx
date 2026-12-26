@@ -32,8 +32,8 @@ it('keeps cookie queries usable when the store is absent', async () => {
   expect(screen.queryByRole('status')).toBeNull();
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'sample' } });
   expect(document.body.textContent).toContain('window.cookieStore.get("sample")');
-  click('window.cookieStore.get(name)');
-  click('window.cookieStore.getAll(name)');
+  click('get()');
+  click('getAll()');
   expect(screen.getAllByRole('alert')).toHaveLength(3);
 });
 
@@ -44,7 +44,7 @@ it('refreshes cookies on change even when the named get method is missing', asyn
   await act(async () => { render(<Cookies />); });
   expect(getAll).toHaveBeenCalledExactlyOnceWith();
   expect(screen.getByRole('status').textContent).toContain('Waiting');
-  click('window.cookieStore.get(name)');
+  click('get()');
   expect(screen.getByRole('alert').textContent).toBe('TypeError: window.cookieStore.get is not a function');
   await act(async () => { store.dispatchEvent(new Event('change')); });
   expect(getAll).toHaveBeenCalledTimes(2);
@@ -57,10 +57,10 @@ it('shows missing crypto methods on demand and calls native byte encoders withou
   vi.stubGlobal('crypto', { getRandomValues });
   await act(async () => { render(<Crypto />); });
   expect(getRandomValues).not.toHaveBeenCalled();
-  click('window.crypto.randomUUID()');
-  click('window.crypto.subtle.digest()');
+  click('randomUUID()');
+  click('digest()');
   expect(screen.getAllByRole('alert')).toHaveLength(2);
-  click('window.crypto.getRandomValues()');
+  click('getRandomValues()');
   click('result.toHex()');
   expect(document.body.textContent).toContain('TypeError: result.toHex is not a function');
 });
@@ -88,6 +88,6 @@ it('isolates throwing document PiP getters from the display mode and request con
   await act(async () => { render(<PictureInPicture />); });
   expect(screen.getByText('false')).toBeTruthy();
   expect(screen.getAllByRole('alert')).toHaveLength(2);
-  click('Evaluate');
+  click('requestWindow()');
   expect(screen.getAllByRole('alert').map((node) => node.textContent)).toEqual(Array(3).fill('TypeError: PiP blocked'));
 });

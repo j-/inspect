@@ -24,7 +24,8 @@ const panel = (heading: string) => {
 };
 
 const click = async (name: string) => {
-  await act(async () => { fireEvent.click(screen.getByText(name, { selector: 'button' })); });
+  const button = screen.getByText((_, element) => element?.textContent === name, { selector: 'button' });
+  await act(async () => { fireEvent.click(button); });
 };
 
 const change = async (name: string, value: string) => {

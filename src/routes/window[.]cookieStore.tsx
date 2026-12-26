@@ -37,7 +37,7 @@ function RouteComponent() {
             heading={<CookieStoreHeading method={method} name={name} />}
             resource={lazy<CookieListItem | CookieList | null>(
               () => method === 'get' ? window.cookieStore.get(name) : window.cookieStore.getAll(name),
-              { label: `window.cookieStore.${method}(name)` },
+              { label: method + '()' },
             )}
           />
         ))}

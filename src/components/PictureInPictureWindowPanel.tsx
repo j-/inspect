@@ -6,6 +6,7 @@ import Stack from '@mui/material/Stack';
 import { ThemeProvider } from '@mui/material/styles';
 import { createRoot } from 'react-dom/client';
 import type { ActionSectionProps } from './ActionSection';
+import { CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { eager, listen } from '#/resource';
@@ -39,12 +40,12 @@ type PictureInPictureWindowPanelProps = {
 };
 
 export const pictureInPictureRequestResultActions: ActionSectionProps[] = [{
-  buttonProps: { children: <code>result.close()</code> },
+  label: <CallHeading code="result.close()" />,
   resource: (result) => eager(() => (result as Window).close()),
 }];
 
 const pictureInPictureWindowActions: ActionSectionProps[] = [{
-  buttonProps: { children: <code>window.documentPictureInPicture.window.close()</code> },
+  label: <CallHeading code="window.documentPictureInPicture.window.close()" />,
   resource: () => eager(() => window.documentPictureInPicture!.window!.close()),
 }];
 

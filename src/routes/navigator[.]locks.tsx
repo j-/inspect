@@ -1,12 +1,12 @@
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
+import { ActionButton, ControlRow } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { BooleanOptionField, createOptionSelect } from '#/components/RequestOptionField';
 import { StatusAlert } from '#/components/StatusAlert';
@@ -26,9 +26,7 @@ const RouteComponent: FC = () => {
         resource={eager(() => navigator.locks)}
         actions={[
           {
-            buttonProps: {
-              children: <code>navigator.locks.query()</code>,
-            },
+            label: <CallHeading code="navigator.locks.query()" />,
             resource: () => eager(() => navigator.locks.query()),
           },
         ]}
@@ -148,7 +146,7 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
     request.controller.abort();
     setCanAbort(false);
     if (request.lock) {
-      setStatus('Signal aborted. Lock held until Resolve or Reject.');
+      setStatus('Signal aborted. Lock held until resolve() or reject().');
     } else {
       setPhase('settling');
     }
@@ -172,29 +170,24 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
         key={revision}
         id={id}
         heading={<LockRequestHeading lockName={lockName} options={options} />}
-        resource={{ autoEvaluate: false, evaluate: requestLock, label: 'navigator.locks.request()' }}
+        resource={{ autoEvaluate: false, evaluate: requestLock, label: 'request()' }}
       />
 
       {callbackResource && (
         <ObjectViewerPanel id={`${id}#callback`} heading={<CallHeading code="callback(lock)" />} name="lock" resource={callbackResource} />
       )}
 
-      <Stack direction="row" gap={1} flexWrap="wrap">
-        <Button
-          size="small"
-          variant="outlined"
-          disabled={!canAbort || phase === 'settling'}
-          onClick={abortRequest}
-        >
-          Abort
-        </Button>
-        <Button size="small" variant="outlined" disabled={phase !== 'held'} onClick={() => settleLock('resolve')}>
-          Resolve
-        </Button>
-        <Button size="small" variant="outlined" disabled={phase !== 'held'} onClick={() => settleLock('reject')}>
-          Reject
-        </Button>
-      </Stack>
+      <ControlRow>
+        <ActionButton disabled={!canAbort || phase === 'settling'} onClick={abortRequest}>
+          <CallHeading code="controller.abort()" />
+        </ActionButton>
+        <ActionButton disabled={phase !== 'held'} onClick={() => settleLock('resolve')}>
+          <CallHeading code="resolve()" />
+        </ActionButton>
+        <ActionButton disabled={phase !== 'held'} onClick={() => settleLock('reject')}>
+          <CallHeading code={'reject(new Error("Lock callback rejected"))'} />
+        </ActionButton>
+      </ControlRow>
 
       <LockRequestStatus status={status} isHeld={isHeld} />
     </Stack>

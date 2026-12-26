@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
@@ -25,10 +26,10 @@ function RouteComponent() {
         heading={<CodeHeading code="new EyeDropper()" />}
         name="new EyeDropper()"
         resource={eager(() => new EyeDropper())}
-        actions={(value) => value instanceof EyeDropper ? [
+        actions={(result) => result instanceof EyeDropper ? [
           {
-            buttonProps: { children: <code>.open()</code> },
-            resource: () => eager(() => value.open()),
+            label: <CallHeading code="result.open()" />,
+            resource: () => eager(() => result.open()),
           },
         ] : []}
       />

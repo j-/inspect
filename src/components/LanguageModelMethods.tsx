@@ -1,9 +1,9 @@
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeFragment, CodeHeading } from './CodeHeading';
+import { ActionButton, ControlRow } from './ControlButton';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { Panel } from './Panel';
 import { PanelControls } from './PanelControls';
@@ -114,16 +114,14 @@ const Operation: FC<OperationProps> = ({ id, receiver, method, input, withSignal
     : undefined;
 
   const abortButton = withSignal && !aborted && (state.status === 'pending' || reading) && (
-    <Button
-      variant="outlined"
-      size="small"
+    <ActionButton
       onClick={() => {
         controller.current?.abort();
         setAborted(true);
       }}
     >
-      controller.abort()
-    </Button>
+      <CallHeading code="controller.abort()" />
+    </ActionButton>
   );
 
   return (
@@ -138,7 +136,7 @@ const Operation: FC<OperationProps> = ({ id, receiver, method, input, withSignal
       >
         <PanelControls state={state} onEvaluate={() => run(lazy(invoke))} label={method + '()'} />
         <PanelResult id={id + '#' + method} name={stream ? 'stream' : undefined} state={state} viewerKey={viewerKey} />
-        {abortButton && <Stack alignItems="start">{abortButton}</Stack>}
+        {abortButton && <ControlRow>{abortButton}</ControlRow>}
       </Panel>
       {stream && <TranslationStream key={viewerKey} id={id} stream={stream} onReading={setReading} />}
     </>

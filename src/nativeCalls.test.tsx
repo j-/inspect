@@ -152,7 +152,7 @@ it('can stop a fulfilled stream and releases it only once', async () => {
   const { unmount } = render(<Media />);
   await act(async () => { expect(evaluationFor('/test')()).toBe(promise); });
   expect(getUserMedia).toHaveBeenCalledExactlyOnceWith();
-  fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+  fireEvent.click(screen.getByRole('button', { name: /stop/ }));
   expect(stop).toHaveBeenCalledTimes(1);
   unmount();
   expect(stop).toHaveBeenCalledTimes(1);

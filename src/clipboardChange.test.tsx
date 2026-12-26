@@ -21,11 +21,13 @@ it('only shows the clipboardchange prompt while the event log is empty', async (
   vi.stubGlobal('navigator', { clipboard });
   await act(async () => { render(<ClipboardChanges />); });
 
-  for (const action of ['Remove', 'Clear']) {
+  for (const action of ['Clear', 'Clear events']) {
     expect(screen.getByRole('status').textContent).toBe('Waiting for a clipboardchange event.');
     await act(async () => { clipboard.dispatchEvent(new Event('clipboardchange')); });
     expect(screen.queryByRole('status')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: action }));
+    expect(screen.queryByRole('button', { name: 'Clear events' })).toBeNull();
+    expect(screen.queryByText('undefined')).toBeNull();
   }
   expect(screen.getByRole('status').textContent).toBe('Waiting for a clipboardchange event.');
 });
@@ -62,9 +64,9 @@ it('only inspects a previous clipboard event again on explicit re-evaluation', a
 
   const second = Object.defineProperty(new Event('clipboardchange'), 'timeStamp', { value: first.timeStamp });
   await act(async () => { clipboard.dispatchEvent(second); });
-  expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(2);
-  fireEvent.click(screen.getAllByRole('button', { name: 'Remove' })[0]);
-  expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'Clear' })).toHaveLength(2);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Clear' })[0]);
+  expect(screen.getAllByRole('button', { name: 'Clear' })).toHaveLength(1);
   expect(read).toHaveBeenCalledTimes(1);
 
   read.mockReturnValue(67890);

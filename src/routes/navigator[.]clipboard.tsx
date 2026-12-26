@@ -13,11 +13,11 @@ export const Route = createFileRoute('/navigator.clipboard')({
 
 const blobActions: ActionSectionProps[] = [
   {
-    buttonProps: { children: <CallHeading code="result.text()" /> },
+    label: <CallHeading code="result.text()" />,
     resource: (result) => eager(() => (result as Blob).text()),
   },
   {
-    buttonProps: { children: <CallHeading code="result.arrayBuffer()" /> },
+    label: <CallHeading code="result.arrayBuffer()" />,
     resource: (result) => eager(() => (result as Blob).arrayBuffer()),
   },
 ];
@@ -26,13 +26,11 @@ const clipboardItemActions = (result: unknown): ActionSectionProps[] => {
   if (!Array.isArray(result)) return [];
 
   return result.flatMap((item: ClipboardItem, index) => item.types.map((type) => ({
-    buttonProps: {
-      children: (
-        <CallHeading receiver={`result[${index}]`} method="getType">
-          <CallArgument value={type} />
-        </CallHeading>
-      ),
-    },
+    label: (
+      <CallHeading receiver={`result[${index}]`} method="getType">
+        <CallArgument value={type} />
+      </CallHeading>
+    ),
     resource: () => eager(() => (result[index] as ClipboardItem).getType(type)),
     actions: blobActions,
   })));
@@ -40,11 +38,11 @@ const clipboardItemActions = (result: unknown): ActionSectionProps[] => {
 
 const textActions: ActionSectionProps[] = [
   {
-    buttonProps: { children: <CodeHeading code="result.length" /> },
+    label: <CodeHeading code="result.length" />,
     resource: (result) => eager(() => (result as string).length),
   },
   {
-    buttonProps: { children: <CodeHeading code="new Blob([result]).size" /> },
+    label: <CodeHeading code="new Blob([result]).size" />,
     resource: (result) => eager(() => new Blob([result as string]).size),
   },
 ];

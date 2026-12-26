@@ -28,27 +28,27 @@ function RouteComponent() {
         resource={eager(() => Temporal.Now)}
         actions={[
           {
-            buttonProps: { children: <code>.instant()</code> },
+            label: <CallHeading code="Temporal.Now.instant()" />,
             resource: () => eager(() => Temporal.Now.instant()),
           },
           {
-            buttonProps: { children: <code>.plainDateISO()</code> },
+            label: <CallHeading code="Temporal.Now.plainDateISO()" />,
             resource: () => eager(() => Temporal.Now.plainDateISO()),
           },
           {
-            buttonProps: { children: <code>.plainTimeISO()</code> },
+            label: <CallHeading code="Temporal.Now.plainTimeISO()" />,
             resource: () => eager(() => Temporal.Now.plainTimeISO()),
           },
           {
-            buttonProps: { children: <code>.plainDateTimeISO()</code> },
+            label: <CallHeading code="Temporal.Now.plainDateTimeISO()" />,
             resource: () => eager(() => Temporal.Now.plainDateTimeISO()),
           },
           {
-            buttonProps: { children: <code>.zonedDateTimeISO()</code> },
+            label: <CallHeading code="Temporal.Now.zonedDateTimeISO()" />,
             resource: () => eager(() => Temporal.Now.zonedDateTimeISO()),
           },
           {
-            buttonProps: { children: <code>.timeZoneId()</code> },
+            label: <CallHeading code="Temporal.Now.timeZoneId()" />,
             resource: () => eager(() => Temporal.Now.timeZoneId()),
           },
         ]}
@@ -61,28 +61,28 @@ function RouteComponent() {
         resource={eager(() => new Temporal.Duration(1, 2, 0, 3))}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.Duration).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.Duration).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.Duration).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.Duration).toJSON()),
           },
           {
-            buttonProps: { children: <code>.abs()</code> },
-            resource: (v) => eager(() => (v as Temporal.Duration).abs()),
+            label: <CallHeading code="result.abs()" />,
+            resource: (result) => eager(() => (result as Temporal.Duration).abs()),
           },
           {
-            buttonProps: { children: <code>.negated()</code> },
-            resource: (v) => eager(() => (v as Temporal.Duration).negated()),
+            label: <CallHeading code="result.negated()" />,
+            resource: (result) => eager(() => (result as Temporal.Duration).negated()),
           },
           {
-            buttonProps: { children: <code>.sign</code> },
-            resource: (v) => eager(() => (v as Temporal.Duration).sign),
+            label: <CodeHeading code="result.sign" />,
+            resource: (result) => eager(() => (result as Temporal.Duration).sign),
           },
           {
-            buttonProps: { children: <code>.blank</code> },
-            resource: (v) => eager(() => (v as Temporal.Duration).blank),
+            label: <CodeHeading code="result.blank" />,
+            resource: (result) => eager(() => (result as Temporal.Duration).blank),
           },
         ]}
       />
@@ -94,20 +94,20 @@ function RouteComponent() {
         resource={eager(() => Temporal.Now.instant())}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).toJSON()),
           },
           {
-            buttonProps: { children: <code>.toZonedDateTimeISO('UTC')</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).toZonedDateTimeISO('UTC')),
+            label: <CallHeading code="result.toZonedDateTimeISO('UTC')" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).toZonedDateTimeISO('UTC')),
           },
           {
-            buttonProps: { children: <code>.until(Temporal.Now.instant())</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).until(Temporal.Now.instant())),
+            label: <CallHeading code="result.until(Temporal.Now.instant())" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).until(Temporal.Now.instant())),
           },
         ]}
       />
@@ -119,28 +119,28 @@ function RouteComponent() {
         resource={eager(() => new Temporal.Instant(0n))}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).toJSON()),
           },
           {
-            buttonProps: { children: <code>.epochMilliseconds</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).epochMilliseconds),
+            label: <CodeHeading code="result.epochMilliseconds" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).epochMilliseconds),
           },
           {
-            buttonProps: { children: <code>.epochNanoseconds</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).epochNanoseconds),
+            label: <CodeHeading code="result.epochNanoseconds" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).epochNanoseconds),
           },
           {
-            buttonProps: { children: <code>.toZonedDateTimeISO('UTC')</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).toZonedDateTimeISO('UTC')),
+            label: <CallHeading code="result.toZonedDateTimeISO('UTC')" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).toZonedDateTimeISO('UTC')),
           },
           {
-            buttonProps: { children: <code>.until(Temporal.Now.instant())</code> },
-            resource: (v) => eager(() => (v as Temporal.Instant).until(Temporal.Now.instant())),
+            label: <CallHeading code="result.until(Temporal.Now.instant())" />,
+            resource: (result) => eager(() => (result as Temporal.Instant).until(Temporal.Now.instant())),
           },
         ]}
       />
@@ -152,24 +152,24 @@ function RouteComponent() {
         resource={eager(() => new Temporal.PlainDate(2000, 1, 1))}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDate).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDate).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDate).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDate).toJSON()),
           },
           {
-            buttonProps: { children: <code>.toPlainDateTime()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDate).toPlainDateTime()),
+            label: <CallHeading code="result.toPlainDateTime()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDate).toPlainDateTime()),
           },
           {
-            buttonProps: { children: <code>.toZonedDateTime('UTC')</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDate).toZonedDateTime('UTC')),
+            label: <CallHeading code="result.toZonedDateTime('UTC')" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDate).toZonedDateTime('UTC')),
           },
           {
-            buttonProps: { children: <code>.until(Temporal.Now.plainDateISO())</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDate).until(Temporal.Now.plainDateISO())),
+            label: <CallHeading code="result.until(Temporal.Now.plainDateISO())" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDate).until(Temporal.Now.plainDateISO())),
           },
         ]}
       />
@@ -181,16 +181,16 @@ function RouteComponent() {
         resource={eager(() => new Temporal.PlainTime(12, 0, 0))}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainTime).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainTime).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainTime).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainTime).toJSON()),
           },
           {
-            buttonProps: { children: <code>.until(Temporal.Now.plainTimeISO())</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainTime).until(Temporal.Now.plainTimeISO())),
+            label: <CallHeading code="result.until(Temporal.Now.plainTimeISO())" />,
+            resource: (result) => eager(() => (result as Temporal.PlainTime).until(Temporal.Now.plainTimeISO())),
           },
         ]}
       />
@@ -202,28 +202,28 @@ function RouteComponent() {
         resource={eager(() => new Temporal.PlainDateTime(2000, 1, 1, 12, 0, 0))}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDateTime).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDateTime).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDateTime).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDateTime).toJSON()),
           },
           {
-            buttonProps: { children: <code>.toPlainDate()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDateTime).toPlainDate()),
+            label: <CallHeading code="result.toPlainDate()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDateTime).toPlainDate()),
           },
           {
-            buttonProps: { children: <code>.toPlainTime()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDateTime).toPlainTime()),
+            label: <CallHeading code="result.toPlainTime()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDateTime).toPlainTime()),
           },
           {
-            buttonProps: { children: <code>.toZonedDateTime('UTC')</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDateTime).toZonedDateTime('UTC')),
+            label: <CallHeading code="result.toZonedDateTime('UTC')" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDateTime).toZonedDateTime('UTC')),
           },
           {
-            buttonProps: { children: <code>.until(Temporal.Now.plainDateTimeISO())</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainDateTime).until(Temporal.Now.plainDateTimeISO())),
+            label: <CallHeading code="result.until(Temporal.Now.plainDateTimeISO())" />,
+            resource: (result) => eager(() => (result as Temporal.PlainDateTime).until(Temporal.Now.plainDateTimeISO())),
           },
         ]}
       />
@@ -235,24 +235,24 @@ function RouteComponent() {
         resource={eager(() => new Temporal.PlainYearMonth(2000, 1))}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainYearMonth).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainYearMonth).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainYearMonth).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainYearMonth).toJSON()),
           },
           {
-            buttonProps: { children: <code>.toPlainDate({'{ day: 1 }'})</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainYearMonth).toPlainDate({ day: 1 })),
+            label: <CallHeading code="result.toPlainDate({ day: 1 })" />,
+            resource: (result) => eager(() => (result as Temporal.PlainYearMonth).toPlainDate({ day: 1 })),
           },
           {
-            buttonProps: { children: <code>.daysInMonth</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainYearMonth).daysInMonth),
+            label: <CodeHeading code="result.daysInMonth" />,
+            resource: (result) => eager(() => (result as Temporal.PlainYearMonth).daysInMonth),
           },
           {
-            buttonProps: { children: <code>.until(Temporal.Now.plainDateISO().toPlainYearMonth())</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainYearMonth).until(Temporal.Now.plainDateISO().toPlainYearMonth())),
+            label: <CallHeading code="result.until(Temporal.Now.plainDateISO().toPlainYearMonth())" />,
+            resource: (result) => eager(() => (result as Temporal.PlainYearMonth).until(Temporal.Now.plainDateISO().toPlainYearMonth())),
           },
         ]}
       />
@@ -264,16 +264,16 @@ function RouteComponent() {
         resource={eager(() => new Temporal.PlainMonthDay(1, 1))}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainMonthDay).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainMonthDay).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainMonthDay).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.PlainMonthDay).toJSON()),
           },
           {
-            buttonProps: { children: <code>.toPlainDate({'{ year: 2000 }'})</code> },
-            resource: (v) => eager(() => (v as Temporal.PlainMonthDay).toPlainDate({ year: 2000 })),
+            label: <CallHeading code="result.toPlainDate({ year: 2000 })" />,
+            resource: (result) => eager(() => (result as Temporal.PlainMonthDay).toPlainDate({ year: 2000 })),
           },
         ]}
       />
@@ -285,32 +285,32 @@ function RouteComponent() {
         resource={eager(() => new Temporal.ZonedDateTime(0n, 'UTC'))}
         actions={[
           {
-            buttonProps: { children: <code>.toString()</code> },
-            resource: (v) => eager(() => (v as Temporal.ZonedDateTime).toString()),
+            label: <CallHeading code="result.toString()" />,
+            resource: (result) => eager(() => (result as Temporal.ZonedDateTime).toString()),
           },
           {
-            buttonProps: { children: <code>.toJSON()</code> },
-            resource: (v) => eager(() => (v as Temporal.ZonedDateTime).toJSON()),
+            label: <CallHeading code="result.toJSON()" />,
+            resource: (result) => eager(() => (result as Temporal.ZonedDateTime).toJSON()),
           },
           {
-            buttonProps: { children: <code>.toInstant()</code> },
-            resource: (v) => eager(() => (v as Temporal.ZonedDateTime).toInstant()),
+            label: <CallHeading code="result.toInstant()" />,
+            resource: (result) => eager(() => (result as Temporal.ZonedDateTime).toInstant()),
           },
           {
-            buttonProps: { children: <code>.toPlainDate()</code> },
-            resource: (v) => eager(() => (v as Temporal.ZonedDateTime).toPlainDate()),
+            label: <CallHeading code="result.toPlainDate()" />,
+            resource: (result) => eager(() => (result as Temporal.ZonedDateTime).toPlainDate()),
           },
           {
-            buttonProps: { children: <code>.toPlainTime()</code> },
-            resource: (v) => eager(() => (v as Temporal.ZonedDateTime).toPlainTime()),
+            label: <CallHeading code="result.toPlainTime()" />,
+            resource: (result) => eager(() => (result as Temporal.ZonedDateTime).toPlainTime()),
           },
           {
-            buttonProps: { children: <code>.toPlainDateTime()</code> },
-            resource: (v) => eager(() => (v as Temporal.ZonedDateTime).toPlainDateTime()),
+            label: <CallHeading code="result.toPlainDateTime()" />,
+            resource: (result) => eager(() => (result as Temporal.ZonedDateTime).toPlainDateTime()),
           },
           {
-            buttonProps: { children: <code>.until(Temporal.Now.zonedDateTimeISO())</code> },
-            resource: (v) => eager(() => (v as Temporal.ZonedDateTime).until(Temporal.Now.zonedDateTimeISO())),
+            label: <CallHeading code="result.until(Temporal.Now.zonedDateTimeISO())" />,
+            resource: (result) => eager(() => (result as Temporal.ZonedDateTime).until(Temporal.Now.zonedDateTimeISO())),
           },
         ]}
       />

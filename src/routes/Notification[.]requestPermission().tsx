@@ -19,9 +19,7 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={pathname}
         heading={<CallHeading code="Notification.requestPermission()" />}
-        resource={lazy(
-          () => Notification.requestPermission(),
-        )}
+        resource={lazy(() => Notification.requestPermission(), { label: 'requestPermission()' })}
       />
     </Stack>
   );

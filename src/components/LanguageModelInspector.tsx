@@ -1,9 +1,8 @@
-import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { ArgumentFields } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeFragment } from './CodeHeading';
+import { ActionButton, ControlRow } from './ControlButton';
 import { LanguageModelMethods } from './LanguageModelMethods';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { Panel } from './Panel';
@@ -175,9 +174,11 @@ const ModelCreation: FC<ModelCreationProps> = ({ api, id, options, withMonitor, 
         <PanelControls state={state} onEvaluate={() => run(lazy<TranslationSession>(create))} label="create()" />
         <PanelResult id={id + '#create'} name={receiver} state={state} viewerKey={viewerKey} />
         {withSignal && !closed && (state.status === 'pending' || state.status === 'success') && (
-          <Stack alignItems="start">
-            <Button variant="outlined" size="small" onClick={abort}>controller.abort()</Button>
-          </Stack>
+          <ControlRow>
+            <ActionButton onClick={abort}>
+              <CallHeading code="controller.abort()" />
+            </ActionButton>
+          </ControlRow>
         )}
       </Panel>
       {withMonitor && !progress && state.status === 'pending' && !closed && (

@@ -2,6 +2,7 @@ import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { memo, useCallback, useMemo, useRef, useState, type FC } from 'react';
 import { CodeHeading } from '#/components/CodeHeading';
+import { ClearButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { WaitingForEventAlert } from '#/components/StatusAlert';
 import { eager, listen, type Resource } from '#/resource';
@@ -27,10 +28,7 @@ const ClipboardChangeEventItem: FC<ClipboardChangeEventItemProps> = memo(({ entr
     heading={<CodeHeading code="clipboardchange"> event ({entry.event.timeStamp})</CodeHeading>}
     name="event"
     resource={eager(() => entry.event)}
-    actions={[{
-      buttonProps: { children: 'Remove' },
-      resource: () => eager(() => onRemove(entry)),
-    }]}
+    onClear={() => onRemove(entry)}
   />
 ));
 
@@ -69,13 +67,11 @@ function RouteComponent() {
         id={pathname}
         heading={<CodeHeading code="'onclipboardchange' in navigator.clipboard" />}
         resource={supportResource}
-        actions={[{
-          buttonProps: { children: 'Clear' },
-          resource: () => eager(() => setEvents([])),
-        }]}
       />
 
       {listening && events.length === 0 && <WaitingForEventAlert events={['clipboardchange']} />}
+
+      {events.length > 0 && <ClearButton label="Clear events" onClick={() => setEvents([])} />}
 
       {events.map((entry) => (
         <ClipboardChangeEventItem

@@ -19,7 +19,7 @@ afterEach(() => {
 it('reports a missing constructor without evaluating the action', async () => {
   const { container } = await act(async () => render(<Inspector />));
   expect(container.textContent).toContain('ReferenceError: EyeDropper is not defined');
-  expect(screen.queryByRole('button', { name: '.open()' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'result.open()' })).toBeNull();
 });
 
 it('only opens the inspected instance on click', async () => {
@@ -32,7 +32,7 @@ it('only opens the inspected instance on click', async () => {
   const { container } = await act(async () => render(<Inspector />));
   const [instance] = instances;
   expect(instance.open).not.toHaveBeenCalled();
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: '.open()' })); });
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'result.open()' })); });
   expect(instance.open).toHaveBeenCalledExactlyOnceWith();
   expect(container.textContent).toContain('#ab12cd');
 });

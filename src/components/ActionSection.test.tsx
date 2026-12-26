@@ -17,10 +17,10 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 it('runs once inside every click, even in Strict Mode', async () => {
   let count = 0;
   const evaluate = vi.fn(() => ++count);
-  const onClick = vi.fn();
+  const resource = vi.fn(() => eager(evaluate));
   const action = () => (
     <StrictMode>
-      <ActionSection buttonProps={{ children: 'query()', onClick }} resource={() => eager(evaluate)} />
+      <ActionSection label="query()" resource={resource} />
     </StrictMode>
   );
   const { rerender } = render(action());
@@ -35,7 +35,7 @@ it('runs once inside every click, even in Strict Mode', async () => {
 
   click('query()');
   expect(evaluate).toHaveBeenCalledTimes(2);
-  expect(onClick).toHaveBeenCalledTimes(2);
+  expect(resource).toHaveBeenCalledTimes(2);
   expect(screen.getByText('2')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Log to console' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Copy to clipboard' })).toBeTruthy();
@@ -48,7 +48,7 @@ it('uses the current parent value without replaying an action on rerender', asyn
       id="parent"
       result={{ value }}
       actions={[{
-        buttonProps: { children: 'release()' },
+        label: 'release()',
         resource: (current) => eager(() => release(current)),
       }]}
     />
@@ -69,7 +69,7 @@ it('keeps the parent Evaluate button and clears child output when the parent run
       id="parent"
       resource={lazy(evaluate)}
       actions={[{
-        buttonProps: { children: 'read()' },
+        label: 'read()',
         resource: (value) => eager(() => read(value)),
       }]}
     />,
@@ -92,7 +92,7 @@ it('distinguishes synchronous throws from rejected Promises and allows retry', a
     .mockImplementationOnce(() => { throw new TypeError('invalid argument'); })
     .mockRejectedValueOnce(new Error('denied'))
     .mockResolvedValueOnce(undefined);
-  render(<ActionSection buttonProps={{ children: 'read()' }} resource={() => lazy(evaluate)} />);
+  render(<ActionSection label="read()" resource={() => lazy(evaluate)} />);
 
   click('read()');
   expect(document.body.textContent).toContain('invalid argument');
@@ -112,7 +112,7 @@ it('ignores late results after a newer click or Clear', async () => {
     .mockReturnValueOnce(pending)
     .mockReturnValueOnce('current')
     .mockImplementationOnce(() => Promise.resolve('cleared'));
-  render(<ActionSection buttonProps={{ children: 'query()' }} resource={() => eager(evaluate)} />);
+  render(<ActionSection label="query()" resource={() => eager(evaluate)} />);
 
   click('query()');
   expect(screen.getByText('Promise(pending):')).toBeTruthy();
@@ -131,9 +131,9 @@ it('runs nested actions on the fulfilled value and resets them on the next call'
   const read = vi.fn((value) => (value as typeof blob).text());
   render(
     <ActionSection
-      buttonProps={{ children: 'getType()' }}
+      label="getType()"
       resource={() => eager(() => Promise.resolve(blob))}
-      actions={[{ buttonProps: { children: 'text()' }, resource: (value) => eager(() => read(value)) }]}
+      actions={[{ label: 'text()', resource: (value) => eager(() => read(value)) }]}
     />,
   );
 
@@ -152,7 +152,7 @@ it('polls only after a click and disposes previous subscriptions on retry, Clear
   const evaluate = vi.fn(() => 42);
   const { unmount } = render(
     <ActionSection
-      buttonProps={{ children: 'getTracks()' }}
+      label="getTracks()"
       resource={() => lazy(evaluate, { subscribe: ({ reevaluate }) => poll(reevaluate, 1000) })}
     />,
   );
@@ -186,7 +186,7 @@ it('refreshes live action results without repeating the call and detaches listen
   const evaluate = vi.fn(() => status);
   render(
     <ActionSection
-      buttonProps={{ children: 'request()' }}
+      label="request()"
       resource={() => lazy(evaluate, {
         subscribeToValue: (value, { refresh }) => listen(value, refresh, 'change'),
       })}

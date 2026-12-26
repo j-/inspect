@@ -19,7 +19,7 @@ function RouteComponent() {
       <ObjectViewerPanel
         id={pathname}
         heading={<CallHeading code="window.queryLocalFonts()" />}
-        resource={lazy(() => (window as any).queryLocalFonts())}
+        resource={lazy(() => (window as any).queryLocalFonts(), { label: 'queryLocalFonts()' })}
       />
     </Stack>
   );

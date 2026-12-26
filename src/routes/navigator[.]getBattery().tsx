@@ -1,9 +1,9 @@
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useMemo, useRef, useState } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
+import { ClearButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { WaitingForEventAlert } from '#/components/StatusAlert';
 import { eager, listen, type Resource } from '#/resource';
@@ -49,11 +49,7 @@ function RouteComponent() {
 
       {listening && events.length === 0 && <WaitingForEventAlert events={batteryEvents} />}
 
-      {events.length > 0 && (
-        <Button size="small" variant="outlined" sx={{ alignSelf: 'start' }} onClick={() => setEvents([])}>
-          Clear events
-        </Button>
-      )}
+      {events.length > 0 && <ClearButton label="Clear events" onClick={() => setEvents([])} />}
 
       {events.map(({ id, type, resource }) => (
         <ObjectViewerPanel

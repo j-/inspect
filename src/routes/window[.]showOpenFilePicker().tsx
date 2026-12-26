@@ -14,7 +14,7 @@ function RouteComponent() {
     <ObjectViewerPanel
       id={pathname}
       heading={<CallHeading code="window.showOpenFilePicker()" />}
-      resource={lazy(() => window.showOpenFilePicker())}
+      resource={lazy(() => window.showOpenFilePicker(), { label: 'showOpenFilePicker()' })}
     />
   );
 }

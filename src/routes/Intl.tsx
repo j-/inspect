@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
+import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { eager } from '#/resource';
@@ -27,7 +28,7 @@ function RouteComponent() {
         resource={eager(() => Intl.Collator())}
         actions={[
           {
-            buttonProps: { children: <code>Intl.Collator().resolvedOptions()</code> },
+            label: <CallHeading code="Intl.Collator().resolvedOptions()" />,
             resource: () => eager(() => Intl.Collator().resolvedOptions()),
           },
         ]}
@@ -40,7 +41,7 @@ function RouteComponent() {
         resource={eager(() => Intl.DateTimeFormat())}
         actions={[
           {
-            buttonProps: { children: <code>Intl.DateTimeFormat().resolvedOptions()</code> },
+            label: <CallHeading code="Intl.DateTimeFormat().resolvedOptions()" />,
             resource: () => eager(() => Intl.DateTimeFormat().resolvedOptions()),
           },
         ]}
@@ -53,7 +54,7 @@ function RouteComponent() {
         resource={eager(() => new Intl.ListFormat())}
         actions={[
           {
-            buttonProps: { children: <code>new Intl.ListFormat().resolvedOptions()</code> },
+            label: <CallHeading code="new Intl.ListFormat().resolvedOptions()" />,
             resource: () => eager(() => new Intl.ListFormat().resolvedOptions()),
           },
         ]}
@@ -73,7 +74,7 @@ function RouteComponent() {
         resource={eager(() => new Intl.NumberFormat())}
         actions={[
           {
-            buttonProps: { children: <code>new Intl.NumberFormat().resolvedOptions()</code> },
+            label: <CallHeading code="new Intl.NumberFormat().resolvedOptions()" />,
             resource: () => eager(() => new Intl.NumberFormat().resolvedOptions()),
           },
         ]}
@@ -86,7 +87,7 @@ function RouteComponent() {
         resource={eager(() => new Intl.PluralRules())}
         actions={[
           {
-            buttonProps: { children: <code>new Intl.PluralRules().resolvedOptions()</code> },
+            label: <CallHeading code="new Intl.PluralRules().resolvedOptions()" />,
             resource: () => eager(() => new Intl.PluralRules().resolvedOptions()),
           },
         ]}
@@ -99,7 +100,7 @@ function RouteComponent() {
         resource={eager(() => new Intl.Segmenter())}
         actions={[
           {
-            buttonProps: { children: <code>new Intl.Segmenter().resolvedOptions()</code> },
+            label: <CallHeading code="new Intl.Segmenter().resolvedOptions()" />,
             resource: () => eager(() => new Intl.Segmenter().resolvedOptions()),
           },
         ]}

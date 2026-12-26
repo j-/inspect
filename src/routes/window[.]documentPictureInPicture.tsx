@@ -97,6 +97,7 @@ const RequestWindowPanel: FC<RequestWindowPanelProps> = ({ pathname, pipWindow }
           </CallHeading>
         )}
         resource={lazy(requestWindow, {
+          label: 'requestWindow()',
           subscribeToValue: (value, { refresh }) => subscribeToPictureInPictureResult(value, refresh),
         })}
         actions={(result) => pipWindow && result === pipWindow ? pictureInPictureRequestResultActions : []}

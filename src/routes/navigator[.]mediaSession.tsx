@@ -1,7 +1,6 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
@@ -10,6 +9,7 @@ import { ActionSection, type ActionSectionProps } from '#/components/ActionSecti
 import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
+import { ClearButton, ControlRow, FileButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
@@ -37,22 +37,24 @@ const sampleMetadata = {
 
 const sessionActions: ActionSectionProps[] = [
   {
-    buttonProps: {
-      children: (
-        <CodeHeading>
-          <CodeFragment code="navigator.mediaSession.metadata = new MediaMetadata(" />
-          <CallArgument value={sampleMetadata} />)
-        </CodeHeading>
-      ),
-    },
+    label: (
+      <CodeHeading>
+        <CodeFragment code="navigator.mediaSession.metadata = new MediaMetadata(" />
+        <CallArgument value={sampleMetadata} />)
+      </CodeHeading>
+    ),
     resource: () => lazy(() => navigator.mediaSession.metadata = new MediaMetadata(sampleMetadata)),
   },
   {
-    buttonProps: { children: <CodeHeading code="navigator.mediaSession.metadata = null" /> },
+    label: <CodeHeading code="navigator.mediaSession.metadata = null" />,
     resource: () => lazy(() => navigator.mediaSession.metadata = null),
   },
   ...(['none', 'paused', 'playing'] as const).map((state) => ({
-    buttonProps: { children: <code>navigator.mediaSession.playbackState = "{state}"</code> },
+    label: (
+      <CodeHeading>
+        <CodeFragment code="navigator.mediaSession.playbackState = " /><CallArgument value={state} />
+      </CodeHeading>
+    ),
     resource: () => lazy(() => navigator.mediaSession.playbackState = state),
   })),
 ];
@@ -117,27 +119,19 @@ const LocalMedia: FC = () => {
           Use your device’s media controls to trigger it. Registered handlers only show the details
           the browser sends. They replace the default behavior for that action.
         </Typography>
-        <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
-          <Button component="label" variant="outlined" size="small">
-            Choose audio or video
-            <input
-              type="file"
-              accept="audio/*,video/*"
-              hidden
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) setSource({ file, url: URL.createObjectURL(file) });
-                event.target.value = '';
-              }}
-            />
-          </Button>
+        <ControlRow>
+          <FileButton
+            label="Choose audio or video"
+            accept="audio/*,video/*"
+            onSelect={([file]) => setSource({ file, url: URL.createObjectURL(file) })}
+          />
           {source && (
             <>
               <Typography variant="body2">{source.file.name}</Typography>
-              <Button size="small" onClick={() => setSource(undefined)}>Clear</Button>
+              <ClearButton onClick={() => setSource(undefined)} />
             </>
           )}
-        </Stack>
+        </ControlRow>
         {source && (
           <Box
             component={source.file.type.startsWith('audio/') ? 'audio' : 'video'}
@@ -221,10 +215,12 @@ const MediaActionPanel: FC<MediaActionPanelProps> = ({ id, action }) => {
           )}
           <ActionSection
             key={viewerKey}
-            buttonProps={{
-              children: <code>navigator.mediaSession.setActionHandler("{action}", null)</code>,
-              disabled: !calls,
-            }}
+            disabled={!calls}
+            label={(
+              <CallHeading receiver="navigator.mediaSession" method="setActionHandler">
+                <CallArgument value={action} />{', '}<CallArgument value={null} />
+              </CallHeading>
+            )}
             resource={() => lazy(remove)}
           />
         </Stack>

@@ -1,9 +1,9 @@
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
+import { ActionButton } from '#/components/ControlButton';
 import { parseJsonObject } from '#/components/JsonArgumentField';
 import { MediaConstraintsBuilder, type MediaOption } from '#/components/MediaConstraintsBuilder';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -110,6 +110,7 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
 
   const resource: Resource<MediaStream> | undefined = options ? {
     autoEvaluate: false,
+    label: 'getUserMedia()',
     evaluate: () => requestMedia(options),
     subscribeToValue: (stream, { refresh }) => listen(stream, refresh, 'active', 'addtrack', 'inactive', 'removetrack'),
   } : undefined;
@@ -121,25 +122,21 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
         heading={<MediaRequestHeading options={options} />}
         resource={resource}
         actions={options ? Object.entries(trackMethods).map(([method, getTracks]) => ({
-          buttonProps: { children: <code>result.{method}()</code> },
-          resource: (stream: unknown) => lazy(() => getTracks(stream as MediaStream), {
+          label: <CallHeading receiver="result" method={method} />,
+          resource: (result: unknown) => lazy(() => getTracks(result as MediaStream), {
             subscribe: ({ reevaluate }) => poll(reevaluate, 1000),
           }),
         })) : undefined}
       />
-      <Stack direction="row" gap={1} flexWrap="wrap">
-        <Button
-          size="small"
-          variant="outlined"
-          disabled={!canStop}
-          onClick={() => {
-            stopCapture();
-            setCanStop(false);
-          }}
-        >
-          Stop
-        </Button>
-      </Stack>
+      <ActionButton
+        disabled={!canStop}
+        onClick={() => {
+          stopCapture();
+          setCanStop(false);
+        }}
+      >
+        <CallHeading code="result.getTracks().forEach(track => track.stop())" />
+      </ActionButton>
     </Stack>
   );
 };

@@ -22,6 +22,7 @@ function RouteComponent() {
         id={pathname}
         heading={<CallHeading code="window.getScreenDetails()" />}
         resource={lazy(() => (window as WindowWithScreenDetails).getScreenDetails!(), {
+          label: 'getScreenDetails()',
           subscribeToValue: (details, { refresh }) => listen(details, refresh, 'screenschange', 'currentscreenchange'),
         })}
       />

@@ -49,7 +49,7 @@ function RouteComponent() {
 }
 
 const releaseAction: ActionSectionProps = {
-  buttonProps: { children: <code>result.release()</code> },
+  label: <CallHeading code="result.release()" />,
   resource: (result) => eager(() => (result as WakeLockSentinel).release()),
 };
 
@@ -82,6 +82,7 @@ const WakeLockRequestPanel: FC<WakeLockRequestPanelProps> = ({ id, heading, requ
 
   const resource: Resource<WakeLockSentinel> = {
     autoEvaluate: false,
+    label: 'request()',
     evaluate: requestLock,
     subscribeToValue: (sentinel, { refresh }) => listen(sentinel, refresh, 'release'),
   };

@@ -66,7 +66,7 @@ it('only shows Promise status once an evaluation returns a Promise', () => {
 });
 
 it('keeps standalone actions available but waits for lazy resources before creating actions', () => {
-  const actions = [{ buttonProps: { children: 'read()' }, resource: () => eager(() => 42) }];
+  const actions = [{ label: 'read()', resource: () => eager(() => 42) }];
   const createActions = vi.fn(() => actions);
   const { rerender } = render(<ObjectViewerPanel id="standalone" actions={actions} />);
   expect(screen.getByRole('button', { name: 'read()' })).toBeTruthy();

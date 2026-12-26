@@ -42,8 +42,8 @@ const URLPanel: FC<{ id: string }> = ({ id }) => {
         resource={eager(() => new URL(value))}
         actions={[
           {
-            buttonProps: { children: <code>[...result.searchParams.entries()]</code> },
-            resource: (value) => eager(() => [...(value as URL).searchParams.entries()]),
+            label: <CodeHeading code="[...result.searchParams.entries()]" />,
+            resource: (result) => eager(() => [...(result as URL).searchParams.entries()]),
           },
         ]}
       />

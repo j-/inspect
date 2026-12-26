@@ -14,33 +14,33 @@ export const Route = createFileRoute('/window.crypto')({
 });
 
 const cryptoResource = eager(() => window.crypto);
-const randomUUIDResource = lazy(() => window.crypto.randomUUID(), { label: 'window.crypto.randomUUID()' });
+const randomUUIDResource = lazy(() => window.crypto.randomUUID(), { label: 'randomUUID()' });
 const byteLengths = [8, 16, 32, 64] as const;
 const algorithms = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'] as const;
 const LengthField = createArgumentSelect(byteLengths);
 const AlgorithmField = createArgumentSelect(algorithms);
 const randomValuesActions: ActionSectionProps[] = [
   {
-    buttonProps: { children: <CallHeading code="result.toHex()" /> },
+    label: <CallHeading code="result.toHex()" />,
     resource: (result) => eager(() => (result as Uint8Array).toHex()),
   },
   {
-    buttonProps: { children: <CallHeading code="result.toBase64()" /> },
+    label: <CallHeading code="result.toBase64()" />,
     resource: (result) => eager(() => (result as Uint8Array).toBase64()),
   },
 ];
 
 const digestActions: ActionSectionProps[] = [
   {
-    buttonProps: { children: <CallHeading code="new Uint8Array(result)" /> },
+    label: <CallHeading code="new Uint8Array(result)" />,
     resource: (result) => eager(() => new Uint8Array(result as ArrayBuffer)),
   },
   {
-    buttonProps: { children: <CallHeading code="new Uint8Array(result).toHex()" /> },
+    label: <CallHeading code="new Uint8Array(result).toHex()" />,
     resource: (result) => eager(() => new Uint8Array(result as ArrayBuffer).toHex()),
   },
   {
-    buttonProps: { children: <CallHeading code="new Uint8Array(result).toBase64()" /> },
+    label: <CallHeading code="new Uint8Array(result).toBase64()" />,
     resource: (result) => eager(() => new Uint8Array(result as ArrayBuffer).toBase64()),
   },
 ];
@@ -82,7 +82,7 @@ const RandomValuesPanel: FC<CryptoPanelProps> = ({ id }) => {
         )}
         resource={lazy(
           () => window.crypto.getRandomValues(new Uint8Array(byteLength)),
-          { label: 'window.crypto.getRandomValues()' },
+          { label: 'getRandomValues()' },
         )}
         actions={randomValuesActions}
       />
@@ -111,7 +111,7 @@ const DigestPanel: FC<CryptoPanelProps> = ({ id }) => {
         )}
         resource={lazy(
           () => window.crypto.subtle.digest(algorithm, new TextEncoder().encode(text)),
-          { label: 'window.crypto.subtle.digest()' },
+          { label: 'digest()' },
         )}
         actions={digestActions}
       />
