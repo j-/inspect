@@ -60,6 +60,7 @@ import { Route as DnsDotjsonRouteImport } from './routes/dns[.]json'
 import { Route as URLRouteImport } from './routes/URL()'
 import { Route as TranslatorRouteImport } from './routes/Translator'
 import { Route as TemporalRouteImport } from './routes/Temporal'
+import { Route as SanitizerRouteImport } from './routes/Sanitizer()'
 import { Route as PressureObserverRouteImport } from './routes/PressureObserver()'
 import { Route as NotificationDotrequestPermissionRouteImport } from './routes/Notification[.]requestPermission()'
 import { Route as MessageChannelRouteImport } from './routes/MessageChannel()'
@@ -347,6 +348,11 @@ const TemporalRoute = TemporalRouteImport.update({
   path: '/Temporal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SanitizerRoute = SanitizerRouteImport.update({
+  id: '/Sanitizer()',
+  path: '/Sanitizer()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PressureObserverRoute = PressureObserverRouteImport.update({
   id: '/PressureObserver()',
   path: '/PressureObserver()',
@@ -441,6 +447,7 @@ export interface FileRoutesByFullPath {
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/PressureObserver()': typeof PressureObserverRoute
+  '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
@@ -509,6 +516,7 @@ export interface FileRoutesByTo {
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/PressureObserver()': typeof PressureObserverRoute
+  '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
@@ -578,6 +586,7 @@ export interface FileRoutesById {
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/PressureObserver()': typeof PressureObserverRoute
+  '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
@@ -648,6 +657,7 @@ export interface FileRouteTypes {
     | '/MessageChannel()'
     | '/Notification.requestPermission()'
     | '/PressureObserver()'
+    | '/Sanitizer()'
     | '/Temporal'
     | '/Translator'
     | '/URL()'
@@ -716,6 +726,7 @@ export interface FileRouteTypes {
     | '/MessageChannel()'
     | '/Notification.requestPermission()'
     | '/PressureObserver()'
+    | '/Sanitizer()'
     | '/Temporal'
     | '/Translator'
     | '/URL()'
@@ -784,6 +795,7 @@ export interface FileRouteTypes {
     | '/MessageChannel()'
     | '/Notification.requestPermission()'
     | '/PressureObserver()'
+    | '/Sanitizer()'
     | '/Temporal'
     | '/Translator'
     | '/URL()'
@@ -853,6 +865,7 @@ export interface RootRouteChildren {
   MessageChannelRoute: typeof MessageChannelRoute
   NotificationDotrequestPermissionRoute: typeof NotificationDotrequestPermissionRoute
   PressureObserverRoute: typeof PressureObserverRoute
+  SanitizerRoute: typeof SanitizerRoute
   TemporalRoute: typeof TemporalRoute
   TranslatorRoute: typeof TranslatorRoute
   URLRoute: typeof URLRoute
@@ -1265,6 +1278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemporalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/Sanitizer()': {
+      id: '/Sanitizer()'
+      path: '/Sanitizer()'
+      fullPath: '/Sanitizer()'
+      preLoaderRoute: typeof SanitizerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/PressureObserver()': {
       id: '/PressureObserver()'
       path: '/PressureObserver()'
@@ -1390,6 +1410,7 @@ const rootRouteChildren: RootRouteChildren = {
   MessageChannelRoute: MessageChannelRoute,
   NotificationDotrequestPermissionRoute: NotificationDotrequestPermissionRoute,
   PressureObserverRoute: PressureObserverRoute,
+  SanitizerRoute: SanitizerRoute,
   TemporalRoute: TemporalRoute,
   TranslatorRoute: TranslatorRoute,
   URLRoute: URLRoute,
