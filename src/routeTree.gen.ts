@@ -74,6 +74,7 @@ import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from '
 import { Route as EyeDropperRouteImport } from './routes/EyeDropper()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
 import { Route as CompressionStreamRouteImport } from './routes/CompressionStream()'
+import { Route as ClipboardItemRouteImport } from './routes/ClipboardItem'
 import { Route as BroadcastChannelRouteImport } from './routes/BroadcastChannel()'
 import { Route as BarcodeDetectorRouteImport } from './routes/BarcodeDetector()'
 import { Route as IndexRouteImport } from './routes/index'
@@ -420,6 +421,11 @@ const CompressionStreamRoute = CompressionStreamRouteImport.update({
   path: '/CompressionStream()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClipboardItemRoute = ClipboardItemRouteImport.update({
+  id: '/ClipboardItem',
+  path: '/ClipboardItem',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BroadcastChannelRoute = BroadcastChannelRouteImport.update({
   id: '/BroadcastChannel()',
   path: '/BroadcastChannel()',
@@ -440,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
+  '/ClipboardItem': typeof ClipboardItemRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -510,6 +517,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
+  '/ClipboardItem': typeof ClipboardItemRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -581,6 +589,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
+  '/ClipboardItem': typeof ClipboardItemRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -653,6 +662,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
+    | '/ClipboardItem'
     | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -723,6 +733,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
+    | '/ClipboardItem'
     | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -793,6 +804,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
+    | '/ClipboardItem'
     | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -864,6 +876,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BarcodeDetectorRoute: typeof BarcodeDetectorRoute
   BroadcastChannelRoute: typeof BroadcastChannelRoute
+  ClipboardItemRoute: typeof ClipboardItemRoute
   CompressionStreamRoute: typeof CompressionStreamRoute
   DataTransferRoute: typeof DataTransferRoute
   EyeDropperRoute: typeof EyeDropperRoute
@@ -1388,6 +1401,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompressionStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ClipboardItem': {
+      id: '/ClipboardItem'
+      path: '/ClipboardItem'
+      fullPath: '/ClipboardItem'
+      preLoaderRoute: typeof ClipboardItemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/BroadcastChannel()': {
       id: '/BroadcastChannel()'
       path: '/BroadcastChannel()'
@@ -1416,6 +1436,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BarcodeDetectorRoute: BarcodeDetectorRoute,
   BroadcastChannelRoute: BroadcastChannelRoute,
+  ClipboardItemRoute: ClipboardItemRoute,
   CompressionStreamRoute: CompressionStreamRoute,
   DataTransferRoute: DataTransferRoute,
   EyeDropperRoute: EyeDropperRoute,
