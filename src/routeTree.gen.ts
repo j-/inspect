@@ -62,6 +62,7 @@ import { Route as TranslatorRouteImport } from './routes/Translator'
 import { Route as TemporalRouteImport } from './routes/Temporal'
 import { Route as SanitizerRouteImport } from './routes/Sanitizer()'
 import { Route as PressureObserverRouteImport } from './routes/PressureObserver()'
+import { Route as PasswordCredentialRouteImport } from './routes/PasswordCredential()'
 import { Route as NotificationRouteImport } from './routes/Notification()'
 import { Route as MessageChannelRouteImport } from './routes/MessageChannel()'
 import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
@@ -358,6 +359,11 @@ const PressureObserverRoute = PressureObserverRouteImport.update({
   path: '/PressureObserver()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PasswordCredentialRoute = PasswordCredentialRouteImport.update({
+  id: '/PasswordCredential()',
+  path: '/PasswordCredential()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotificationRoute = NotificationRouteImport.update({
   id: '/Notification()',
   path: '/Notification()',
@@ -445,6 +451,7 @@ export interface FileRoutesByFullPath {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
+  '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PressureObserver()': typeof PressureObserverRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
@@ -514,6 +521,7 @@ export interface FileRoutesByTo {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
+  '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PressureObserver()': typeof PressureObserverRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
@@ -584,6 +592,7 @@ export interface FileRoutesById {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
+  '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PressureObserver()': typeof PressureObserverRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
@@ -655,6 +664,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
+    | '/PasswordCredential()'
     | '/PressureObserver()'
     | '/Sanitizer()'
     | '/Temporal'
@@ -724,6 +734,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
+    | '/PasswordCredential()'
     | '/PressureObserver()'
     | '/Sanitizer()'
     | '/Temporal'
@@ -793,6 +804,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
+    | '/PasswordCredential()'
     | '/PressureObserver()'
     | '/Sanitizer()'
     | '/Temporal'
@@ -863,6 +875,7 @@ export interface RootRouteChildren {
   MathDotrandomRoute: typeof MathDotrandomRoute
   MessageChannelRoute: typeof MessageChannelRoute
   NotificationRoute: typeof NotificationRoute
+  PasswordCredentialRoute: typeof PasswordCredentialRoute
   PressureObserverRoute: typeof PressureObserverRoute
   SanitizerRoute: typeof SanitizerRoute
   TemporalRoute: typeof TemporalRoute
@@ -1291,6 +1304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PressureObserverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/PasswordCredential()': {
+      id: '/PasswordCredential()'
+      path: '/PasswordCredential()'
+      fullPath: '/PasswordCredential()'
+      preLoaderRoute: typeof PasswordCredentialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/Notification()': {
       id: '/Notification()'
       path: '/Notification()'
@@ -1408,6 +1428,7 @@ const rootRouteChildren: RootRouteChildren = {
   MathDotrandomRoute: MathDotrandomRoute,
   MessageChannelRoute: MessageChannelRoute,
   NotificationRoute: NotificationRoute,
+  PasswordCredentialRoute: PasswordCredentialRoute,
   PressureObserverRoute: PressureObserverRoute,
   SanitizerRoute: SanitizerRoute,
   TemporalRoute: TemporalRoute,

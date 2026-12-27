@@ -21,7 +21,7 @@ export type FieldProps<T> = {
 };
 
 type ArgumentFieldProps = FieldProps<string> & Pick<TextFieldProps,
-  'children' | 'error' | 'helperText' | 'maxRows' | 'minRows' | 'multiline' | 'onBlur' | 'placeholder' | 'select'
+  'autoComplete' | 'children' | 'error' | 'helperText' | 'maxRows' | 'minRows' | 'multiline' | 'onBlur' | 'placeholder' | 'select'
 > & {
   type?: 'number';
   characters?: number;
