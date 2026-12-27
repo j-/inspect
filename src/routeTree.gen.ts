@@ -72,6 +72,7 @@ import { Route as ImageRouteImport } from './routes/Image()'
 import { Route as IdleDetectorRouteImport } from './routes/IdleDetector()'
 import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from './routes/HTMLVideoElement[.]requestPictureInPicture()'
 import { Route as EyeDropperRouteImport } from './routes/EyeDropper()'
+import { Route as ElementDotrequestPointerLockRouteImport } from './routes/Element[.]requestPointerLock()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
 import { Route as CompressionStreamRouteImport } from './routes/CompressionStream()'
 import { Route as CloseWatcherRouteImport } from './routes/CloseWatcher()'
@@ -412,6 +413,12 @@ const EyeDropperRoute = EyeDropperRouteImport.update({
   path: '/EyeDropper()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ElementDotrequestPointerLockRoute =
+  ElementDotrequestPointerLockRouteImport.update({
+    id: '/Element.requestPointerLock()',
+    path: '/Element.requestPointerLock()',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DataTransferRoute = DataTransferRouteImport.update({
   id: '/DataTransfer()',
   path: '/DataTransfer()',
@@ -456,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
+  '/Element.requestPointerLock()': typeof ElementDotrequestPointerLockRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/IdleDetector()': typeof IdleDetectorRoute
@@ -528,6 +536,7 @@ export interface FileRoutesByTo {
   '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
+  '/Element.requestPointerLock()': typeof ElementDotrequestPointerLockRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/IdleDetector()': typeof IdleDetectorRoute
@@ -601,6 +610,7 @@ export interface FileRoutesById {
   '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
+  '/Element.requestPointerLock()': typeof ElementDotrequestPointerLockRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/IdleDetector()': typeof IdleDetectorRoute
@@ -675,6 +685,7 @@ export interface FileRouteTypes {
     | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
+    | '/Element.requestPointerLock()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/IdleDetector()'
@@ -747,6 +758,7 @@ export interface FileRouteTypes {
     | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
+    | '/Element.requestPointerLock()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/IdleDetector()'
@@ -819,6 +831,7 @@ export interface FileRouteTypes {
     | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
+    | '/Element.requestPointerLock()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/IdleDetector()'
@@ -892,6 +905,7 @@ export interface RootRouteChildren {
   CloseWatcherRoute: typeof CloseWatcherRoute
   CompressionStreamRoute: typeof CompressionStreamRoute
   DataTransferRoute: typeof DataTransferRoute
+  ElementDotrequestPointerLockRoute: typeof ElementDotrequestPointerLockRoute
   EyeDropperRoute: typeof EyeDropperRoute
   HTMLVideoElementDotrequestPictureInPictureRoute: typeof HTMLVideoElementDotrequestPictureInPictureRoute
   IdleDetectorRoute: typeof IdleDetectorRoute
@@ -1400,6 +1414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EyeDropperRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/Element.requestPointerLock()': {
+      id: '/Element.requestPointerLock()'
+      path: '/Element.requestPointerLock()'
+      fullPath: '/Element.requestPointerLock()'
+      preLoaderRoute: typeof ElementDotrequestPointerLockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/DataTransfer()': {
       id: '/DataTransfer()'
       path: '/DataTransfer()'
@@ -1460,6 +1481,7 @@ const rootRouteChildren: RootRouteChildren = {
   CloseWatcherRoute: CloseWatcherRoute,
   CompressionStreamRoute: CompressionStreamRoute,
   DataTransferRoute: DataTransferRoute,
+  ElementDotrequestPointerLockRoute: ElementDotrequestPointerLockRoute,
   EyeDropperRoute: EyeDropperRoute,
   HTMLVideoElementDotrequestPictureInPictureRoute:
     HTMLVideoElementDotrequestPictureInPictureRoute,
