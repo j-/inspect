@@ -1,13 +1,17 @@
+import Checkbox from '@mui/material/Checkbox';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
-import { useMemo, useState, type FC } from 'react';
-import { ArgumentField, ArgumentFields, OptionalTextField } from '#/components/ArgumentField';
+import { useState, type FC } from 'react';
+import { ArgumentField } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
-import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
+import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { Panel } from '#/components/Panel';
+import { PanelControls } from '#/components/PanelControls';
 import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
-import { createArgumentSelect, createOptionSelect } from '#/components/RequestOptionField';
-import { StatusAlert } from '#/components/StatusAlert';
-import { useRequestOptions } from '#/components/useRequestOptions';
+import { PanelResult } from '#/components/PanelResult';
+import { useResourceEvaluation } from '#/components/useResourceEvaluation';
 import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/PasswordCredential()')({
@@ -21,20 +25,18 @@ function RouteComponent() {
   const { pathname } = useLocation();
   return (
     <InspectorPage>
-      <PanelGroup compact>
+      <PanelGroup>
         <ObjectViewerPanel
           id={pathname}
-          heading={<CodeHeading code="window.PasswordCredential" />}
           name="window.PasswordCredential"
+          heading={<CodeHeading code="window.PasswordCredential" />}
           resource={passwordCredential}
         />
         <ObjectViewerPanel
           id={pathname + '#credentials'}
-          heading={<CodeHeading code="navigator.credentials" />}
           name="navigator.credentials"
+          heading={<CodeHeading code="navigator.credentials" />}
           resource={credentials}
-          collapsible
-          deferContentUntilOpen
         />
       </PanelGroup>
       <ClientOnly>
@@ -44,97 +46,87 @@ function RouteComponent() {
   );
 }
 
-const sources = ['data', 'form'] as const;
-const SourceField = createArgumentSelect(sources, 'expression');
-const passwordTokens = ['current-password', 'new-password'] as const;
-type PasswordToken = typeof passwordTokens[number];
-const AutocompleteField = createOptionSelect(passwordTokens);
-
-// Let the browser extract the credential from real controls. Keep the form
-// detached so it is never a sign-in form on the page.
-const createForm = (data: PasswordCredentialData, autocomplete?: PasswordToken) => {
-  const form = document.createElement('form');
-  const add = (name: keyof PasswordCredentialData, token?: string) => {
-    const value = data[name];
-    if (value === undefined) return;
-    const input = document.createElement('input');
-    input.name = name;
-    if (name === 'password') input.type = 'password';
-    if (token) input.setAttribute('autocomplete', token);
-    input.defaultValue = value;
-    form.append(input);
-  };
-  add('id', 'username');
-  add('password', autocomplete);
-  add('name', 'name');
-  add('iconURL', 'photo');
-  return form;
+type CredentialField = {
+  name: keyof PasswordCredentialData;
+  value: string;
+  included: boolean;
 };
+
+const initialFields = (): CredentialField[] => [
+  { name: 'id', value: 'demo@example.test', included: true },
+  { name: 'password', value: 'example-only', included: true },
+  { name: 'origin', value: location.origin, included: true },
+  { name: 'name', value: 'Example User', included: false },
+  { name: 'iconURL', value: new URL(import.meta.env.BASE_URL + 'logo192.png', location.href).href, included: false },
+];
 
 type CredentialInspectorProps = { id: string };
 
 const CredentialInspector: FC<CredentialInspectorProps> = ({ id }) => {
-  const [source, setSource] = useState<typeof sources[number]>('data');
-  const [username, setUsername] = useState('demo@example.test');
-  const [password, setPassword] = useState('example-only');
-  const [origin, setOrigin] = useState<string | undefined>(location.origin);
-  const [autocomplete, setAutocomplete] = useState<PasswordToken | undefined>('current-password');
-  const { field, options, revision } = useRequestOptions<Pick<PasswordCredentialData, 'name' | 'iconURL'>>(id);
-  const data = useMemo(() => ({
-    id: username,
-    password,
-    ...(source === 'data' && origin !== undefined && { origin }),
-    ...options,
-  }), [username, password, source, origin, options]);
-  const form = useMemo(() => source === 'form' ? createForm(data, autocomplete) : undefined, [source, data, autocomplete]);
-  const input = form ?? data;
-  const key = JSON.stringify([source, username, password, origin, autocomplete, revision]);
+  const [fields, setFields] = useState(initialFields);
+  const { state, viewerKey, run, clear } = useResourceEvaluation();
+  const credential = state.status === 'success' ? state.value as Credential | null : null;
+  const password: Partial<PasswordCredentialData> = {};
+  for (const field of fields) {
+    if (field.included) password[field.name] = field.value;
+  }
+
+  const update = (next: CredentialField) => {
+    clear();
+    setFields((current) => current.map((field) => field.name === next.name ? next : field));
+  };
+
+  // Let the browser validate missing required fields, including an empty dictionary.
+  const create = () => navigator.credentials.create({ password: password as PasswordCredentialData });
 
   return (
     <PanelGroup>
-      <StatusAlert>
-        Use sample values only. The password is visible in the code and results.
-        Neither call reads or saves passwords in your password manager.
-      </StatusAlert>
-      <ArgumentFields>
-        <SourceField label="input" value={source} onChange={setSource} />
-        <ArgumentField label="id" autoComplete="off" value={username} onChange={setUsername} />
-        <ArgumentField label="password" autoComplete="off" value={password} onChange={setPassword} />
-      </ArgumentFields>
-      <ArgumentFields>
-        {form
-          ? <AutocompleteField label="autocomplete" value={autocomplete} onChange={setAutocomplete} />
-          : <OptionalTextField label="origin" value={origin} onChange={setOrigin} initialValue={location.origin} />}
-        <OptionalTextField {...field('name')} initialValue="Example User" />
-        <OptionalTextField {...field('iconURL')} initialValue={new URL(import.meta.env.BASE_URL + 'logo192.png', location.href).href} />
-      </ArgumentFields>
-      {form && (
-        <ObjectViewerPanel
-          id={id + '#form'}
-          heading={<CodeHeading code="form.outerHTML" />}
-          resource={eager(() => form.outerHTML)}
-        />
-      )}
+      <Panel heading="Credential data">
+        <Stack gap={1.5}>
+          <Typography variant="body2" color="text.secondary">
+            Use sample values only. The password appears in plain text.
+          </Typography>
+          {fields.map((field) => (
+            <Stack key={field.name} direction="row" alignItems="center" gap={1}>
+              <Checkbox
+                size="small"
+                checked={field.included}
+                slotProps={{ input: { 'aria-label': 'Include ' + field.name } }}
+                onChange={(_, included) => update({ ...field, included })}
+              />
+              <ArgumentField
+                label={field.name}
+                autoComplete="off"
+                value={field.value}
+                disabled={!field.included}
+                onChange={(value) => update({ ...field, value })}
+              />
+            </Stack>
+          ))}
+        </Stack>
+      </Panel>
+
+      <Panel heading={(
+        <CallHeading receiver="navigator.credentials" method="create">
+          <CallArgument value={{ password }} />
+        </CallHeading>
+      )}>
+        <PanelControls state={state} label="create()" onEvaluate={() => run(lazy(create))} />
+        <PanelResult id={id + '#create'} name="credential" state={state} viewerKey={viewerKey} />
+      </Panel>
+
       <ObjectViewerPanel
-        id={id + '#new'}
-        evaluationKey={key}
-        heading={(
-          <CodeHeading>
-            <CodeFragment code="new PasswordCredential(" />
-            {form ? <CodeFragment code="form" /> : <CallArgument value={data} />})
-          </CodeHeading>
+        id={id + '#store'}
+        evaluationKey={viewerKey}
+        heading={<CallHeading code="navigator.credentials.store(credential)" />}
+        resource={credential ? lazy(() => navigator.credentials.store(credential), { label: 'store()' }) : undefined}
+        controls={(
+          <Typography variant="body2" color="text.secondary">
+            {credential
+              ? 'This asks your browser to save the credential.'
+              : <>Run <code>create()</code> to obtain a credential first.</>}
+          </Typography>
         )}
-        resource={lazy(() => new PasswordCredential(input), { label: 'new PasswordCredential()' })}
-      />
-      <ObjectViewerPanel
-        id={id + '#create'}
-        evaluationKey={key}
-        heading={(
-          <CallHeading receiver="navigator.credentials" method="create">
-            {form ? <CodeFragment code="{ password: form }" /> : <CallArgument value={{ password: data }} />}
-          </CallHeading>
-        )}
-        resource={lazy(() => navigator.credentials.create({ password: input }), { label: 'create()' })}
       />
     </PanelGroup>
   );

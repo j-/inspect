@@ -10,7 +10,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 }));
 
 const Inspector = Route.options.component!;
-const construct = 'new PasswordCredential()';
+const defaults = { id: 'demo@example.test', password: 'example-only', origin: location.origin };
 
 afterEach(() => {
   cleanup();
@@ -18,109 +18,126 @@ afterEach(() => {
 });
 
 const setup = async () => {
-  const constructor = vi.fn(function (_input: PasswordCredentialData | HTMLFormElement) {
-    return { type: 'password', id: 'constructor-result' };
-  });
-  const credentials = {
-    create: vi.fn().mockResolvedValue({ type: 'password', id: 'create-result' }),
-    get: vi.fn(),
-    store: vi.fn(),
-  };
-  vi.stubGlobal('PasswordCredential', constructor);
-  vi.stubGlobal('navigator', { credentials });
+  const credential = { id: 'created', type: 'password' };
+  const create = vi.fn().mockResolvedValue(credential);
+  const store = vi.fn().mockResolvedValue({ id: 'stored' });
+  vi.stubGlobal('PasswordCredential', class PasswordCredential {});
+  vi.stubGlobal('navigator', { credentials: { create, store } });
   const view = await act(async () => render(<Inspector />));
-  return { ...view, constructor, credentials };
+  return { ...view, credential, create, store };
 };
 
-const click = async (label: string) => {
-  const button = screen.getByText(label, { selector: 'button' });
+const click = async (name: string) => {
+  const button = screen.getByText(name, { selector: 'button' });
   await act(async () => { fireEvent.click(button); });
 };
+const toggle = (name: string) => fireEvent.click(screen.getByLabelText('Include ' + name));
+const field = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
+const change = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
+const storeButton = () => screen.queryByText('store()', { selector: 'button' });
 
-const select = (label: string, value: string) => {
-  fireEvent.mouseDown(screen.getByRole('combobox', { name: new RegExp('^' + label) }));
-  fireEvent.click(screen.getByRole('option', { name: value }));
-};
-
-const toggle = (name: string) => fireEvent.click(screen.getByLabelText(name, { selector: 'input[type=checkbox]' }));
-
-it('uses the same sample data for both calls, preserves empty strings and never gets or stores credentials', async () => {
-  const { constructor, credentials, container } = await setup();
-  expect(constructor).not.toHaveBeenCalled();
-  expect(credentials.create).not.toHaveBeenCalled();
-  expect(screen.getByLabelText('password').getAttribute('autocomplete')).toBe('off');
-  await click(construct);
-  expect(constructor).toHaveBeenCalledExactlyOnceWith({
-    id: 'demo@example.test', password: 'example-only', origin: location.origin,
-  });
-  toggle('origin');
-  toggle('name');
-  fireEvent.change(screen.getByRole('textbox', { name: 'name' }), { target: { value: '' } });
-  expect(container.textContent).not.toContain('constructor-result');
-  expect(container.textContent).toContain('name: ""');
-  await click(construct);
+it('shows the five panels in order and waits for explicit creation and storage', async () => {
+  const { container, create, store, credential } = await setup();
+  const headings = Array.from(container.querySelectorAll('h6'), (heading) => heading.textContent);
+  expect(headings).toEqual([
+    'window.PasswordCredential',
+    'navigator.credentials',
+    'Credential data',
+    expect.stringContaining('navigator.credentials.create({'),
+    'navigator.credentials.store(credential)',
+  ]);
+  expect(container.querySelector('form, details')).toBeNull();
+  expect(screen.getAllByRole('checkbox')).toHaveLength(5);
+  expect(screen.getAllByRole('textbox')).toHaveLength(5);
+  expect(field('password').autocomplete).toBe('off');
+  expect(field('name').disabled).toBe(true);
+  expect(field('iconURL').disabled).toBe(true);
+  expect(create).not.toHaveBeenCalled();
+  expect(storeButton()).toBeNull();
   await click('create()');
-  const data = { id: 'demo@example.test', password: 'example-only', name: '' };
-  expect(constructor).toHaveBeenLastCalledWith(data);
-  expect(credentials.create).toHaveBeenCalledExactlyOnceWith({ password: data });
-  expect(container.textContent).toContain('Promise(fulfilled)');
-  const password = screen.getByLabelText('password');
-  password.focus();
-  fireEvent.change(password, { target: { value: 'another-example' } });
-  expect(document.activeElement).toBe(password);
-  expect(container.textContent).not.toContain('constructor-result');
-  expect(container.textContent).not.toContain('create-result');
-  expect(credentials.get).not.toHaveBeenCalled();
-  expect(credentials.store).not.toHaveBeenCalled();
+  expect(create).toHaveBeenCalledExactlyOnceWith({ password: defaults });
+  expect(store).not.toHaveBeenCalled();
+  await click('store()');
+  expect(store).toHaveBeenCalledTimes(1);
+  expect(store.mock.calls[0][0]).toBe(credential);
+  expect(container.textContent).toContain('"stored"');
+  change('id', 'different');
+  expect(storeButton()).toBeNull();
+  expect(container.textContent).not.toContain('"created"');
+  expect(container.textContent).not.toContain('"stored"');
 });
 
-it('passes the displayed detached form and lets the browser interpret its autocomplete tokens', async () => {
-  const { constructor, credentials, container } = await setup();
-  select('input', 'form');
+it('keeps the heading and actual dictionary in sync, including omitted and empty strings', async () => {
+  const { container, create } = await setup();
+  const heading = () => container.querySelectorAll('h6')[3].textContent;
   toggle('name');
   toggle('iconURL');
-  await click(construct);
-  const form = constructor.mock.calls[0][0] as HTMLFormElement;
-  expect(form).toBeInstanceOf(HTMLFormElement);
-  expect(form.isConnected).toBe(false);
-  expect(container.querySelector('form, input[type=password]')).toBeNull();
-  expect(container.textContent).toContain(JSON.stringify(form.outerHTML));
-  expect(container.textContent).toContain('new PasswordCredential(form)');
-  expect(container.textContent).toContain('navigator.credentials.create({ password: form })');
-  expect(Array.from(form.elements, (input) => input.getAttribute('autocomplete')))
-    .toEqual(['username', 'current-password', 'name', 'photo']);
+  change('name', 'Demo User');
+  change('password', '');
+  toggle('origin');
+  expect(heading()).toContain('name: "Demo User"');
+  expect(heading()).toContain('password: ""');
+  expect(heading()).not.toContain('origin:');
   await click('create()');
-  expect(credentials.create.mock.calls[0][0].password).toBe(form);
-  select('autocomplete', '"new-password"');
-  await click(construct);
-  const updated = constructor.mock.calls[1][0] as HTMLFormElement;
-  expect(updated.querySelector('input[type=password]')?.getAttribute('autocomplete')).toBe('new-password');
-  select('autocomplete', 'undefined');
-  await click(construct);
-  const omitted = constructor.mock.calls[2][0] as HTMLFormElement;
-  expect(omitted.querySelector('input[type=password]')?.hasAttribute('autocomplete')).toBe(false);
+  expect(create).toHaveBeenCalledWith({ password: {
+    id: defaults.id,
+    password: '',
+    name: 'Demo User',
+    iconURL: new URL(import.meta.env.BASE_URL + 'logo192.png', location.href).href,
+  } });
+  for (const name of ['id', 'password', 'name', 'iconURL']) toggle(name);
+  expect(storeButton()).toBeNull();
+  expect(heading()).toContain('password: {}');
+  await click('create()');
+  expect(create).toHaveBeenLastCalledWith({ password: {} });
+  toggle('name');
+  expect(field('name').value).toBe('Demo User');
 });
 
-it('distinguishes constructor exceptions from pending and rejected create() promises', async () => {
-  const { constructor, credentials, container } = await setup();
-  constructor.mockImplementationOnce(() => { throw new TypeError('Invalid password'); });
-  let reject!: (reason: unknown) => void;
-  credentials.create.mockReturnValueOnce(new Promise((_, fail) => { reject = fail; }));
-  await click(construct);
-  expect(container.textContent).toContain('TypeError: Invalid password');
-  expect(container.textContent).not.toContain('Promise(rejected)');
+it('discards late results and never offers to store null or a previous credential', async () => {
+  const { container, create } = await setup();
+  await click('create()');
+  let finish!: (value: unknown) => void;
+  create.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
   await click('create()');
   expect(container.textContent).toContain('Promise(pending)');
-  await act(async () => { reject(new TypeError('Creation rejected')); });
-  expect(container.textContent).toContain('Promise(rejected)');
-  expect(container.textContent).toContain('Creation rejected');
+  expect(storeButton()).toBeNull();
+  toggle('origin');
+  await act(async () => { finish({ id: 'old result' }); });
+  expect(container.textContent).not.toContain('old result');
+  expect(storeButton()).toBeNull();
+  create.mockResolvedValueOnce(null);
+  await click('create()');
+  expect(container.textContent).toContain('Promise(fulfilled): null');
+  expect(storeButton()).toBeNull();
 });
 
-it('keeps both calls available when the APIs are missing', async () => {
-  vi.stubGlobal('navigator', {});
-  const { container } = await act(async () => render(<Inspector />));
-  await click(construct);
+it('presents each native rejection separately and resets storage on a fresh creation', async () => {
+  const { container, create, store } = await setup();
+  create.mockRejectedValueOnce(new TypeError('Missing ID'));
   await click('create()');
-  expect(container.textContent).toContain('PasswordCredential is not defined');
-  expect(container.textContent).toContain('reading \'create\'');
+  expect(container.textContent).toContain('Promise(rejected)');
+  expect(container.textContent).toContain('Missing ID');
+  expect(storeButton()).toBeNull();
+  await click('create()');
+  store.mockRejectedValueOnce(new Error('Storage rejected'));
+  await click('store()');
+  expect(container.textContent).toContain('Promise(rejected)');
+  expect(container.textContent).toContain('Storage rejected');
+  await click('create()');
+  expect(container.textContent).not.toContain('Storage rejected');
+  expect(store).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the methods independent of constructor availability and exposes missing methods', async () => {
+  vi.stubGlobal('navigator', { credentials: { create: () => Promise.resolve({ type: 'password' }) } });
+  const { container } = await act(async () => render(<Inspector />));
+  await click('create()');
+  await click('store()');
+  expect(container.textContent).toContain('navigator.credentials.store is not a function');
+  vi.stubGlobal('navigator', { credentials: {} });
+  await click('create()');
+  expect(container.textContent).toContain('navigator.credentials.create is not a function');
+  expect(container.textContent).not.toContain('Promise(rejected)');
+  expect(storeButton()).toBeNull();
 });
