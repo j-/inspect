@@ -17,6 +17,7 @@ type PermissionPanelProps = {
   id: string;
   name: string;
   initialQuery?: PermissionAttempt;
+  onChange?: () => void;
 };
 
 type QueryState =
@@ -35,6 +36,7 @@ const permissionResource = (
   name: string,
   initialQuery: PermissionAttempt | undefined,
   setQueryState: Dispatch<SetStateAction<QueryState>>,
+  onChange?: () => void,
 ) => {
   // Only the first evaluation can reuse discovery. Re-evaluate always calls the browser.
   let discovered = initialQuery;
@@ -62,13 +64,14 @@ const permissionResource = (
     subscribeToValue: (status, { refresh }) => listen(status, () => {
       setQueryState({ state: status.state });
       refresh();
+      onChange?.();
     }, 'change'),
   });
 };
 
-export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name, initialQuery }) => {
+export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name, initialQuery, onChange }) => {
   const [{ state }, setQueryState] = useState<QueryState>({ state: 'pending' });
-  const resource = useMemo(() => permissionResource(name, initialQuery, setQueryState), [name, initialQuery]);
+  const resource = useMemo(() => permissionResource(name, initialQuery, setQueryState, onChange), [name, initialQuery, onChange]);
 
   const { Icon, color } = permissionIcons[state];
   return (

@@ -62,7 +62,7 @@ import { Route as TranslatorRouteImport } from './routes/Translator'
 import { Route as TemporalRouteImport } from './routes/Temporal'
 import { Route as SanitizerRouteImport } from './routes/Sanitizer()'
 import { Route as PressureObserverRouteImport } from './routes/PressureObserver()'
-import { Route as NotificationDotrequestPermissionRouteImport } from './routes/Notification[.]requestPermission()'
+import { Route as NotificationRouteImport } from './routes/Notification()'
 import { Route as MessageChannelRouteImport } from './routes/MessageChannel()'
 import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
 import { Route as LanguageDetectorRouteImport } from './routes/LanguageDetector'
@@ -358,12 +358,11 @@ const PressureObserverRoute = PressureObserverRouteImport.update({
   path: '/PressureObserver()',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NotificationDotrequestPermissionRoute =
-  NotificationDotrequestPermissionRouteImport.update({
-    id: '/Notification.requestPermission()',
-    path: '/Notification.requestPermission()',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const NotificationRoute = NotificationRouteImport.update({
+  id: '/Notification()',
+  path: '/Notification()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessageChannelRoute = MessageChannelRouteImport.update({
   id: '/MessageChannel()',
   path: '/MessageChannel()',
@@ -445,7 +444,7 @@ export interface FileRoutesByFullPath {
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
-  '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
+  '/Notification()': typeof NotificationRoute
   '/PressureObserver()': typeof PressureObserverRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
@@ -514,7 +513,7 @@ export interface FileRoutesByTo {
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
-  '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
+  '/Notification()': typeof NotificationRoute
   '/PressureObserver()': typeof PressureObserverRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
@@ -584,7 +583,7 @@ export interface FileRoutesById {
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
-  '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
+  '/Notification()': typeof NotificationRoute
   '/PressureObserver()': typeof PressureObserverRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
@@ -655,7 +654,7 @@ export interface FileRouteTypes {
     | '/LanguageDetector'
     | '/Math.random()'
     | '/MessageChannel()'
-    | '/Notification.requestPermission()'
+    | '/Notification()'
     | '/PressureObserver()'
     | '/Sanitizer()'
     | '/Temporal'
@@ -724,7 +723,7 @@ export interface FileRouteTypes {
     | '/LanguageDetector'
     | '/Math.random()'
     | '/MessageChannel()'
-    | '/Notification.requestPermission()'
+    | '/Notification()'
     | '/PressureObserver()'
     | '/Sanitizer()'
     | '/Temporal'
@@ -793,7 +792,7 @@ export interface FileRouteTypes {
     | '/LanguageDetector'
     | '/Math.random()'
     | '/MessageChannel()'
-    | '/Notification.requestPermission()'
+    | '/Notification()'
     | '/PressureObserver()'
     | '/Sanitizer()'
     | '/Temporal'
@@ -863,7 +862,7 @@ export interface RootRouteChildren {
   LanguageDetectorRoute: typeof LanguageDetectorRoute
   MathDotrandomRoute: typeof MathDotrandomRoute
   MessageChannelRoute: typeof MessageChannelRoute
-  NotificationDotrequestPermissionRoute: typeof NotificationDotrequestPermissionRoute
+  NotificationRoute: typeof NotificationRoute
   PressureObserverRoute: typeof PressureObserverRoute
   SanitizerRoute: typeof SanitizerRoute
   TemporalRoute: typeof TemporalRoute
@@ -1292,11 +1291,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PressureObserverRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/Notification.requestPermission()': {
-      id: '/Notification.requestPermission()'
-      path: '/Notification.requestPermission()'
-      fullPath: '/Notification.requestPermission()'
-      preLoaderRoute: typeof NotificationDotrequestPermissionRouteImport
+    '/Notification()': {
+      id: '/Notification()'
+      path: '/Notification()'
+      fullPath: '/Notification()'
+      preLoaderRoute: typeof NotificationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/MessageChannel()': {
@@ -1408,7 +1407,7 @@ const rootRouteChildren: RootRouteChildren = {
   LanguageDetectorRoute: LanguageDetectorRoute,
   MathDotrandomRoute: MathDotrandomRoute,
   MessageChannelRoute: MessageChannelRoute,
-  NotificationDotrequestPermissionRoute: NotificationDotrequestPermissionRoute,
+  NotificationRoute: NotificationRoute,
   PressureObserverRoute: PressureObserverRoute,
   SanitizerRoute: SanitizerRoute,
   TemporalRoute: TemporalRoute,
