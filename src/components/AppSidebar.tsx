@@ -22,13 +22,15 @@ const AppSidebar: FC<AppSidebarProps> = ({
   onQueryChange,
   onClose,
 }) => {
-  const { onCloseWithWatcher } = useCloseWatcher({ open, onClose });
+  const { supported } = useCloseWatcher({ open, onClose });
 
   return (
     <Drawer
       variant={isDesktop ? 'permanent' : 'temporary'}
       open={open}
-      onClose={onCloseWithWatcher}
+      onClose={onClose}
+      // Handling Escape twice can also dismiss the watcher underneath the drawer.
+      ModalProps={{ disableEscapeKeyDown: supported }}
       slotProps={{
         paper: {
           id: isDesktop ? undefined : mobileId,
@@ -47,7 +49,7 @@ const AppSidebar: FC<AppSidebarProps> = ({
       <MenuConnected
         query={query}
         onQueryChange={onQueryChange}
-        onClose={isDesktop ? undefined : onCloseWithWatcher}
+        onClose={isDesktop ? undefined : onClose}
       />
     </Drawer>
   );

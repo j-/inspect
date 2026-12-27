@@ -1,20 +1,24 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { PluginObj } from '@babel/core';
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
+import { API } from 'typescript/sync';
 import type { Plugin } from 'vite';
 
 type TokenKind = 'keyword' | 'method' | 'property' | 'string' | 'number' | 'literal' | 'comment';
 type Token = string | [text: string, kind: TokenKind];
 
+const compiler = new API();
+
 function tokenize(code: string): Token[] {
-  const source = ts.createSourceFile('heading.js', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  using file = compiler.createSourceFile('heading.js', code);
+  const source = file.sourceFile;
   const roles = new Map<number, TokenKind>();
   const visit = (node: ts.Node) => {
     if (ts.isPropertyAccessExpression(node)) {
       roles.set(node.name.getStart(source), 'property');
     }
-    ts.forEachChild(node, visit);
+    node.forEachChild(visit);
     if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
       const callee = node.expression;
       const name = ts.isPropertyAccessExpression(callee) ? callee.name : callee;
@@ -23,10 +27,10 @@ function tokenize(code: string): Token[] {
   };
   visit(source);
 
-  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, code);
+  const scanner = ts.createScanner(false, ts.LanguageVariant.Standard, code);
   const tokens: Token[] = [];
   let plain = '';
-  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFile; token = scanner.scan()) {
     const text = scanner.getTokenText();
     const kind = roles.get(scanner.getTokenStart()) ?? lexicalKind(token, text);
     if (!kind) {
@@ -108,13 +112,13 @@ export function highlightRouteNames(): Plugin {
     async load(id) {
       if (id !== resolvedRouteModule) return;
       this.addWatchFile(routeTreeFile);
-      const source = ts.createSourceFile(routeTreeFile, await readFile(routeTreeFile, 'utf8'), ts.ScriptTarget.Latest);
-      const routes = source.statements.find(
+      using file = compiler.createSourceFile(routeTreeFile, await readFile(routeTreeFile, 'utf8'));
+      const routes = file.sourceFile.statements.find(
         (node): node is ts.InterfaceDeclaration => ts.isInterfaceDeclaration(node) && node.name.text === 'FileRoutesByFullPath',
       );
       const tokens: Record<string, Token[]> = {};
       for (const member of routes?.members ?? []) {
-        if (!ts.isPropertySignature(member) || !ts.isStringLiteral(member.name)) continue;
+        if (!ts.isPropertySignatureDeclaration(member) || !ts.isStringLiteral(member.name)) continue;
 
         const path = member.name.text;
         if (apiPath.test(path)) tokens[path] = ['/', ...tokenize(path.slice(1))];

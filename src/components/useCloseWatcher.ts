@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
 export type UseCloseWatcherOptions = {
   open: boolean;
@@ -7,7 +7,6 @@ export type UseCloseWatcherOptions = {
 
 export type UseCloseWatcherResult = {
   supported: boolean;
-  onCloseWithWatcher: VoidFunction;
 };
 
 export type UseCloseWatcher = {
@@ -18,31 +17,19 @@ export const useCloseWatcher: UseCloseWatcher = ({
   open,
   onClose,
 }) => {
-  const watcherRef = useRef<CloseWatcher>(null);
+  const supported = typeof window !== 'undefined' && typeof window.CloseWatcher === 'function';
+  const handleClose = useEffectEvent(() => onClose());
 
   useEffect(() => {
-    if (typeof window.CloseWatcher !== 'function') return;
-    if (!open) return;
+    if (!open || !supported) return;
 
     const controller = new AbortController();
     const { signal } = controller;
-
     const watcher = new CloseWatcher({ signal });
-    watcher.addEventListener('close', onClose, { signal });
-    watcherRef.current = watcher;
+    watcher.addEventListener('close', handleClose, { signal });
 
     return () => controller.abort();
-  }, [open, onClose]);
+  }, [open, supported]);
 
-  const onCloseWithWatcher = useCallback(() => {
-    watcherRef.current?.close();
-    onClose();
-  }, [onClose]);
-
-  return useMemo<UseCloseWatcherResult>(() => ({
-    supported: typeof window.CloseWatcher === 'function',
-    onCloseWithWatcher,
-  }), [
-    onCloseWithWatcher,
-  ]);
+  return { supported };
 };

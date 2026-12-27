@@ -74,6 +74,7 @@ import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from '
 import { Route as EyeDropperRouteImport } from './routes/EyeDropper()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
 import { Route as CompressionStreamRouteImport } from './routes/CompressionStream()'
+import { Route as CloseWatcherRouteImport } from './routes/CloseWatcher()'
 import { Route as ClipboardItemRouteImport } from './routes/ClipboardItem'
 import { Route as BroadcastChannelRouteImport } from './routes/BroadcastChannel()'
 import { Route as BarcodeDetectorRouteImport } from './routes/BarcodeDetector()'
@@ -421,6 +422,11 @@ const CompressionStreamRoute = CompressionStreamRouteImport.update({
   path: '/CompressionStream()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CloseWatcherRoute = CloseWatcherRouteImport.update({
+  id: '/CloseWatcher()',
+  path: '/CloseWatcher()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClipboardItemRoute = ClipboardItemRouteImport.update({
   id: '/ClipboardItem',
   path: '/ClipboardItem',
@@ -447,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/ClipboardItem': typeof ClipboardItemRoute
+  '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -518,6 +525,7 @@ export interface FileRoutesByTo {
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/ClipboardItem': typeof ClipboardItemRoute
+  '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -590,6 +598,7 @@ export interface FileRoutesById {
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/ClipboardItem': typeof ClipboardItemRoute
+  '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -663,6 +672,7 @@ export interface FileRouteTypes {
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
     | '/ClipboardItem'
+    | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -734,6 +744,7 @@ export interface FileRouteTypes {
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
     | '/ClipboardItem'
+    | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -805,6 +816,7 @@ export interface FileRouteTypes {
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
     | '/ClipboardItem'
+    | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -877,6 +889,7 @@ export interface RootRouteChildren {
   BarcodeDetectorRoute: typeof BarcodeDetectorRoute
   BroadcastChannelRoute: typeof BroadcastChannelRoute
   ClipboardItemRoute: typeof ClipboardItemRoute
+  CloseWatcherRoute: typeof CloseWatcherRoute
   CompressionStreamRoute: typeof CompressionStreamRoute
   DataTransferRoute: typeof DataTransferRoute
   EyeDropperRoute: typeof EyeDropperRoute
@@ -1401,6 +1414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompressionStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/CloseWatcher()': {
+      id: '/CloseWatcher()'
+      path: '/CloseWatcher()'
+      fullPath: '/CloseWatcher()'
+      preLoaderRoute: typeof CloseWatcherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ClipboardItem': {
       id: '/ClipboardItem'
       path: '/ClipboardItem'
@@ -1437,6 +1457,7 @@ const rootRouteChildren: RootRouteChildren = {
   BarcodeDetectorRoute: BarcodeDetectorRoute,
   BroadcastChannelRoute: BroadcastChannelRoute,
   ClipboardItemRoute: ClipboardItemRoute,
+  CloseWatcherRoute: CloseWatcherRoute,
   CompressionStreamRoute: CompressionStreamRoute,
   DataTransferRoute: DataTransferRoute,
   EyeDropperRoute: EyeDropperRoute,
