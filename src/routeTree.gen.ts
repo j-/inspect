@@ -60,6 +60,7 @@ import { Route as DnsDotjsonRouteImport } from './routes/dns[.]json'
 import { Route as URLRouteImport } from './routes/URL()'
 import { Route as TranslatorRouteImport } from './routes/Translator'
 import { Route as TemporalRouteImport } from './routes/Temporal'
+import { Route as PressureObserverRouteImport } from './routes/PressureObserver()'
 import { Route as NotificationDotrequestPermissionRouteImport } from './routes/Notification[.]requestPermission()'
 import { Route as MessageChannelRouteImport } from './routes/MessageChannel()'
 import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
@@ -346,6 +347,11 @@ const TemporalRoute = TemporalRouteImport.update({
   path: '/Temporal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PressureObserverRoute = PressureObserverRouteImport.update({
+  id: '/PressureObserver()',
+  path: '/PressureObserver()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotificationDotrequestPermissionRoute =
   NotificationDotrequestPermissionRouteImport.update({
     id: '/Notification.requestPermission()',
@@ -434,6 +440,7 @@ export interface FileRoutesByFullPath {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
+  '/PressureObserver()': typeof PressureObserverRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
@@ -501,6 +508,7 @@ export interface FileRoutesByTo {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
+  '/PressureObserver()': typeof PressureObserverRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
@@ -569,6 +577,7 @@ export interface FileRoutesById {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
+  '/PressureObserver()': typeof PressureObserverRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
@@ -638,6 +647,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification.requestPermission()'
+    | '/PressureObserver()'
     | '/Temporal'
     | '/Translator'
     | '/URL()'
@@ -705,6 +715,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification.requestPermission()'
+    | '/PressureObserver()'
     | '/Temporal'
     | '/Translator'
     | '/URL()'
@@ -772,6 +783,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification.requestPermission()'
+    | '/PressureObserver()'
     | '/Temporal'
     | '/Translator'
     | '/URL()'
@@ -840,6 +852,7 @@ export interface RootRouteChildren {
   MathDotrandomRoute: typeof MathDotrandomRoute
   MessageChannelRoute: typeof MessageChannelRoute
   NotificationDotrequestPermissionRoute: typeof NotificationDotrequestPermissionRoute
+  PressureObserverRoute: typeof PressureObserverRoute
   TemporalRoute: typeof TemporalRoute
   TranslatorRoute: typeof TranslatorRoute
   URLRoute: typeof URLRoute
@@ -1252,6 +1265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemporalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/PressureObserver()': {
+      id: '/PressureObserver()'
+      path: '/PressureObserver()'
+      fullPath: '/PressureObserver()'
+      preLoaderRoute: typeof PressureObserverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/Notification.requestPermission()': {
       id: '/Notification.requestPermission()'
       path: '/Notification.requestPermission()'
@@ -1369,6 +1389,7 @@ const rootRouteChildren: RootRouteChildren = {
   MathDotrandomRoute: MathDotrandomRoute,
   MessageChannelRoute: MessageChannelRoute,
   NotificationDotrequestPermissionRoute: NotificationDotrequestPermissionRoute,
+  PressureObserverRoute: PressureObserverRoute,
   TemporalRoute: TemporalRoute,
   TranslatorRoute: TranslatorRoute,
   URLRoute: URLRoute,
