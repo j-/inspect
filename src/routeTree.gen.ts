@@ -70,6 +70,7 @@ import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from '
 import { Route as EyeDropperRouteImport } from './routes/EyeDropper()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
 import { Route as BroadcastChannelRouteImport } from './routes/BroadcastChannel()'
+import { Route as BarcodeDetectorRouteImport } from './routes/BarcodeDetector()'
 import { Route as IndexRouteImport } from './routes/index'
 
 const WindowDotvisualViewportRoute = WindowDotvisualViewportRouteImport.update({
@@ -395,6 +396,11 @@ const BroadcastChannelRoute = BroadcastChannelRouteImport.update({
   path: '/BroadcastChannel()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BarcodeDetectorRoute = BarcodeDetectorRouteImport.update({
+  id: '/BarcodeDetector()',
+  path: '/BarcodeDetector()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -403,6 +409,7 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -467,6 +474,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -532,6 +540,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
@@ -598,6 +607,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/BarcodeDetector()'
     | '/BroadcastChannel()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -662,6 +672,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/BarcodeDetector()'
     | '/BroadcastChannel()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -726,6 +737,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/BarcodeDetector()'
     | '/BroadcastChannel()'
     | '/DataTransfer()'
     | '/EyeDropper()'
@@ -791,6 +803,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BarcodeDetectorRoute: typeof BarcodeDetectorRoute
   BroadcastChannelRoute: typeof BroadcastChannelRoute
   DataTransferRoute: typeof DataTransferRoute
   EyeDropperRoute: typeof EyeDropperRoute
@@ -1283,6 +1296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BroadcastChannelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/BarcodeDetector()': {
+      id: '/BarcodeDetector()'
+      path: '/BarcodeDetector()'
+      fullPath: '/BarcodeDetector()'
+      preLoaderRoute: typeof BarcodeDetectorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -1295,6 +1315,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BarcodeDetectorRoute: BarcodeDetectorRoute,
   BroadcastChannelRoute: BroadcastChannelRoute,
   DataTransferRoute: DataTransferRoute,
   EyeDropperRoute: EyeDropperRoute,
