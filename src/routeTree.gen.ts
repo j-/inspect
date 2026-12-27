@@ -70,6 +70,7 @@ import { Route as IdleDetectorRouteImport } from './routes/IdleDetector()'
 import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from './routes/HTMLVideoElement[.]requestPictureInPicture()'
 import { Route as EyeDropperRouteImport } from './routes/EyeDropper()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
+import { Route as CompressionStreamRouteImport } from './routes/CompressionStream()'
 import { Route as BroadcastChannelRouteImport } from './routes/BroadcastChannel()'
 import { Route as BarcodeDetectorRouteImport } from './routes/BarcodeDetector()'
 import { Route as IndexRouteImport } from './routes/index'
@@ -397,6 +398,11 @@ const DataTransferRoute = DataTransferRouteImport.update({
   path: '/DataTransfer()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompressionStreamRoute = CompressionStreamRouteImport.update({
+  id: '/CompressionStream()',
+  path: '/CompressionStream()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BroadcastChannelRoute = BroadcastChannelRouteImport.update({
   id: '/BroadcastChannel()',
   path: '/BroadcastChannel()',
@@ -417,6 +423,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
+  '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
@@ -483,6 +490,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
+  '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
@@ -550,6 +558,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
+  '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
   '/EyeDropper()': typeof EyeDropperRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
@@ -618,6 +627,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
+    | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
@@ -684,6 +694,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
+    | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
@@ -750,6 +761,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
+    | '/CompressionStream()'
     | '/DataTransfer()'
     | '/EyeDropper()'
     | '/HTMLVideoElement.requestPictureInPicture()'
@@ -817,6 +829,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BarcodeDetectorRoute: typeof BarcodeDetectorRoute
   BroadcastChannelRoute: typeof BroadcastChannelRoute
+  CompressionStreamRoute: typeof CompressionStreamRoute
   DataTransferRoute: typeof DataTransferRoute
   EyeDropperRoute: typeof EyeDropperRoute
   HTMLVideoElementDotrequestPictureInPictureRoute: typeof HTMLVideoElementDotrequestPictureInPictureRoute
@@ -1309,6 +1322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataTransferRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/CompressionStream()': {
+      id: '/CompressionStream()'
+      path: '/CompressionStream()'
+      fullPath: '/CompressionStream()'
+      preLoaderRoute: typeof CompressionStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/BroadcastChannel()': {
       id: '/BroadcastChannel()'
       path: '/BroadcastChannel()'
@@ -1337,6 +1357,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BarcodeDetectorRoute: BarcodeDetectorRoute,
   BroadcastChannelRoute: BroadcastChannelRoute,
+  CompressionStreamRoute: CompressionStreamRoute,
   DataTransferRoute: DataTransferRoute,
   EyeDropperRoute: EyeDropperRoute,
   HTMLVideoElementDotrequestPictureInPictureRoute:
