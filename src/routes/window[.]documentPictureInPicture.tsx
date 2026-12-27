@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import {
   PictureInPictureDisplayModePanel,
   pictureInPictureRequestResultActions,
@@ -80,30 +80,29 @@ const RequestWindowPanel: FC<RequestWindowPanelProps> = ({ pathname, pipWindow }
   }
 
   return (
-    <Stack gap={2}>
-      <ArgumentFields>
-        <NumberOptionField {...field('width')} />
-        <NumberOptionField {...field('height')} />
-        <BooleanOptionField {...field('disallowReturnToOpener')} />
-        <BooleanOptionField {...field('preferInitialWindowPlacement')} />
-      </ArgumentFields>
-
-      <ObjectViewerPanel
-        key={revision}
-        id={`${pathname}#requestWindow`}
-        heading={(
-          <CallHeading receiver="window.documentPictureInPicture" method="requestWindow">
-            {options && <CallArgument value={options} />}
-          </CallHeading>
-        )}
-        resource={lazy(requestWindow, {
-          label: 'requestWindow()',
-          subscribeToValue: (value, { refresh }) => subscribeToPictureInPictureResult(value, refresh),
-        })}
-        actions={(result) => pipWindow && result === pipWindow ? pictureInPictureRequestResultActions : []}
-        defaultIsExpanded={(_, path) => path.length === 0}
-      />
-    </Stack>
+    <ObjectViewerPanel
+      evaluationKey={revision}
+      id={`${pathname}#requestWindow`}
+      heading={(
+        <CallHeading receiver="window.documentPictureInPicture" method="requestWindow">
+          {options && <CallArgument value={options} />}
+        </CallHeading>
+      )}
+      fields={(
+        <ArgumentFields>
+          <NumberOptionField {...field('width')} />
+          <NumberOptionField {...field('height')} />
+          <BooleanOptionField {...field('disallowReturnToOpener')} />
+          <BooleanOptionField {...field('preferInitialWindowPlacement')} />
+        </ArgumentFields>
+      )}
+      resource={lazy(requestWindow, {
+        label: 'requestWindow()',
+        subscribeToValue: (value, { refresh }) => subscribeToPictureInPictureResult(value, refresh),
+      })}
+      actions={(result) => pipWindow && result === pipWindow ? pictureInPictureRequestResultActions : []}
+      defaultIsExpanded={(_, path) => path.length === 0}
+    />
   );
 };
 
@@ -112,7 +111,7 @@ function RouteComponent() {
   const { pipWindow, resource } = usePictureInPicture();
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <ObjectViewerPanel
         id={`${pathname}#api`}
         heading={<CodeHeading code="window.documentPictureInPicture" />}
@@ -121,9 +120,11 @@ function RouteComponent() {
         defaultIsExpanded={(_, path) => path.length === 0}
       />
 
-      <RequestWindowPanel pathname={pathname} pipWindow={pipWindow} />
-      <PictureInPictureDisplayModePanel id={`${pathname}#displayMode`} />
-      <PictureInPictureWindowPanel pipWindow={pipWindow} id={`${pathname}#window`} />
-    </Stack>
+      <PanelGroup>
+        <RequestWindowPanel pathname={pathname} pipWindow={pipWindow} />
+        <PictureInPictureDisplayModePanel id={`${pathname}#displayMode`} />
+        <PictureInPictureWindowPanel pipWindow={pipWindow} id={`${pathname}#window`} />
+      </PanelGroup>
+    </InspectorPage>
   );
 }

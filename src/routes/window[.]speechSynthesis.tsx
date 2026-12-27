@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FC } from 'react';
 import { ArgumentField } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { StatusAlert } from '#/components/StatusAlert';
 import { eager, lazy, listen } from '#/resource';
 
@@ -82,25 +82,9 @@ const SpeakPanel: FC<SpeakPanelProps> = ({ id, voices, onPlaybackChange }) => {
   };
 
   return (
-    <Stack gap={1}>
-      <ArgumentField id={id + '/text'} label="text" multiline value={text} onChange={setText} />
-      <ArgumentField
-        id={id + '/voice'}
-        label="voice"
-        placeholder="Browser default"
-        isUnset={!voice}
-        value={voiceInput}
-        onChange={setVoiceInput}
-        list={voiceListId}
-        helperText={voiceQuery && !voice ? 'No matching voice. speak() will use the browser default.' : undefined}
-      />
-      <datalist id={voiceListId}>
-        {voices.map(({ voiceURI, name, lang }) => (
-          <option key={voiceURI} value={voiceURI} label={`${name} (${lang})`} />
-        ))}
-      </datalist>
+    <PanelGroup compact>
       <ObjectViewerPanel
-        key={JSON.stringify([text, voice?.voiceURI, voiceIndex])}
+        evaluationKey={JSON.stringify([text, voice?.voiceURI, voiceIndex])}
         id={id}
         heading={(
           <CallHeading receiver="window.speechSynthesis" method="speak">
@@ -116,6 +100,26 @@ const SpeakPanel: FC<SpeakPanelProps> = ({ id, voices, onPlaybackChange }) => {
               </>
             )}
           </CallHeading>
+        )}
+        fields={(
+          <>
+            <ArgumentField id={id + '/text'} label="text" multiline value={text} onChange={setText} />
+            <ArgumentField
+              id={id + '/voice'}
+              label="voice"
+              placeholder="Browser default"
+              isUnset={!voice}
+              value={voiceInput}
+              onChange={setVoiceInput}
+              list={voiceListId}
+              helperText={voiceQuery && !voice ? 'No matching voice. speak() will use the browser default.' : undefined}
+            />
+            <datalist id={voiceListId}>
+              {voices.map(({ voiceURI, name, lang }) => (
+                <option key={voiceURI} value={voiceURI} label={`${name} (${lang})`} />
+              ))}
+            </datalist>
+          </>
         )}
         resource={{ autoEvaluate: false, evaluate: speak, label: 'speak()' }}
       />
@@ -138,7 +142,7 @@ const SpeakPanel: FC<SpeakPanelProps> = ({ id, voices, onPlaybackChange }) => {
           result={{ value: latestEvent }}
         />
       )}
-    </Stack>
+    </PanelGroup>
   );
 };
 
@@ -166,7 +170,7 @@ const RouteComponent: FC = () => {
   }), []);
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="window.speechSynthesis" />}
@@ -174,18 +178,20 @@ const RouteComponent: FC = () => {
         resource={synthesisResource}
       />
       <SpeakPanel id={pathname + '#speak'} voices={voices} onPlaybackChange={refreshPlayback} />
-      {Object.entries(playbackMethods).map(([method, invoke]) => (
-        <ObjectViewerPanel
-          key={method}
-          id={pathname + '#' + method}
-          heading={<CallHeading receiver="window.speechSynthesis" method={method} />}
-          resource={lazy(() => {
-            const result = invoke();
-            refreshPlayback();
-            return result;
-          }, { label: method + '()' })}
-        />
-      ))}
+      <PanelGroup>
+        {Object.entries(playbackMethods).map(([method, invoke]) => (
+          <ObjectViewerPanel
+            key={method}
+            id={pathname + '#' + method}
+            heading={<CallHeading receiver="window.speechSynthesis" method={method} />}
+            resource={lazy(() => {
+              const result = invoke();
+              refreshPlayback();
+              return result;
+            }, { label: method + '()' })}
+          />
+        ))}
+      </PanelGroup>
       <ObjectViewerPanel
         id={pathname + '#getVoices'}
         heading={<CallHeading code="window.speechSynthesis.getVoices()" />}
@@ -194,7 +200,7 @@ const RouteComponent: FC = () => {
         collapsible
         deferContentUntilOpen
       />
-    </Stack>
+    </InspectorPage>
   );
 };
 

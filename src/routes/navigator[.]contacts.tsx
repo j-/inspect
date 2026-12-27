@@ -1,13 +1,13 @@
 import FormControl from '@mui/material/FormControl';
 import FormGroup from '@mui/material/FormGroup';
 import FormLabel from '@mui/material/FormLabel';
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { ArgumentCheckbox } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { BooleanOptionField } from '#/components/RequestOptionField';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { eager, lazy } from '#/resource';
@@ -44,52 +44,55 @@ const RouteComponent: FC = () => {
   };
 
   return (
-    <Stack gap={4}>
-      <ObjectViewerPanel
-        id={pathname}
-        heading={<CodeHeading code="navigator.contacts" />}
-        name="navigator.contacts"
-        resource={contactsResource}
-      />
-
-      <ObjectViewerPanel
-        id={`${pathname}#getProperties`}
-        heading={<CallHeading receiver="navigator.contacts" method="getProperties" />}
-        resource={propertiesResource}
-      />
-
-      <Stack gap={1}>
-        <FormControl component="fieldset" disabled={selecting}>
-          <FormLabel component="legend"><code>properties</code></FormLabel>
-          <FormGroup row>
-            {contactProperties.map((property) => (
-              <ArgumentCheckbox
-                key={property}
-                label={property}
-                value={properties.includes(property)}
-                onChange={(checked) => setProperties((current) => checked
-                  ? [...current, property]
-                  : current.filter((name) => name !== property))}
-              />
-            ))}
-          </FormGroup>
-        </FormControl>
-
-        <BooleanOptionField {...field('multiple')} disabled={selecting} />
+    <InspectorPage>
+      <PanelGroup>
+        <ObjectViewerPanel
+          id={pathname}
+          heading={<CodeHeading code="navigator.contacts" />}
+          name="navigator.contacts"
+          resource={contactsResource}
+        />
 
         <ObjectViewerPanel
-          key={JSON.stringify(args)}
-          id={`${pathname}#select`}
-          heading={(
-            <CallHeading receiver="navigator.contacts" method="select">
-              <CallArgument value={args[0]} />
-              {args[1] && <>{', '}<CallArgument value={args[1]} /></>}
-            </CallHeading>
-          )}
-          resource={lazy(selectContacts, { label: 'select()' })}
+          id={`${pathname}#getProperties`}
+          heading={<CallHeading receiver="navigator.contacts" method="getProperties" />}
+          resource={propertiesResource}
         />
-      </Stack>
-    </Stack>
+      </PanelGroup>
+
+      <ObjectViewerPanel
+        evaluationKey={JSON.stringify(args)}
+        id={`${pathname}#select`}
+        heading={(
+          <CallHeading receiver="navigator.contacts" method="select">
+            <CallArgument value={args[0]} />
+            {args[1] && <>{', '}<CallArgument value={args[1]} /></>}
+          </CallHeading>
+        )}
+        fields={(
+          <>
+            <FormControl component="fieldset" disabled={selecting}>
+              <FormLabel component="legend"><code>properties</code></FormLabel>
+              <FormGroup row>
+                {contactProperties.map((property) => (
+                  <ArgumentCheckbox
+                    key={property}
+                    label={property}
+                    value={properties.includes(property)}
+                    onChange={(checked) => setProperties((current) => checked
+                      ? [...current, property]
+                      : current.filter((name) => name !== property))}
+                  />
+                ))}
+              </FormGroup>
+            </FormControl>
+
+            <BooleanOptionField {...field('multiple')} disabled={selecting} />
+          </>
+        )}
+        resource={lazy(selectContacts, { label: 'select()' })}
+      />
+    </InspectorPage>
   );
 };
 

@@ -1,16 +1,19 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Box from '@mui/material/Box';
 import Paper, { type PaperProps } from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
 import { alpha } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { FC, ReactNode } from 'react';
 
 export type PanelProps = PaperProps & {
   heading?: ReactNode;
+  fields?: ReactNode;
   collapsible?: boolean;
+  open?: boolean;
 };
 
-export const Panel: FC<PanelProps> = ({ heading, collapsible = false, children, component, sx = [], ...props }) => {
+export const Panel: FC<PanelProps> = ({ heading, fields, collapsible = false, children, component, sx = [], ...props }) => {
   const canCollapse = collapsible && !!heading;
 
   return (
@@ -70,6 +73,7 @@ export const Panel: FC<PanelProps> = ({ heading, collapsible = false, children, 
           </Typography>
         </Box>
       )}
+      {fields && <Stack gap={1}>{fields}</Stack>}
       {children}
     </Paper>
   );

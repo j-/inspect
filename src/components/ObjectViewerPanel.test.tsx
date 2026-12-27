@@ -79,6 +79,43 @@ it('keeps standalone actions available but waits for lazy resources before creat
   expect(screen.getByRole('button', { name: 'read()' })).toBeTruthy();
 });
 
+it('keeps fields and focus when a new invocation clears the result and follow-up actions', () => {
+  const dispose = vi.fn();
+  const evaluate = vi.fn(() => 42);
+  const panel = (revision: number) => (
+    <ObjectViewerPanel
+      id="call"
+      heading="Call"
+      evaluationKey={revision}
+      fields={<input aria-label="value" />}
+      controls={<button>Cancel</button>}
+      resource={lazy(evaluate, { subscribeToValue: () => dispose })}
+      actions={[{ label: 'read()', resource: () => eager(() => 12) }]}
+    />
+  );
+  const { container, rerender } = render(panel(0));
+  const sections = () => Array.from(container.querySelectorAll('.MuiPaper-root > :not(style)'));
+  const input = screen.getByRole('textbox');
+
+  expect(sections()).toHaveLength(3);
+  expect(sections()[0].contains(screen.getByRole('heading'))).toBe(true);
+  expect(sections()[1].contains(input)).toBe(true);
+  expect(sections()[2].contains(screen.getByRole('button', { name: 'Cancel' }))).toBe(true);
+  click('Evaluate');
+  expect(sections()).toHaveLength(5);
+  expect(sections()[3].contains(screen.getByText('42'))).toBe(true);
+  expect(sections()[4].contains(screen.getByRole('button', { name: 'read()' }))).toBe(true);
+
+  input.focus();
+  rerender(panel(1));
+  expect(document.activeElement).toBe(input);
+  expect(sections()).toHaveLength(3);
+  expect(screen.queryByText('42')).toBeNull();
+  expect(screen.queryByText('read()')).toBeNull();
+  expect(evaluate).toHaveBeenCalledTimes(1);
+  expect(dispose).toHaveBeenCalledTimes(1);
+});
+
 it('keeps the heading visible and the result mounted inside a collapsed panel', async () => {
   const evaluate = vi.fn(() => 42);
   const { container } = render(

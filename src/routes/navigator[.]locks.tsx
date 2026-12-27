@@ -1,13 +1,13 @@
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
-import { ActionButton, ControlRow } from '#/components/ControlButton';
+import { ActionButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { BooleanOptionField, createOptionSelect } from '#/components/RequestOptionField';
 import { StatusAlert } from '#/components/StatusAlert';
 import { useRequestOptions } from '#/components/useRequestOptions';
@@ -18,7 +18,7 @@ const RouteComponent: FC = () => {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={8}>
+    <InspectorPage>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="navigator.locks" />}
@@ -39,7 +39,7 @@ const RouteComponent: FC = () => {
           lockName={lockName}
         />
       ))}
-    </Stack>
+    </InspectorPage>
   );
 };
 
@@ -158,18 +158,32 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
   }
 
   return (
-    <Stack gap={1}>
-      <ArgumentFields>
-        <ModeField {...field('mode')} disabled={busy} />
-        <BooleanOptionField {...field('ifAvailable')} disabled={busy} />
-        <BooleanOptionField {...field('steal')} disabled={busy} />
-        <SignalField {...field('signal')} disabled={busy} />
-      </ArgumentFields>
-
+    <PanelGroup compact>
       <ObjectViewerPanel
-        key={revision}
+        evaluationKey={revision}
         id={id}
         heading={<LockRequestHeading lockName={lockName} options={options} />}
+        fields={(
+          <ArgumentFields>
+            <ModeField {...field('mode')} disabled={busy} />
+            <BooleanOptionField {...field('ifAvailable')} disabled={busy} />
+            <BooleanOptionField {...field('steal')} disabled={busy} />
+            <SignalField {...field('signal')} disabled={busy} />
+          </ArgumentFields>
+        )}
+        controls={(
+          <>
+            <ActionButton disabled={!canAbort || phase === 'settling'} onClick={abortRequest}>
+              <CallHeading code="controller.abort()" />
+            </ActionButton>
+            <ActionButton disabled={phase !== 'held'} onClick={() => settleLock('resolve')}>
+              <CallHeading code="resolve()" />
+            </ActionButton>
+            <ActionButton disabled={phase !== 'held'} onClick={() => settleLock('reject')}>
+              <CallHeading code={'reject(new Error("Lock callback rejected"))'} />
+            </ActionButton>
+          </>
+        )}
         resource={{ autoEvaluate: false, evaluate: requestLock, label: 'request()' }}
       />
 
@@ -177,20 +191,8 @@ const LockRequestPanel: FC<LockRequestPanelProps> = ({ id, lockName }) => {
         <ObjectViewerPanel id={`${id}#callback`} heading={<CallHeading code="callback(lock)" />} name="lock" resource={callbackResource} />
       )}
 
-      <ControlRow>
-        <ActionButton disabled={!canAbort || phase === 'settling'} onClick={abortRequest}>
-          <CallHeading code="controller.abort()" />
-        </ActionButton>
-        <ActionButton disabled={phase !== 'held'} onClick={() => settleLock('resolve')}>
-          <CallHeading code="resolve()" />
-        </ActionButton>
-        <ActionButton disabled={phase !== 'held'} onClick={() => settleLock('reject')}>
-          <CallHeading code={'reject(new Error("Lock callback rejected"))'} />
-        </ActionButton>
-      </ControlRow>
-
       <LockRequestStatus status={status} isHeld={isHeld} />
-    </Stack>
+    </PanelGroup>
   );
 };
 

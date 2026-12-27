@@ -3,13 +3,14 @@ import TerminalOutlinedIcon from '@mui/icons-material/TerminalOutlined';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
-import { useRef, useState, type FC } from 'react';
+import { useRef, useState, type FC, type ReactNode } from 'react';
 import { ClearButton, ControlRow, EvaluationButton, UtilityButton } from './ControlButton';
 import { PanelError } from './PanelError';
 import type { PanelState } from './panelState';
 
 type PanelControlsProps = {
   state: PanelState;
+  children?: ReactNode;
   onEvaluate?: () => void;
   label?: string;
   onClear?: () => void;
@@ -24,10 +25,10 @@ type CopyFailure = {
   noJSON: true;
 };
 
-export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label, onClear }) => {
+export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label, onClear, children }) => {
   const [failure, setFailure] = useState<CopyFailure>();
   const attempt = useRef(0);
-  if (!onEvaluate && !onClear) return null;
+  if (!onEvaluate && !onClear && !children) return null;
 
   const copy = async () => {
     if (state.status !== 'success') return;
@@ -64,6 +65,7 @@ export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label
             onClick={onEvaluate}
           />
         ) : state.status === 'pending' && <CircularProgress size={16} aria-label="Evaluating" />}
+        {children}
         {state.status === 'success' && (
           <Stack direction="row" flexWrap="wrap" gap={0.5} sx={{ ml: onEvaluate ? 'auto' : 0 }}>
             <UtilityButton

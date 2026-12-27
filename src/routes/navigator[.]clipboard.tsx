@@ -1,9 +1,9 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import type { ActionSectionProps } from '#/components/ActionSection';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { eager, lazy } from '#/resource';
 
@@ -51,9 +51,11 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
-      <PermissionPanel id={pathname + '#queryPermission'} name="clipboard-read" />
-      <PermissionPanel id={pathname + '#clipboard-write'} name="clipboard-write" />
+    <InspectorPage>
+      <PanelGroup compact>
+        <PermissionPanel id={pathname + '#queryPermission'} name="clipboard-read" />
+        <PermissionPanel id={pathname + '#clipboard-write'} name="clipboard-write" />
+      </PanelGroup>
 
       <ObjectViewerPanel
         id={pathname}
@@ -62,19 +64,21 @@ function RouteComponent() {
         resource={eager(() => navigator.clipboard)}
       />
 
-      <ObjectViewerPanel
-        id={pathname + '#read'}
-        heading={<CallHeading code="navigator.clipboard.read()" />}
-        resource={lazy(() => navigator.clipboard.read(), { label: 'read()' })}
-        actions={clipboardItemActions}
-      />
+      <PanelGroup>
+        <ObjectViewerPanel
+          id={pathname + '#read'}
+          heading={<CallHeading code="navigator.clipboard.read()" />}
+          resource={lazy(() => navigator.clipboard.read(), { label: 'read()' })}
+          actions={clipboardItemActions}
+        />
 
-      <ObjectViewerPanel
-        id={pathname + '#readText'}
-        heading={<CallHeading code="navigator.clipboard.readText()" />}
-        resource={lazy(() => navigator.clipboard.readText(), { label: 'readText()' })}
-        actions={textActions}
-      />
-    </Stack>
+        <ObjectViewerPanel
+          id={pathname + '#readText'}
+          heading={<CallHeading code="navigator.clipboard.readText()" />}
+          resource={lazy(() => navigator.clipboard.readText(), { label: 'readText()' })}
+          actions={textActions}
+        />
+      </PanelGroup>
+    </InspectorPage>
   );
 }

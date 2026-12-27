@@ -68,7 +68,10 @@ it('constructs independent channels only on request and closes each discarded in
   open(a);
   expect(channels[0].closeCount).toBe(1);
   expect(channels[1].closeCount).toBe(0);
-  fireEvent.change(within(b).getByLabelText('name'), { target: { value: ' Other ' } });
+  const name = within(b).getByLabelText('name');
+  name.focus();
+  fireEvent.change(name, { target: { value: ' Other ' } });
+  expect(document.activeElement).toBe(name);
   expect(channels[1].closeCount).toBe(1);
   expect(b.textContent).toContain('new BroadcastChannel(" Other ")');
   open(b);

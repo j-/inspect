@@ -1,9 +1,9 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { memo, useCallback, useMemo, useRef, useState, type FC } from 'react';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ClearButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { WaitingForEventAlert } from '#/components/StatusAlert';
 import { eager, listen, type Resource } from '#/resource';
 
@@ -62,7 +62,7 @@ function RouteComponent() {
   }), []);
 
   return (
-    <Stack gap={4}>
+    <PanelGroup compact>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="'onclipboardchange' in navigator.clipboard" />}
@@ -81,6 +81,6 @@ function RouteComponent() {
           onRemove={removeEvent}
         />
       ))}
-    </Stack>
+    </PanelGroup>
   );
 }

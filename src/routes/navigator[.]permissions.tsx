@@ -1,9 +1,9 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useState, type FC } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PermissionPanel, type PermissionAttempt } from '#/components/PermissionPanel';
 import { StatusAlert } from '#/components/StatusAlert';
 import { knownPermissionNames, queryPermission } from '#/permissions';
@@ -67,7 +67,7 @@ const RouteComponent: FC = () => {
   );
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       {policyFailures.map(({ api, error }) => (
         <ObjectViewerPanel
           key={api}
@@ -76,8 +76,8 @@ const RouteComponent: FC = () => {
           result={{ error }}
         />
       ))}
-      {supported.map(renderPermission)}
-      {supported.length === 0 ? failed.map(renderPermission) : failed.length > 0 && (
+      <PanelGroup compact>{(supported.length ? supported : failed).map(renderPermission)}</PanelGroup>
+      {supported.length > 0 && failed.length > 0 && (
         <Panel
           collapsible
           heading={`Failed permission queries (${failed.length})`}
@@ -85,10 +85,10 @@ const RouteComponent: FC = () => {
             if (event.currentTarget.hasAttribute('open')) setShowFailures(true);
           }}
         >
-          {showFailures && <Stack gap={2}>{failed.map(renderPermission)}</Stack>}
+          {showFailures && <PanelGroup compact>{failed.map(renderPermission)}</PanelGroup>}
         </Panel>
       )}
-    </Stack>
+    </InspectorPage>
   );
 };
 

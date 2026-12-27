@@ -20,7 +20,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 
 // Inspect the exact return value at the boundary between the route and the viewer.
 vi.mock('#/components/ObjectViewerPanel', () => ({
-  ObjectViewerPanel: vi.fn(({ heading }: ObjectViewerPanelProps) => <>{heading}</>),
+  ObjectViewerPanel: vi.fn(({ heading, controls }: ObjectViewerPanelProps) => <>{heading}{controls}</>),
 }));
 
 vi.mock('#/components/PictureInPictureWindowPanel', async (importOriginal) => ({

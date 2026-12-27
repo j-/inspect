@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useId, useState } from 'react';
 import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
 import { CodeHeading } from '#/components/CodeHeading';
 import { LanguageModelInspector } from '#/components/LanguageModelInspector';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { eager } from '#/resource';
 
 export const Route = createFileRoute('/Translator')({
@@ -20,7 +20,7 @@ function RouteComponent() {
   const [options, setOptions] = useState<TranslatorLanguages>({ sourceLanguage: 'en', targetLanguage: 'es' });
 
   return (
-    <Stack gap={3}>
+    <InspectorPage>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="window.Translator" />}
@@ -28,7 +28,7 @@ function RouteComponent() {
         resource={translator}
       />
 
-      <Stack gap={1}>
+      <PanelGroup>
         <ArgumentFields>
           {(['sourceLanguage', 'targetLanguage'] as const).map((key) => (
             <ArgumentField
@@ -45,7 +45,7 @@ function RouteComponent() {
           </datalist>
         </ArgumentFields>
         <LanguageModelInspector id={pathname} api="Translator" options={options} />
-      </Stack>
-    </Stack>
+      </PanelGroup>
+    </InspectorPage>
   );
 }

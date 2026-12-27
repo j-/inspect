@@ -11,6 +11,7 @@ import { JsonArgumentField, parseJson } from '#/components/JsonArgumentField';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PanelResult } from '#/components/PanelResult';
 import { StatusAlert, WaitingForEventAlert } from '#/components/StatusAlert';
 import { useResourceEvaluation } from '#/components/useResourceEvaluation';
@@ -26,49 +27,40 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={3}>
+    <InspectorPage>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="window.BroadcastChannel" />}
         name="window.BroadcastChannel"
         resource={broadcastChannel}
       />
-      <StatusAlert>
-        Create both channels with the same name, then call <code>postMessage()</code> on either one.
-        Only other channels receive the message. You can also{' '}
-        <AppLink to="/BroadcastChannel()" target="_blank" rel="noopener">open this route in another tab</AppLink>.
-      </StatusAlert>
-      <Box sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-        gap: 3,
-      }}>
-        {['channelA', 'channelB'].map((receiver) => (
-          <ChannelInspector key={receiver} id={pathname + '#' + receiver} receiver={receiver} />
-        ))}
-      </Box>
-    </Stack>
+      <PanelGroup compact>
+        <StatusAlert>
+          Create both channels with the same name, then call <code>postMessage()</code> on either one.
+          Only other channels receive the message. You can also{' '}
+          <AppLink to="/BroadcastChannel()" target="_blank" rel="noopener">open this route in another tab</AppLink>.
+        </StatusAlert>
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+          gap: 2,
+        }}>
+          {['channelA', 'channelB'].map((receiver) => (
+            <ChannelInspector key={receiver} id={pathname + '#' + receiver} receiver={receiver} />
+          ))}
+        </Box>
+      </PanelGroup>
+    </InspectorPage>
   );
 }
 
 type ChannelProps = { id: string; receiver: string };
 
-const ChannelInspector: FC<ChannelProps> = ({ id, receiver }) => {
-  const [name, setName] = useState('inspect');
-
-  return (
-    <Stack component="section" aria-label={receiver} gap={1} minWidth={0}>
-      <ArgumentField label="name" value={name} onChange={setName} />
-      <Channel key={name} id={id} receiver={receiver} name={name} />
-    </Stack>
-  );
-};
-
-type ChannelInstanceProps = ChannelProps & { name: string };
 type ReceivedMessage = { event: MessageEvent; count: number };
 
-const Channel: FC<ChannelInstanceProps> = ({ id, name, receiver }) => {
-  const { state, viewerKey, run } = useResourceEvaluation();
+const ChannelInspector: FC<ChannelProps> = ({ id, receiver }) => {
+  const [name, setName] = useState('inspect');
+  const { state, viewerKey, run, clear } = useResourceEvaluation();
   const [received, setReceived] = useState<ReceivedMessage>();
   const [closed, setClosed] = useState(false);
   const unsubscribe = useRef<(() => void) | null>(null);
@@ -102,8 +94,18 @@ const Channel: FC<ChannelInstanceProps> = ({ id, name, receiver }) => {
   };
 
   return (
-    <>
+    <Stack component="section" aria-label={receiver} gap={2} minWidth={0}>
       <Panel
+        fields={(
+          <ArgumentField
+            label="name"
+            value={name}
+            onChange={(next) => {
+              clear();
+              setName(next);
+            }}
+          />
+        )}
         heading={(
           <CodeHeading>
             <CodeFragment code="const " />{receiver}<CodeFragment code={' =\n  new BroadcastChannel('} />
@@ -115,25 +117,29 @@ const Channel: FC<ChannelInstanceProps> = ({ id, name, receiver }) => {
         <PanelResult id={id} name={receiver} state={state} viewerKey={viewerKey} />
       </Panel>
       {channel && (
-        <Stack gap={2} mt={1} key={viewerKey}>
-          <PostMessage id={id} receiver={receiver} channel={channel} />
-          {!received && !closed && <WaitingForEventAlert events={['message', 'messageerror']} />}
-          {received && (
-            <ReceivedEvent id={id} received={received} onClear={() => setReceived(undefined)} />
-          )}
-          <ObjectViewerPanel
-            id={id + '/close'}
-            heading={<CallHeading receiver={receiver} method="close" />}
-            resource={{ autoEvaluate: false, evaluate: () => close(channel), label: 'close()' }}
-          />
-          {closed && (
-            <StatusAlert>
-              <code>{receiver}</code> is closed. Call <code>new BroadcastChannel()</code> to reconnect.
-            </StatusAlert>
-          )}
-        </Stack>
+        <PanelGroup key={viewerKey}>
+          <PanelGroup compact>
+            <PostMessage id={id} receiver={receiver} channel={channel} />
+            {!received && !closed && <WaitingForEventAlert events={['message', 'messageerror']} />}
+            {received && (
+              <ReceivedEvent id={id} received={received} onClear={() => setReceived(undefined)} />
+            )}
+          </PanelGroup>
+          <PanelGroup compact>
+            <ObjectViewerPanel
+              id={id + '/close'}
+              heading={<CallHeading receiver={receiver} method="close" />}
+              resource={{ autoEvaluate: false, evaluate: () => close(channel), label: 'close()' }}
+            />
+            {closed && (
+              <StatusAlert>
+                <code>{receiver}</code> is closed. Call <code>new BroadcastChannel()</code> to reconnect.
+              </StatusAlert>
+            )}
+          </PanelGroup>
+        </PanelGroup>
       )}
-    </>
+    </Stack>
   );
 };
 
@@ -164,45 +170,45 @@ const PostMessage: FC<PostMessageProps> = ({ id, receiver, channel }) => {
   const message = parseMessage(format, input);
 
   return (
-    <Stack gap={1}>
-      <ArgumentFields>
-        <ArgumentField
-          select
-          label="Format"
-          characters={10}
-          value={format}
-          onChange={(value) => setFormat(value as Format)}
-        >
-          <MenuItem value="text">Text</MenuItem>
-          <MenuItem value="json">JSON</MenuItem>
-          <MenuItem value="date"><code>new Date()</code></MenuItem>
-          <MenuItem value="function"><code>{'() => {}'}</code></MenuItem>
-        </ArgumentField>
-        {format === 'text' && (
-          <ArgumentField label="message" multiline maxRows={8} value={text} onChange={setText} />
-        )}
-        {format === 'json' && (
-          <JsonArgumentField label="message" valid={message !== undefined} value={json} onChange={setJson} />
-        )}
-      </ArgumentFields>
-      <ObjectViewerPanel
-        key={format + '/' + input}
-        id={id + '/postMessage'}
-        heading={(
-          <CallHeading receiver={receiver} method="postMessage">
-            {message?.argument ?? '…'}
-          </CallHeading>
-        )}
-        resource={message && lazy(() => channel.postMessage(message.value()), { label: 'postMessage()' })}
-      />
-    </Stack>
+    <ObjectViewerPanel
+      evaluationKey={format + '/' + input}
+      id={id + '/postMessage'}
+      heading={(
+        <CallHeading receiver={receiver} method="postMessage">
+          {message?.argument ?? '…'}
+        </CallHeading>
+      )}
+      fields={(
+        <ArgumentFields>
+          <ArgumentField
+            select
+            label="Format"
+            characters={10}
+            value={format}
+            onChange={(value) => setFormat(value as Format)}
+          >
+            <MenuItem value="text">Text</MenuItem>
+            <MenuItem value="json">JSON</MenuItem>
+            <MenuItem value="date"><code>new Date()</code></MenuItem>
+            <MenuItem value="function"><code>{'() => {}'}</code></MenuItem>
+          </ArgumentField>
+          {format === 'text' && (
+            <ArgumentField label="message" multiline maxRows={8} value={text} onChange={setText} />
+          )}
+          {format === 'json' && (
+            <JsonArgumentField label="message" valid={message !== undefined} value={json} onChange={setJson} />
+          )}
+        </ArgumentFields>
+      )}
+      resource={message && lazy(() => channel.postMessage(message.value()), { label: 'postMessage()' })}
+    />
   );
 };
 
 type ReceivedEventProps = { id: string; received: ReceivedMessage; onClear: () => void };
 
 const ReceivedEvent: FC<ReceivedEventProps> = ({ id, received: { event, count }, onClear }) => (
-  <Stack gap={1}>
+  <PanelGroup compact>
     {event.type === 'message' ? (
       <ObjectViewerPanel
         id={id + '/data'}
@@ -227,5 +233,5 @@ const ReceivedEvent: FC<ReceivedEventProps> = ({ id, received: { event, count },
       result={{ value: event }}
       onClear={onClear}
     />
-  </Stack>
+  </PanelGroup>
 );

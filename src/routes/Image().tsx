@@ -1,11 +1,11 @@
-import Paper from '@mui/material/Paper';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { Panel } from '#/components/Panel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/Image()')({
@@ -72,20 +72,22 @@ function RouteComponent() {
   }, []);
 
   return (
-    <Stack gap={4}>
-      <Paper sx={{ p: 2 }}>
-        <Typography mb={2}>
-          The sample sets <code><a href="#result.src">src</a></code> to a 1px by 1px white PNG.
-        </Typography>
+    <PanelGroup>
+      <Panel>
+        <PanelGroup compact>
+          <Typography>
+            The sample sets <code><a href="#result.src">src</a></code> to a 1px by 1px white PNG.
+          </Typography>
 
-        <Typography mb={2}>
-          Only showing keys not already in <code>HTMLElement.prototype</code>.
-        </Typography>
+          <Typography>
+            Only showing keys not already in <code>HTMLElement.prototype</code>.
+          </Typography>
 
-        <Typography>
-          Copy+paste or drag+drop an image file onto this page to see its properties as well.
-        </Typography>
-      </Paper>
+          <Typography>
+            Copy+paste or drag+drop an image file onto this page to see its properties as well.
+          </Typography>
+        </PanelGroup>
+      </Panel>
 
       <ObjectViewerPanel
         id={pathname}
@@ -107,6 +109,6 @@ function RouteComponent() {
           filterKeys={(_thisObject, _fullPath, key) => !(key in HTMLElement.prototype)}
         />
       )}
-    </Stack>
+    </PanelGroup>
   );
 }

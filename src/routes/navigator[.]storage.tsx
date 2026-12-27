@@ -1,9 +1,9 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { eager, lazy, listen } from '#/resource';
 import { onPromiseSettled } from '#/viewer/observePromise';
@@ -40,7 +40,7 @@ function RouteComponent() {
   };
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <PermissionPanel id={pathname + '#persistent-storage'} name="persistent-storage" />
 
       <ObjectViewerPanel
@@ -59,25 +59,27 @@ function RouteComponent() {
         getComment={estimateComment}
       />
 
-      <ObjectViewerPanel
-        id={pathname + '#persisted'}
-        heading={<CallHeading code="navigator.storage.persisted()" />}
-        resource={eager(() => navigator.storage.persisted(), {
-          subscribe: ({ reevaluate }) => listen(storageEvents, reevaluate, 'persist'),
-        })}
-      />
+      <PanelGroup>
+        <ObjectViewerPanel
+          id={pathname + '#persisted'}
+          heading={<CallHeading code="navigator.storage.persisted()" />}
+          resource={eager(() => navigator.storage.persisted(), {
+            subscribe: ({ reevaluate }) => listen(storageEvents, reevaluate, 'persist'),
+          })}
+        />
 
-      <ObjectViewerPanel
-        id={pathname + '#persist'}
-        heading={<CallHeading code="navigator.storage.persist()" />}
-        resource={lazy(persist, { label: 'persist()' })}
-      />
+        <ObjectViewerPanel
+          id={pathname + '#persist'}
+          heading={<CallHeading code="navigator.storage.persist()" />}
+          resource={lazy(persist, { label: 'persist()' })}
+        />
+      </PanelGroup>
 
       <ObjectViewerPanel
         id={pathname + '#getDirectory'}
         heading={<CallHeading code="navigator.storage.getDirectory()" />}
         resource={lazy(() => navigator.storage.getDirectory(), { label: 'getDirectory()' })}
       />
-    </Stack>
+    </InspectorPage>
   );
 }

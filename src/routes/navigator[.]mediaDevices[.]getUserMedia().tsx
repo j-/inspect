@@ -1,4 +1,3 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
@@ -35,31 +34,47 @@ const RouteComponent: FC = () => {
     ...(videoValue === undefined ? {} : { video: videoValue }),
   };
 
+  const evaluationKey = JSON.stringify([revision, audioJson, videoJson]);
+  const { resource, stopCapture, canStop } = useMediaRequest(options, evaluationKey);
+
   return (
-    <Stack gap={1}>
-      <ArgumentFields>
-        <MediaOptionSelect {...audio} />
-        <MediaOptionSelect {...video} />
-      </ArgumentFields>
-      {audio.value === 'custom' && (
-        <MediaConstraintsBuilder track="audio" json={audioJson} constraints={audioConstraints} onChange={setAudioJson} />
+    <ObjectViewerPanel
+      id={pathname}
+      evaluationKey={evaluationKey}
+      heading={<MediaRequestHeading options={options} />}
+      fields={(
+        <>
+          <ArgumentFields>
+            <MediaOptionSelect {...audio} />
+            <MediaOptionSelect {...video} />
+          </ArgumentFields>
+          {audio.value === 'custom' && (
+            <MediaConstraintsBuilder track="audio" json={audioJson} constraints={audioConstraints} onChange={setAudioJson} />
+          )}
+          {video.value === 'custom' && (
+            <MediaConstraintsBuilder track="video" json={videoJson} constraints={videoConstraints} onChange={setVideoJson} />
+          )}
+        </>
       )}
-      {video.value === 'custom' && (
-        <MediaConstraintsBuilder track="video" json={videoJson} constraints={videoConstraints} onChange={setVideoJson} />
+      controls={(
+        <ActionButton disabled={!canStop} onClick={stopCapture}>
+          <CallHeading code="result.getTracks().forEach(track => track.stop())" />
+        </ActionButton>
       )}
-      <MediaRequestPanel key={JSON.stringify([revision, audioJson, videoJson])} id={pathname} options={options} />
-    </Stack>
+      resource={resource}
+      actions={options ? Object.entries(trackMethods).map(([method, getTracks]) => ({
+        label: <CallHeading receiver="result" method={method} />,
+        resource: (result: unknown) => lazy(() => getTracks(result as MediaStream), {
+          subscribe: ({ reevaluate }) => poll(reevaluate, 1000),
+        }),
+      })) : undefined}
+    />
   );
 };
 
 export const Route = createFileRoute('/navigator.mediaDevices.getUserMedia()')({
   component: RouteComponent,
 });
-
-type MediaRequestPanelProps = {
-  id: string;
-  options: MediaOptions | null;
-};
 
 const trackMethods = {
   getTracks: (result: MediaStream) => result.getTracks(),
@@ -75,21 +90,22 @@ const stopStream = (stream: MediaStream) => {
   stream.getTracks().forEach((track) => track.stop());
 };
 
-const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
+const useMediaRequest = (options: MediaOptions | null, evaluationKey: string) => {
   const activeRequest = useRef<MediaRequest | null>(null);
   const [canStop, setCanStop] = useState(false);
 
   const stopCapture = () => {
     const request = activeRequest.current;
     activeRequest.current = null;
+    setCanStop(false);
     if (request?.stream) stopStream(request.stream);
   };
 
-  useEffect(() => stopCapture, []);
+  // Release the previous stream on edits, including streams that settle after cleanup.
+  useEffect(() => stopCapture, [evaluationKey]);
 
   const requestMedia = (constraints: MediaOptions) => {
     stopCapture();
-    setCanStop(false);
 
     const pending = Object.keys(constraints).length
       ? navigator.mediaDevices.getUserMedia(constraints)
@@ -115,30 +131,7 @@ const MediaRequestPanel: FC<MediaRequestPanelProps> = ({ id, options }) => {
     subscribeToValue: (stream, { refresh }) => listen(stream, refresh, 'active', 'addtrack', 'inactive', 'removetrack'),
   } : undefined;
 
-  return (
-    <Stack gap={1}>
-      <ObjectViewerPanel
-        id={id}
-        heading={<MediaRequestHeading options={options} />}
-        resource={resource}
-        actions={options ? Object.entries(trackMethods).map(([method, getTracks]) => ({
-          label: <CallHeading receiver="result" method={method} />,
-          resource: (result: unknown) => lazy(() => getTracks(result as MediaStream), {
-            subscribe: ({ reevaluate }) => poll(reevaluate, 1000),
-          }),
-        })) : undefined}
-      />
-      <ActionButton
-        disabled={!canStop}
-        onClick={() => {
-          stopCapture();
-          setCanStop(false);
-        }}
-      >
-        <CallHeading code="result.getTracks().forEach(track => track.stop())" />
-      </ActionButton>
-    </Stack>
-  );
+  return { resource, stopCapture, canStop };
 };
 
 type MediaRequestHeadingProps = {

@@ -129,6 +129,28 @@ it('keeps progress and abort signals scoped to each creation attempt', async () 
   expect(second.aborted).toBe(true);
 });
 
+it('discards an in-flight creation when editing its options without replacing the fields', async () => {
+  let resolve!: (model: TranslationSession) => void;
+  const create = vi.fn((_options: TranslationCreateOptions) => (
+    new Promise<TranslationSession>((done) => { resolve = done; })
+  ));
+  vi.stubGlobal('LanguageDetector', { availability: vi.fn().mockResolvedValue('downloadable'), create });
+  const { container } = await act(async () => render(<Detector />));
+  const monitor = screen.getByRole('combobox', { name: /^monitor/ });
+  await select('signal', 'controller.signal');
+  await click('create()');
+  expect(container.textContent).toContain('Promise(pending)');
+
+  await select('monitor', 'monitor');
+  expect(screen.getByRole('combobox', { name: /^monitor/ })).toBe(monitor);
+  expect(create.mock.calls[0][0].signal?.aborted).toBe(true);
+  expect(container.textContent).not.toContain('Promise(pending)');
+  const model = session();
+  await act(async () => { resolve(model); });
+  expect(model.destroy).toHaveBeenCalledTimes(1);
+  expect(panel('detector.inputQuota')).toBeUndefined();
+});
+
 it('streams individual chunks and shows the joined translation', async () => {
   let controller!: ReadableStreamDefaultController<string>;
   const stream = new ReadableStream<string>({ start: (value) => { controller = value; } });

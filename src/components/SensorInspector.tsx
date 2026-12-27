@@ -5,6 +5,7 @@ import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading, syntaxColors } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { Panel } from './Panel';
+import { PanelGroup } from './PanelGroup';
 import { StatusAlert } from './StatusAlert';
 import { useSensorEvents, type SensorActivity } from './useSensorEvents';
 import { lazy } from '#/resource';
@@ -152,7 +153,7 @@ const OrientationMatrix: FC<OrientationMatrixProps> = memo(({ id, sensor }) => {
   };
 
   return (
-    <Stack gap={1}>
+    <PanelGroup compact>
       <ObjectViewerPanel
         id={id + '/populateMatrix'}
         heading={<CallHeading code={'const matrix = new Float32Array(16)\nsensor.populateMatrix(matrix)'} />}
@@ -166,6 +167,6 @@ const OrientationMatrix: FC<OrientationMatrixProps> = memo(({ id, sensor }) => {
           result={{ value: matrix }}
         />
       )}
-    </Stack>
+    </PanelGroup>
   );
 });

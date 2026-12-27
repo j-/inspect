@@ -7,6 +7,7 @@ import { ArgumentCheckbox, ArgumentFields, OptionalTextField, type FieldProps } 
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { ClearButton, ControlRow, FileButton, UtilityButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { lazy } from '#/resource';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
@@ -34,7 +35,7 @@ const RouteComponent: FC = () => {
   };
 
   return (
-    <Stack gap={2}>
+    <PanelGroup>
       <ArgumentFields>
         {textFields.map((name) => (
           <OptionalTextField
@@ -49,13 +50,14 @@ const RouteComponent: FC = () => {
 
       {shareMethods.map((method) => (
         <ObjectViewerPanel
-          key={`${method}/${revision}`}
+          key={method}
+          evaluationKey={revision}
           id={`${pathname}#${method}`}
           heading={<ShareHeading method={method} data={data} />}
           resource={lazy<boolean | void>(() => evaluate(method), { label: method + '()' })}
         />
       ))}
-    </Stack>
+    </PanelGroup>
   );
 };
 

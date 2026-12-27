@@ -1,13 +1,13 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage } from '#/components/PanelGroup';
 import { StatusAlert } from '#/components/StatusAlert';
 import { eager } from '#/resource';
 
 const App: FC = () => {
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <ObjectViewerPanel
         id="kitchen-sink"
         heading="Kitchen sink"
@@ -95,7 +95,7 @@ const App: FC = () => {
           throw new Error('This example error is thrown immediately when the component renders');
         })}
       />
-    </Stack>
+    </InspectorPage>
   );
 };
 

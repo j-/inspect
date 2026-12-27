@@ -1,5 +1,3 @@
-import Paper from '@mui/material/Paper';
-import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
@@ -7,6 +5,8 @@ import { useEffect, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { Panel } from '#/components/Panel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { observeDataTransfers, type TransferInspection } from '#/dataTransfer';
 
 export const Route = createFileRoute('/DataTransfer()')({
@@ -45,20 +45,20 @@ function RouteComponent() {
   useEffect(() => observeDataTransfers(window, setInspection), []);
 
   return (
-    <Stack gap={4} sx={{ contain: 'inline-size' }}>
-      <Paper sx={{ p: 2, outline: hovering ? '2px solid' : undefined, outlineColor: 'primary.main' }}>
-        <Stack gap={2}>
+    <InspectorPage sx={{ contain: 'inline-size' }}>
+      <Panel sx={{ outline: hovering ? '2px solid' : undefined, outlineColor: 'primary.main' }}>
+        <PanelGroup compact>
           <Typography role="status">
             {hovering
               ? 'Inspecting drag metadata. Drop to read the contents.'
               : 'Paste or drag and drop anywhere on this page to inspect the DataTransfer object.'}
           </Typography>
           <TextField label="Paste here" size="small" multiline />
-        </Stack>
-      </Paper>
+        </PanelGroup>
+      </Panel>
 
       {inspection && (
-        <>
+        <PanelGroup>
           <ObjectViewerPanel
             id={pathname}
             name={inspection.receiver}
@@ -67,22 +67,21 @@ function RouteComponent() {
           />
           <TransferCalls id={pathname} calls={inspection.dataCalls} />
           {inspection.fileCalls.length > 0 && (
-            <Paper
-              component="details"
+            <Panel
+              heading="File item methods"
+              collapsible
               open={showFileCalls}
-              onToggle={(event) => setShowFileCalls(event.currentTarget.open)}
-              sx={{ p: 2 }}
+              onToggle={(event) => setShowFileCalls(event.currentTarget.hasAttribute('open'))}
             >
-              <Typography component="summary" sx={{ cursor: 'pointer' }}>File item methods</Typography>
               {showFileCalls && (
-                <Stack gap={2} mt={2}>
+                <PanelGroup>
                   <TransferCalls id={pathname} calls={inspection.fileCalls} />
-                </Stack>
+                </PanelGroup>
               )}
-            </Paper>
+            </Panel>
           )}
-        </>
+        </PanelGroup>
       )}
-    </Stack>
+    </InspectorPage>
   );
 }

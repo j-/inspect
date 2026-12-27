@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
@@ -8,6 +7,7 @@ import { CodeFragment, CodeHeading, syntaxColors } from '#/components/CodeHeadin
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PanelResult } from '#/components/PanelResult';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { createArgumentSelect, createOptionSelect, NumberOptionField } from '#/components/RequestOptionField';
@@ -30,14 +30,14 @@ function RouteComponent() {
   const [name, setName] = useState<SensorName>('Accelerometer');
 
   return (
-    <Stack gap={3}>
+    <InspectorPage>
       <SensorField id="sensor-type" label="Sensor" value={name} onChange={setName} />
 
-      <Stack gap={1}>
+      <PanelGroup compact>
         {sensors[name].permissions.map((permission) => (
           <PermissionPanel key={permission} id={pathname + '#' + permission} name={permission} />
         ))}
-      </Stack>
+      </PanelGroup>
 
       <ObjectViewerPanel
         key={`${name}-constructor`}
@@ -46,8 +46,8 @@ function RouteComponent() {
         name={`window.${name}`}
         resource={eager(() => Reflect.get(window, name))}
       />
-      <SensorOptionsPanel key={name} id={pathname + '#' + name} name={name} />
-    </Stack>
+      <SensorConstructorPanel key={name} id={pathname + '#' + name} name={name} />
+    </InspectorPage>
   );
 }
 
@@ -55,24 +55,7 @@ const ReferenceFrameField = createOptionSelect(['device', 'screen'] as const);
 
 type SensorPanelProps = { id: string; name: SensorName };
 
-const SensorOptionsPanel: FC<SensorPanelProps> = ({ id, name }) => {
-  const { field, options, revision } = useRequestOptions<SensorOptions>(id);
-
-  return (
-    <Stack gap={1}>
-      <ArgumentFields>
-        <NumberOptionField {...field('frequency')} />
-        {sensors[name].referenceFrame && <ReferenceFrameField {...field('referenceFrame')} />}
-      </ArgumentFields>
-      <SensorExample name={name} options={options} />
-      <SensorConstructorPanel key={revision} id={id} name={name} options={options} />
-    </Stack>
-  );
-};
-
-type SensorConstructorPanelProps = SensorPanelProps & { options?: SensorOptions };
-
-type SensorCodeProps = Pick<SensorConstructorPanelProps, 'name' | 'options'>;
+type SensorCodeProps = { name: SensorName; options?: SensorOptions };
 
 const SensorDeclaration: FC<SensorCodeProps> = ({ name, options }) => (
   <>
@@ -123,13 +106,23 @@ sensor.start()
   </Panel>
 );
 
-const SensorConstructorPanel: FC<SensorConstructorPanelProps> = ({ id, name, options }) => {
-  const { state, viewerKey, run } = useResourceEvaluation();
+const SensorConstructorPanel: FC<SensorPanelProps> = ({ id, name }) => {
+  const { state, viewerKey, run, clear } = useResourceEvaluation();
+  const { field, options } = useRequestOptions<SensorOptions>(id, clear);
   const construct = () => run(lazy(() => options ? createSensor(name, options) : createSensor(name)));
 
   return (
-    <>
-      <Panel heading={<CodeHeading><SensorDeclaration name={name} options={options} /></CodeHeading>}>
+    <PanelGroup compact>
+      <SensorExample name={name} options={options} />
+      <Panel
+        heading={<CodeHeading><SensorDeclaration name={name} options={options} /></CodeHeading>}
+        fields={(
+          <ArgumentFields>
+            <NumberOptionField {...field('frequency')} />
+            {sensors[name].referenceFrame && <ReferenceFrameField {...field('referenceFrame')} />}
+          </ArgumentFields>
+        )}
+      >
         <PanelControls state={state} onEvaluate={construct} label={`new ${name}(${options ? '…' : ''})`} />
         {state.status === 'error' && <PanelResult id={id} state={state} />}
       </Panel>
@@ -144,6 +137,6 @@ const SensorConstructorPanel: FC<SensorConstructorPanelProps> = ({ id, name, opt
       {state.status === 'success' && (
         <SensorInspector key={viewerKey} id={id} name={name} sensor={state.value as SensorInstance} />
       )}
-    </>
+    </PanelGroup>
   );
 };

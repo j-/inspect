@@ -1,4 +1,3 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import type { ActionSectionProps } from '#/components/ActionSection';
@@ -6,6 +5,7 @@ import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { createArgumentSelect } from '#/components/RequestOptionField';
 import { eager, lazy } from '#/resource';
 
@@ -49,16 +49,18 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <ObjectViewerPanel id={pathname} heading={<CodeHeading code="window.crypto" />} name="window.crypto" resource={cryptoResource} />
-      <ObjectViewerPanel
-        id={`${pathname}#randomUUID`}
-        heading={<CallHeading code="window.crypto.randomUUID()" />}
-        resource={randomUUIDResource}
-      />
-      <RandomValuesPanel id={`${pathname}#getRandomValues`} />
+      <PanelGroup>
+        <ObjectViewerPanel
+          id={`${pathname}#randomUUID`}
+          heading={<CallHeading code="window.crypto.randomUUID()" />}
+          resource={randomUUIDResource}
+        />
+        <RandomValuesPanel id={`${pathname}#getRandomValues`} />
+      </PanelGroup>
       <DigestPanel id={`${pathname}#digest`} />
-    </Stack>
+    </InspectorPage>
   );
 }
 
@@ -70,23 +72,21 @@ const RandomValuesPanel: FC<CryptoPanelProps> = ({ id }) => {
   const [byteLength, setByteLength] = useState<typeof byteLengths[number]>(16);
 
   return (
-    <Stack gap={1} sx={{ overflowWrap: 'anywhere' }}>
-      <LengthField id={`${id}/length`} label="length" value={byteLength} onChange={setByteLength} />
-      <ObjectViewerPanel
-        key={byteLength}
-        id={id}
-        heading={(
-          <CallHeading receiver="window.crypto" method="getRandomValues">
-            <CodeFragment code="new Uint8Array(" /><CallArgument value={byteLength} />{')'}
-          </CallHeading>
-        )}
-        resource={lazy(
-          () => window.crypto.getRandomValues(new Uint8Array(byteLength)),
-          { label: 'getRandomValues()' },
-        )}
-        actions={randomValuesActions}
-      />
-    </Stack>
+    <ObjectViewerPanel
+      evaluationKey={byteLength}
+      id={id}
+      heading={(
+        <CallHeading receiver="window.crypto" method="getRandomValues">
+          <CodeFragment code="new Uint8Array(" /><CallArgument value={byteLength} />{')'}
+        </CallHeading>
+      )}
+      fields={<LengthField id={`${id}/length`} label="length" value={byteLength} onChange={setByteLength} />}
+      resource={lazy(
+        () => window.crypto.getRandomValues(new Uint8Array(byteLength)),
+        { label: 'getRandomValues()' },
+      )}
+      actions={randomValuesActions}
+    />
   );
 };
 
@@ -95,26 +95,26 @@ const DigestPanel: FC<CryptoPanelProps> = ({ id }) => {
   const [text, setText] = useState('');
 
   return (
-    <Stack gap={1} sx={{ overflowWrap: 'anywhere' }}>
-      <ArgumentFields>
-        <AlgorithmField id={`${id}/algorithm`} label="algorithm" value={algorithm} onChange={setAlgorithm} />
-        <ArgumentField id={`${id}/text`} label="text" multiline value={text} onChange={setText} />
-      </ArgumentFields>
-      <ObjectViewerPanel
-        key={JSON.stringify([algorithm, text])}
-        id={id}
-        heading={(
-          <CallHeading receiver="window.crypto.subtle" method="digest">
-            <CallArgument value={algorithm} />{', '}
-            <CodeFragment code="new TextEncoder().encode(" /><CallArgument value={text} />{')'}
-          </CallHeading>
-        )}
-        resource={lazy(
-          () => window.crypto.subtle.digest(algorithm, new TextEncoder().encode(text)),
-          { label: 'digest()' },
-        )}
-        actions={digestActions}
-      />
-    </Stack>
+    <ObjectViewerPanel
+      evaluationKey={JSON.stringify([algorithm, text])}
+      id={id}
+      heading={(
+        <CallHeading receiver="window.crypto.subtle" method="digest">
+          <CallArgument value={algorithm} />{', '}
+          <CodeFragment code="new TextEncoder().encode(" /><CallArgument value={text} />{')'}
+        </CallHeading>
+      )}
+      fields={(
+        <ArgumentFields>
+          <AlgorithmField id={`${id}/algorithm`} label="algorithm" value={algorithm} onChange={setAlgorithm} />
+          <ArgumentField id={`${id}/text`} label="text" multiline value={text} onChange={setText} />
+        </ArgumentFields>
+      )}
+      resource={lazy(
+        () => window.crypto.subtle.digest(algorithm, new TextEncoder().encode(text)),
+        { label: 'digest()' },
+      )}
+      actions={digestActions}
+    />
   );
 };

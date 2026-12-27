@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useMemo, useRef, useState } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ClearButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { WaitingForEventAlert } from '#/components/StatusAlert';
 import { eager, listen, type Resource } from '#/resource';
 
@@ -44,7 +44,7 @@ function RouteComponent() {
   }), []);
 
   return (
-    <Stack gap={4}>
+    <PanelGroup compact>
       <ObjectViewerPanel id={pathname} heading={<CallHeading code="navigator.getBattery()" />} resource={batteryResource} />
 
       {listening && events.length === 0 && <WaitingForEventAlert events={batteryEvents} />}
@@ -62,6 +62,6 @@ function RouteComponent() {
           onClear={() => setEvents((current) => current.filter((entry) => entry.id !== id))}
         />
       ))}
-    </Stack>
+    </PanelGroup>
   );
 }

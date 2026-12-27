@@ -13,6 +13,7 @@ import { ClearButton, ControlRow, FileButton } from '#/components/ControlButton'
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PanelResult } from '#/components/PanelResult';
 import { BooleanOptionField, NumberOptionField } from '#/components/RequestOptionField';
 import { StatusAlert } from '#/components/StatusAlert';
@@ -74,7 +75,7 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={3}>
+    <InspectorPage>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="navigator.mediaSession" />}
@@ -86,22 +87,22 @@ function RouteComponent() {
       <LocalMedia />
 
       {Object.entries(actionGroups).map(([group, actions]) => (
-        <Stack key={group} gap={1}>
-          <Typography component="h2" variant="subtitle2" color="text.secondary">{group}</Typography>
+        <PanelGroup key={group} heading={group} compact>
           {actions.map((action) => (
             <MediaActionPanel key={action} id={pathname + '#' + action} action={action} />
           ))}
-        </Stack>
+        </PanelGroup>
       ))}
 
-      <PositionStatePanel id={pathname + '#setPositionState'} />
-      <Stack gap={2}>
-        <Typography component="h2" variant="subtitle2" color="text.secondary">Capture state</Typography>
+      <PanelGroup heading="Position state">
+        <PositionStatePanel id={pathname + '#setPositionState'} />
+      </PanelGroup>
+      <PanelGroup heading="Capture state">
         {captureMethods.map(({ method, call }) => (
           <CaptureStatePanel key={method} id={pathname + '#' + method} method={method} call={call} />
         ))}
-      </Stack>
-    </Stack>
+      </PanelGroup>
+    </InspectorPage>
   );
 }
 
@@ -113,7 +114,7 @@ const LocalMedia: FC = () => {
 
   return (
     <Panel heading="Try your device’s media controls">
-      <Stack gap={1.5}>
+      <PanelGroup compact>
         <Typography variant="body2" color="text.secondary">
           Play a local file, expand an action below and call <code>setActionHandler()</code>.
           Use your device’s media controls to trigger it. Registered handlers only show the details
@@ -141,7 +142,7 @@ const LocalMedia: FC = () => {
             sx={{ width: '100%', maxHeight: '40vh' }}
           />
         )}
-      </Stack>
+      </PanelGroup>
     </Panel>
   );
 };
@@ -201,7 +202,7 @@ const MediaActionPanel: FC<MediaActionPanelProps> = ({ id, action }) => {
       <PanelControls state={state} label="setActionHandler()" onEvaluate={() => run(lazy(register))} />
       <PanelResult id={id} state={state} viewerKey={viewerKey} />
       {(state.status === 'success' || calls) && (
-        <Stack gap={1}>
+        <PanelGroup compact>
           {calls?.count === 0 && (
             <StatusAlert>Waiting for the browser to call <code>handler(details)</code>.</StatusAlert>
           )}
@@ -223,7 +224,7 @@ const MediaActionPanel: FC<MediaActionPanelProps> = ({ id, action }) => {
             )}
             resource={() => lazy(remove)}
           />
-        </Stack>
+        </PanelGroup>
       )}
     </Panel>
   );
@@ -253,26 +254,25 @@ type PositionStatePanelProps = { id: string };
 const PositionStatePanel: FC<PositionStatePanelProps> = ({ id }) => {
   const { options, field, revision } = useRequestOptions<MediaPositionState>(id);
   return (
-    <Stack gap={1}>
-      <Typography component="h2" variant="subtitle2" color="text.secondary">Position state</Typography>
-      <ArgumentFields>
-        <NumberOptionField {...field('duration')} />
-        <NumberOptionField {...field('position')} />
-        <NumberOptionField {...field('playbackRate')} />
-      </ArgumentFields>
-      <ObjectViewerPanel
-        key={revision}
-        id={id}
-        heading={(
-          <CallHeading receiver="navigator.mediaSession" method="setPositionState">
-            {options && <CallArgument value={options} />}
-          </CallHeading>
-        )}
-        resource={lazy(() => options
-          ? navigator.mediaSession.setPositionState(options)
-          : navigator.mediaSession.setPositionState(), { label: 'setPositionState()' })}
-      />
-    </Stack>
+    <ObjectViewerPanel
+      evaluationKey={revision}
+      id={id}
+      heading={(
+        <CallHeading receiver="navigator.mediaSession" method="setPositionState">
+          {options && <CallArgument value={options} />}
+        </CallHeading>
+      )}
+      fields={(
+        <ArgumentFields>
+          <NumberOptionField {...field('duration')} />
+          <NumberOptionField {...field('position')} />
+          <NumberOptionField {...field('playbackRate')} />
+        </ArgumentFields>
+      )}
+      resource={lazy(() => options
+        ? navigator.mediaSession.setPositionState(options)
+        : navigator.mediaSession.setPositionState(), { label: 'setPositionState()' })}
+    />
   );
 };
 
@@ -305,18 +305,16 @@ const CaptureStatePanel: FC<CaptureStatePanelProps> = ({ id, method, call }) => 
   };
 
   return (
-    <Stack gap={1}>
-      <BooleanOptionField {...field('active')} />
-      <ObjectViewerPanel
-        key={revision}
-        id={id}
-        heading={(
-          <CallHeading receiver="navigator.mediaSession" method={method}>
-            {options && <CallArgument value={options.active} />}
-          </CallHeading>
-        )}
-        resource={lazy(update, { label: method + '()' })}
-      />
-    </Stack>
+    <ObjectViewerPanel
+      evaluationKey={revision}
+      id={id}
+      heading={(
+        <CallHeading receiver="navigator.mediaSession" method={method}>
+          {options && <CallArgument value={options.active} />}
+        </CallHeading>
+      )}
+      fields={<BooleanOptionField {...field('active')} />}
+      resource={lazy(update, { label: method + '()' })}
+    />
   );
 };

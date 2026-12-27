@@ -1,7 +1,7 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage } from '#/components/PanelGroup';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { lazy, listen } from '#/resource';
 
@@ -15,7 +15,7 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <PermissionPanel id={pathname + '#window-management'} name="window-management" />
 
       <ObjectViewerPanel
@@ -26,6 +26,6 @@ function RouteComponent() {
           subscribeToValue: (details, { refresh }) => listen(details, refresh, 'screenschange', 'currentscreenchange'),
         })}
       />
-    </Stack>
+    </InspectorPage>
   );
 }

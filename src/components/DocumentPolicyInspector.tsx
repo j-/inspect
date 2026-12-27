@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { useLocation } from '@tanstack/react-router';
 import { useId, useMemo, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from './PanelGroup';
 import { eager } from '#/resource';
 
 // Use the expressions in the headings so native errors name the policy API.
@@ -54,7 +54,7 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
   const allowlist = useMemo(() => eager(() => policy.getAllowlistForFeature(feature)), [policy, feature]);
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code={receiver} />}
@@ -62,19 +62,12 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
         resource={resources.policy}
       />
 
-      <Stack gap={1}>
+      <PanelGroup>
         <ArgumentFields>
           <ArgumentField label="feature" value={feature} onChange={setFeature} list={featureListId} />
           <datalist id={featureListId}>
             {features.map((item) => <option key={item} value={item} />)}
           </datalist>
-          <ArgumentField
-            label="origin"
-            placeholder="Current origin"
-            isUnset={!origin}
-            value={origin}
-            onChange={setOrigin}
-          />
         </ArgumentFields>
 
         <ObjectViewerPanel
@@ -84,6 +77,15 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
               <CallArgument value={feature} />
               {origin && <>{', '}<CallArgument value={origin} /></>}
             </CallHeading>
+          )}
+          fields={(
+            <ArgumentField
+              label="origin"
+              placeholder="Current origin"
+              isUnset={!origin}
+              value={origin}
+              onChange={setOrigin}
+            />
           )}
           resource={allowsFeature}
         />
@@ -97,25 +99,27 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
           )}
           resource={allowlist}
         />
-      </Stack>
+      </PanelGroup>
 
-      <ObjectViewerPanel
-        id={pathname + '#features'}
-        collapsible
-        deferContentUntilOpen
-        heading={<CallHeading receiver={receiver} method="features" />}
-        name={name + '.features()'}
-        resource={resources.features}
-      />
+      <PanelGroup>
+        <ObjectViewerPanel
+          id={pathname + '#features'}
+          collapsible
+          deferContentUntilOpen
+          heading={<CallHeading receiver={receiver} method="features" />}
+          name={name + '.features()'}
+          resource={resources.features}
+        />
 
-      <ObjectViewerPanel
-        id={pathname + '#allowedFeatures'}
-        collapsible
-        deferContentUntilOpen
-        heading={<CallHeading receiver={receiver} method="allowedFeatures" />}
-        name={name + '.allowedFeatures()'}
-        resource={resources.allowedFeatures}
-      />
-    </Stack>
+        <ObjectViewerPanel
+          id={pathname + '#allowedFeatures'}
+          collapsible
+          deferContentUntilOpen
+          heading={<CallHeading receiver={receiver} method="allowedFeatures" />}
+          name={name + '.allowedFeatures()'}
+          resource={resources.allowedFeatures}
+        />
+      </PanelGroup>
+    </InspectorPage>
   );
 };

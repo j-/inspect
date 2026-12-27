@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
-import { ArgumentFields } from './ArgumentField';
+import { ArgumentFields, type FieldProps } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeFragment } from './CodeHeading';
-import { ActionButton, ControlRow } from './ControlButton';
+import { ActionButton } from './ControlButton';
 import { LanguageModelMethods } from './LanguageModelMethods';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { Panel } from './Panel';
 import { PanelControls } from './PanelControls';
+import { PanelGroup } from './PanelGroup';
 import { PanelResult } from './PanelResult';
 import { createOptionSelect } from './RequestOptionField';
 import { StatusAlert, WaitingForEventAlert } from './StatusAlert';
@@ -26,7 +27,7 @@ const SignalField = createOptionSelect(['controller.signal'] as const, 'expressi
 
 export const LanguageModelInspector: FC<LanguageModelInspectorProps> = (props) => {
   const { api, id, options } = props;
-  const { field, options: fields, revision } = useRequestOptions<CreateFields>(id + '/create');
+  const { field } = useRequestOptions<CreateFields>(id + '/create');
   const [created, setCreated] = useState(0);
   const availability = useMemo(() => eager(() => {
     if (api === 'Translator') return Translator.availability(options);
@@ -45,15 +46,11 @@ export const LanguageModelInspector: FC<LanguageModelInspectorProps> = (props) =
         )}
         resource={availability}
       />
-      <ArgumentFields mt={2}>
-        <MonitorField {...field('monitor')} />
-        <SignalField {...field('signal')} />
-      </ArgumentFields>
       <ModelCreation
-        key={JSON.stringify([options, revision])}
+        key={JSON.stringify(options)}
         {...props}
-        withMonitor={!!fields?.monitor}
-        withSignal={!!fields?.signal}
+        monitorField={field('monitor')}
+        signalField={field('signal')}
         onCreated={() => setCreated((count) => count + 1)}
       />
     </>
@@ -91,13 +88,17 @@ type Creation = {
 };
 
 type ModelCreationProps = LanguageModelInspectorProps & {
-  withMonitor: boolean;
-  withSignal: boolean;
+  monitorField: FieldProps<CreateFields['monitor'] | undefined>;
+  signalField: FieldProps<CreateFields['signal'] | undefined>;
   onCreated: () => void;
 };
 
-const ModelCreation: FC<ModelCreationProps> = ({ api, id, options, withMonitor, withSignal, onCreated }) => {
-  const { state, viewerKey, run } = useResourceEvaluation();
+const ModelCreation: FC<ModelCreationProps> = ({
+  api, id, options, monitorField, signalField, onCreated,
+}) => {
+  const withMonitor = !!monitorField.value;
+  const withSignal = !!signalField.value;
+  const { state, viewerKey, run, clear } = useResourceEvaluation();
   const [progress, setProgress] = useState<ProgressEvent>();
   const [closed, setClosed] = useState(false);
   const active = useRef<Creation | null>(null);
@@ -112,10 +113,20 @@ const ModelCreation: FC<ModelCreationProps> = ({ api, id, options, withMonitor, 
   };
   useEffect(() => dispose, []);
 
-  const create = () => {
+  const reset = () => {
     dispose();
     setProgress(undefined);
     setClosed(false);
+  };
+
+  const changeOption = <T,>(field: FieldProps<T>) => (value: T) => {
+    reset();
+    clear();
+    field.onChange(value);
+  };
+
+  const create = () => {
+    reset();
     const request: Creation = { controller: withSignal ? new AbortController() : undefined };
     active.current = request;
     const monitor = (target: EventTarget) => {
@@ -158,49 +169,56 @@ const ModelCreation: FC<ModelCreationProps> = ({ api, id, options, withMonitor, 
 
   return (
     <>
-      {state.status === 'idle' && (
-        <StatusAlert>
-          <code>create()</code> may download a model. Set <code>monitor</code> to see download progress
-          and <code>signal</code> to enable cancellation.
-        </StatusAlert>
-      )}
-      <Panel
-        heading={(
-          <CallHeading receiver={api} method="create">
-            <CreateArguments options={options} withMonitor={withMonitor} withSignal={withSignal} />
-          </CallHeading>
-        )}
-      >
-        <PanelControls state={state} onEvaluate={() => run(lazy<TranslationSession>(create))} label="create()" />
-        <PanelResult id={id + '#create'} name={receiver} state={state} viewerKey={viewerKey} />
-        {withSignal && !closed && (state.status === 'pending' || state.status === 'success') && (
-          <ControlRow>
-            <ActionButton onClick={abort}>
-              <CallHeading code="controller.abort()" />
-            </ActionButton>
-          </ControlRow>
-        )}
-      </Panel>
-      {withMonitor && !progress && state.status === 'pending' && !closed && (
-        <WaitingForEventAlert events={['downloadprogress']} />
-      )}
-      {progress && (
-        <ObjectViewerPanel
-          id={id + '#downloadprogress'}
-          name="event"
-          collapsible
-          deferContentUntilOpen
-          heading={(
-            <>
-              <CallHeading code="onProgress(event)" />
-              {progress.lengthComputable && progress.total > 0 && (
-                <span>{Math.round(100 * progress.loaded / progress.total)}%</span>
-              )}
-            </>
+      <PanelGroup compact>
+        <Panel
+          fields={(
+            <ArgumentFields>
+              <MonitorField {...monitorField} onChange={changeOption(monitorField)} />
+              <SignalField {...signalField} onChange={changeOption(signalField)} />
+            </ArgumentFields>
           )}
-          result={{ value: progress }}
-        />
-      )}
+          heading={(
+            <CallHeading receiver={api} method="create">
+              <CreateArguments options={options} withMonitor={withMonitor} withSignal={withSignal} />
+            </CallHeading>
+          )}
+        >
+          <PanelControls state={state} onEvaluate={() => run(lazy<TranslationSession>(create))} label="create()">
+            {withSignal && !closed && (state.status === 'pending' || state.status === 'success') && (
+              <ActionButton onClick={abort}>
+                <CallHeading code="controller.abort()" />
+              </ActionButton>
+            )}
+          </PanelControls>
+          <PanelResult id={id + '#create'} name={receiver} state={state} viewerKey={viewerKey} />
+        </Panel>
+        {state.status === 'idle' && (
+          <StatusAlert>
+            <code>create()</code> may download a model. Set <code>monitor</code> to see download progress
+            and <code>signal</code> to enable cancellation.
+          </StatusAlert>
+        )}
+        {withMonitor && !progress && state.status === 'pending' && !closed && (
+          <WaitingForEventAlert events={['downloadprogress']} />
+        )}
+        {progress && (
+          <ObjectViewerPanel
+            id={id + '#downloadprogress'}
+            name="event"
+            collapsible
+            deferContentUntilOpen
+            heading={(
+              <>
+                <CallHeading code="onProgress(event)" />
+                {progress.lengthComputable && progress.total > 0 && (
+                  <span>{Math.round(100 * progress.loaded / progress.total)}%</span>
+                )}
+              </>
+            )}
+            result={{ value: progress }}
+          />
+        )}
+      </PanelGroup>
       {state.status === 'success' && (
         <LanguageModelMethods
           key={viewerKey}

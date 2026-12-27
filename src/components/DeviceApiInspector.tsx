@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { JsonArgumentField, parseJsonObject } from './JsonArgumentField';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from './PanelGroup';
 import { PermissionPanel } from './PermissionPanel';
 import { eager, lazy, listen } from '#/resource';
 import { onPromiseSettled } from '#/viewer/observePromise';
@@ -75,21 +75,23 @@ export const DeviceApiInspector: FC<DeviceApiInspectorProps> = ({ api }) => {
   }, [api, getDevices]);
 
   return (
-    <Stack gap={4}>
-      <ObjectViewerPanel id={pathname} heading={<CodeHeading>{name}</CodeHeading>} name={name} resource={resources.target} />
-      {api === 'bluetooth' && (
-        <ObjectViewerPanel
-          id={`${pathname}#getAvailability`}
-          heading={<CallHeading receiver={name} method="getAvailability" />}
-          resource={resources.availability}
-        />
-      )}
+    <InspectorPage>
       {api !== 'hid' && <PermissionPanel id={`${pathname}#permission`} name={api} />}
-      <ObjectViewerPanel
-        id={`${pathname}#getDevices`}
-        heading={<CallHeading receiver={name} method="getDevices" />}
-        resource={resources.devices}
-      />
+      <PanelGroup>
+        <ObjectViewerPanel id={pathname} heading={<CodeHeading>{name}</CodeHeading>} name={name} resource={resources.target} />
+        {api === 'bluetooth' && (
+          <ObjectViewerPanel
+            id={`${pathname}#getAvailability`}
+            heading={<CallHeading receiver={name} method="getAvailability" />}
+            resource={resources.availability}
+          />
+        )}
+        <ObjectViewerPanel
+          id={`${pathname}#getDevices`}
+          heading={<CallHeading receiver={name} method="getDevices" />}
+          resource={resources.devices}
+        />
+      </PanelGroup>
       <DeviceRequestPanel
         key={api}
         id={`${pathname}#requestDevice`}
@@ -98,7 +100,7 @@ export const DeviceApiInspector: FC<DeviceApiInspectorProps> = ({ api }) => {
         requestDevice={requestDevice}
         onFulfilled={resources.deviceChange}
       />
-    </Stack>
+    </InspectorPage>
   );
 };
 
@@ -120,25 +122,25 @@ const DeviceRequestPanel: FC<DeviceRequestPanelProps> = ({ id, name, defaultOpti
   }, { label: 'requestDevice()' });
 
   return (
-    <Stack gap={1}>
-      <JsonArgumentField
-        id={`${id}-options`}
-        label="options (JSON)"
-        value={input}
-        onChange={setInput}
-        objectOnly
-        valid={options !== undefined}
-      />
-      <ObjectViewerPanel
-        key={input}
-        id={id}
-        heading={(
-          <CallHeading receiver={name} method="requestDevice">
-            {options ? <CallArgument value={options} /> : '…'}
-          </CallHeading>
-        )}
-        resource={resource}
-      />
-    </Stack>
+    <ObjectViewerPanel
+      evaluationKey={input}
+      id={id}
+      heading={(
+        <CallHeading receiver={name} method="requestDevice">
+          {options ? <CallArgument value={options} /> : '…'}
+        </CallHeading>
+      )}
+      fields={(
+        <JsonArgumentField
+          id={`${id}-options`}
+          label="options (JSON)"
+          value={input}
+          onChange={setInput}
+          objectOnly
+          valid={options !== undefined}
+        />
+      )}
+      resource={resource}
+    />
   );
 };

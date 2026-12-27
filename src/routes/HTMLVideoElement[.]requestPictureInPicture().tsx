@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import sampleVideoUrl from '#/assets/picture-in-picture.mp4?url';
@@ -7,6 +6,7 @@ import { ArgumentCheckbox } from '#/components/ArgumentField';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/HTMLVideoElement.requestPictureInPicture()')({
@@ -25,21 +25,23 @@ function RouteComponent() {
   const [disabled, setDisabled] = useState(false);
 
   return (
-    <Stack gap={2}>
-      <Box
-        component="video"
-        ref={setVideo}
-        src={sampleVideoUrl}
-        aria-label="Picture-in-Picture test video"
-        controls
-        muted
-        loop
-        playsInline
-        preload="auto"
-        disablePictureInPicture={disabled}
-        sx={{ display: 'block', maxWidth: '100%', width: 320 }}
-      />
-      <ArgumentCheckbox label="video.disablePictureInPicture" value={disabled} onChange={setDisabled} />
+    <PanelGroup>
+      <PanelGroup compact>
+        <Box
+          component="video"
+          ref={setVideo}
+          src={sampleVideoUrl}
+          aria-label="Picture-in-Picture test video"
+          controls
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture={disabled}
+          sx={{ display: 'block', maxWidth: '100%', width: 320 }}
+        />
+        <ArgumentCheckbox label="video.disablePictureInPicture" value={disabled} onChange={setDisabled} />
+      </PanelGroup>
 
       <ObjectViewerPanel
         id={`${pathname}#requestPictureInPicture`}
@@ -70,6 +72,6 @@ function RouteComponent() {
         heading={<CallHeading code="document.exitPictureInPicture()" />}
         resource={lazy(() => document.exitPictureInPicture(), { label: 'exitPictureInPicture()' })}
       />
-    </Stack>
+    </PanelGroup>
   );
 }

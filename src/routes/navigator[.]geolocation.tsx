@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { BooleanOptionField, NumberOptionField } from '#/components/RequestOptionField';
 import { StatusAlert } from '#/components/StatusAlert';
@@ -20,7 +20,7 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <PermissionPanel id={pathname + '#queryPermission'} name="geolocation" />
 
       <ObjectViewerPanel
@@ -32,33 +32,13 @@ function RouteComponent() {
 
       <PositionPanel id={pathname + '#getCurrentPosition'} method="getCurrentPosition" />
       <PositionPanel id={pathname + '#watchPosition'} method="watchPosition" />
-    </Stack>
+    </InspectorPage>
   );
 }
 
 type PositionPanelProps = {
   id: string;
   method: 'getCurrentPosition' | 'watchPosition';
-};
-
-const PositionPanel: FC<PositionPanelProps> = ({ id, method }) => {
-  const { field, options, revision } = useRequestOptions<PositionOptions>(id);
-
-  return (
-    <Stack gap={1}>
-      <ArgumentFields>
-        <BooleanOptionField {...field('enableHighAccuracy')} />
-        <NumberOptionField {...field('timeout')} />
-        <NumberOptionField {...field('maximumAge')} />
-      </ArgumentFields>
-
-      <PositionCall key={revision} id={id} method={method} options={options} />
-    </Stack>
-  );
-};
-
-type PositionCallProps = PositionPanelProps & {
-  options?: PositionOptions;
 };
 
 type PositionResult =
@@ -83,23 +63,29 @@ const positionComment: PathCommentFunction = (path, key, value) => {
   return `${degrees}° ${String(minutes).padStart(2, '0')}′ ${seconds.toFixed(2).padStart(5, '0')}″ ${hemisphere}`;
 };
 
-const PositionCall: FC<PositionCallProps> = ({ id, method, options }) => {
+const PositionPanel: FC<PositionPanelProps> = ({ id, method }) => {
   const active = useRef<PositionRequest | null>(null);
   const [watch, setWatch] = useState<{ id: number; cleared: boolean }>();
   const [result, setResult] = useState<PositionResult | 'waiting'>();
 
-  const stop = () => {
+  function stop() {
     const request = active.current;
     if (request?.watchId !== undefined) navigator.geolocation.clearWatch(request.watchId);
     active.current = null;
-  };
+  }
 
   useEffect(() => stop, []);
 
-  const evaluate = () => {
+  function reset() {
     stop();
     setWatch(undefined);
     setResult(undefined);
+  }
+
+  const { field, options, revision } = useRequestOptions<PositionOptions>(id, reset);
+
+  const evaluate = () => {
+    reset();
 
     // A previous request can deliver a callback after it has been replaced.
     const request: PositionRequest = {};
@@ -134,9 +120,17 @@ const PositionCall: FC<PositionCallProps> = ({ id, method, options }) => {
   };
 
   return (
-    <Stack gap={1}>
+    <PanelGroup compact>
       <ObjectViewerPanel
         id={id}
+        evaluationKey={revision}
+        fields={(
+          <ArgumentFields>
+            <BooleanOptionField {...field('enableHighAccuracy')} />
+            <NumberOptionField {...field('timeout')} />
+            <NumberOptionField {...field('maximumAge')} />
+          </ArgumentFields>
+        )}
         heading={(
           <CallHeading receiver="navigator.geolocation" method={method}>
             successCallback, errorCallback{options && <>{', '}<CallArgument value={options} /></>}
@@ -173,6 +167,6 @@ const PositionCall: FC<PositionCallProps> = ({ id, method, options }) => {
           getComment={result.name === 'position' ? positionComment : undefined}
         />
       )}
-    </Stack>
+    </PanelGroup>
   );
 };

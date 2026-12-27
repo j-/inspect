@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ArgumentField } from '#/components/ArgumentField';
 import { CodeHeading } from '#/components/CodeHeading';
 import { LanguageModelInspector } from '#/components/LanguageModelInspector';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { eager } from '#/resource';
 
 export const Route = createFileRoute('/LanguageDetector')({
@@ -20,7 +20,7 @@ function RouteComponent() {
   const options = expectedInputLanguages.length ? { expectedInputLanguages } : undefined;
 
   return (
-    <Stack gap={3}>
+    <InspectorPage>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="window.LanguageDetector" />}
@@ -28,7 +28,7 @@ function RouteComponent() {
         resource={detector}
       />
 
-      <Stack gap={1}>
+      <PanelGroup>
         <ArgumentField
           label="expectedInputLanguages"
           placeholder="undefined"
@@ -39,7 +39,7 @@ function RouteComponent() {
           characters={50}
         />
         <LanguageModelInspector id={pathname} api="LanguageDetector" options={options} />
-      </Stack>
-    </Stack>
+      </PanelGroup>
+    </InspectorPage>
   );
 }

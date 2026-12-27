@@ -1,8 +1,8 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { eager } from '#/resource';
 
 export const Route = createFileRoute('/Intl')({
@@ -13,7 +13,7 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
+    <PanelGroup>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="Intl" />}
@@ -105,6 +105,6 @@ function RouteComponent() {
           },
         ]}
       />
-    </Stack>
+    </PanelGroup>
   );
 }

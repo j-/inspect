@@ -1,10 +1,10 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useRef, type FC, type ReactNode } from 'react';
 import type { ActionSectionProps } from '#/components/ActionSection';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { eager, listen, type Resource } from '#/resource';
 
@@ -16,7 +16,7 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <PermissionPanel id={pathname + '#screen-wake-lock'} name="screen-wake-lock" />
 
       <ObjectViewerPanel
@@ -26,25 +26,27 @@ function RouteComponent() {
         resource={eager(() => navigator.wakeLock)}
       />
 
-      <WakeLockRequestPanel
-        id={pathname + '#request'}
-        heading={<CallHeading code="navigator.wakeLock.request()" />}
-        request={() => navigator.wakeLock.request()}
-      />
+      <PanelGroup>
+        <WakeLockRequestPanel
+          id={pathname + '#request'}
+          heading={<CallHeading code="navigator.wakeLock.request()" />}
+          request={() => navigator.wakeLock.request()}
+        />
 
-      <WakeLockRequestPanel
-        id={pathname + '#screen'}
-        heading={<CallHeading code={'navigator.wakeLock.request("screen")'} />}
-        request={() => navigator.wakeLock.request('screen')}
-      />
+        <WakeLockRequestPanel
+          id={pathname + '#screen'}
+          heading={<CallHeading code={'navigator.wakeLock.request("screen")'} />}
+          request={() => navigator.wakeLock.request('screen')}
+        />
 
-      <WakeLockRequestPanel
-        id={pathname + '#foobar'}
-        heading={<CallHeading code={'navigator.wakeLock.request("foobar")'} />}
-        // @ts-expect-error Deliberately request an invalid type to inspect the browser error.
-        request={() => navigator.wakeLock.request('foobar')}
-      />
-    </Stack>
+        <WakeLockRequestPanel
+          id={pathname + '#foobar'}
+          heading={<CallHeading code={'navigator.wakeLock.request("foobar")'} />}
+          // @ts-expect-error Deliberately request an invalid type to inspect the browser error.
+          request={() => navigator.wakeLock.request('foobar')}
+        />
+      </PanelGroup>
+    </InspectorPage>
   );
 }
 

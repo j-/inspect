@@ -1,7 +1,7 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage } from '#/components/PanelGroup';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { lazy } from '#/resource';
 
@@ -13,7 +13,7 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
+    <InspectorPage>
       <PermissionPanel id={pathname + '#queryPermission'} name="local-fonts" />
 
       <ObjectViewerPanel
@@ -21,6 +21,6 @@ function RouteComponent() {
         heading={<CallHeading code="window.queryLocalFonts()" />}
         resource={lazy(() => (window as any).queryLocalFonts(), { label: 'queryLocalFonts()' })}
       />
-    </Stack>
+    </InspectorPage>
   );
 }

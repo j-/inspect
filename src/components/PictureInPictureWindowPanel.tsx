@@ -2,13 +2,13 @@ import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import inconsolataCss from '@fontsource-variable/inconsolata/standard.css?url';
 import CssBaseline from '@mui/material/CssBaseline';
-import Stack from '@mui/material/Stack';
 import { ThemeProvider } from '@mui/material/styles';
 import { createRoot } from 'react-dom/client';
 import type { ActionSectionProps } from './ActionSection';
 import { CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
+import { PanelGroup } from './PanelGroup';
 import { eager, listen } from '#/resource';
 import { theme } from '#/theme';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
@@ -87,10 +87,10 @@ export function showPictureInPictureInspector(pipWindow: Window) {
     <CacheProvider value={cache}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <Stack gap={4}>
+        <PanelGroup>
           <PictureInPictureDisplayModePanel id="pip-display-mode" targetWindow={pipWindow} />
           <PictureInPictureWindowPanel pipWindow={pipWindow} id="pip-window" />
-        </Stack>
+        </PanelGroup>
       </ThemeProvider>
     </CacheProvider>,
   );

@@ -324,11 +324,14 @@ it('keeps custom media constraints in sync across the builder, JSON and the actu
   await click('getUserMedia()');
   expect(getUserMedia).toHaveBeenLastCalledWith({ audio: false, video: { width: { max: 0 } } });
 
+  input.focus();
   fireEvent.change(input, { target: { value: '[]' } });
+  expect(document.activeElement).toBe(input);
   expect(screen.getByText('Enter a JSON object.')).toBeTruthy();
   expect(heading('navigator.mediaDevices')).toBe('navigator.mediaDevices.getUserMedia(…)');
   expect(screen.queryByRole('button', { name: 'getUserMedia()' })).toBeNull();
   fireEvent.change(input, { target: { value: '{"torch":true}' } });
+  expect(document.activeElement).toBe(input);
   selectOption('audio', 'undefined');
   selectOption('Edit as', 'Builder');
   expect(heading('navigator.mediaDevices')).toContain('torch: true');

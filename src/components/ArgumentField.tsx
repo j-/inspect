@@ -6,10 +6,8 @@ import TextField, { type TextFieldProps } from '@mui/material/TextField';
 import type { FC, PropsWithChildren } from 'react';
 import { codeTheme, codeTypography } from '#/theme';
 
-type ArgumentFieldsProps = PropsWithChildren<{ mt?: number }>;
-
-export const ArgumentFields: FC<ArgumentFieldsProps> = ({ children, mt }) => (
-  <Stack direction="row" columnGap={1} rowGap={1.5} flexWrap="wrap" alignItems="start" minWidth={0} mt={mt}>
+export const ArgumentFields: FC<PropsWithChildren> = ({ children }) => (
+  <Stack direction="row" columnGap={1} rowGap={1.5} flexWrap="wrap" alignItems="start" minWidth={0}>
     {children}
   </Stack>
 );

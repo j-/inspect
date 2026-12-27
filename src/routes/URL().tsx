@@ -1,4 +1,3 @@
-import Stack from '@mui/material/Stack';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { ArgumentField } from '#/components/ArgumentField';
@@ -15,11 +14,9 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
-      <ClientOnly>
-        <URLPanel id={pathname} />
-      </ClientOnly>
-    </Stack>
+    <ClientOnly>
+      <URLPanel id={pathname} />
+    </ClientOnly>
   );
 }
 
@@ -27,26 +24,23 @@ const URLPanel: FC<{ id: string }> = ({ id }) => {
   const [value, setValue] = useState(() => window.location.href);
 
   return (
-    <Stack gap={1} sx={{ overflowWrap: 'anywhere' }}>
-      <ArgumentField id={`${id}/text`} label="text" multiline value={value} onChange={setValue} />
-
-      <ObjectViewerPanel
-        id={id}
-        heading={(
-          <CodeHeading>
-            <CodeFragment code={'new URL('} />
-            <CallArgument value={value} />
-            <CodeFragment code={')'} />
-          </CodeHeading>
-        )}
-        resource={eager(() => new URL(value))}
-        actions={[
-          {
-            label: <CodeHeading code="[...result.searchParams.entries()]" />,
-            resource: (result) => eager(() => [...(result as URL).searchParams.entries()]),
-          },
-        ]}
-      />
-    </Stack>
+    <ObjectViewerPanel
+      id={id}
+      heading={(
+        <CodeHeading>
+          <CodeFragment code={'new URL('} />
+          <CallArgument value={value} />
+          <CodeFragment code={')'} />
+        </CodeHeading>
+      )}
+      fields={<ArgumentField id={`${id}/text`} label="text" multiline value={value} onChange={setValue} />}
+      resource={eager(() => new URL(value))}
+      actions={[
+        {
+          label: <CodeHeading code="[...result.searchParams.entries()]" />,
+          resource: (result) => eager(() => [...(result as URL).searchParams.entries()]),
+        },
+      ]}
+    />
   );
 };

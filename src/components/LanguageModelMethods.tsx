@@ -1,12 +1,12 @@
-import Stack from '@mui/material/Stack';
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeFragment, CodeHeading } from './CodeHeading';
-import { ActionButton, ControlRow } from './ControlButton';
+import { ActionButton } from './ControlButton';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { Panel } from './Panel';
 import { PanelControls } from './PanelControls';
+import { PanelGroup } from './PanelGroup';
 import { PanelResult } from './PanelResult';
 import { createOptionSelect } from './RequestOptionField';
 import { StatusAlert } from './StatusAlert';
@@ -34,7 +34,7 @@ export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiv
   const props = { id, receiver, input, withSignal: !!options?.signal };
 
   return (
-    <Stack gap={2} mt={2}>
+    <PanelGroup>
       {closed && (
         <StatusAlert>
           This instance has been destroyed. Call <code>create()</code> again for a new instance.
@@ -44,7 +44,7 @@ export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiv
         <ArgumentField label="input" multiline minRows={2} value={input} onChange={setInput} />
         <SignalField {...field('signal')} />
       </ArgumentFields>
-      <Stack key={JSON.stringify([input, props.withSignal])} gap={2}>
+      <PanelGroup key={JSON.stringify([input, props.withSignal])}>
         {receiver === 'translator' ? (
           <>
             <Operation {...props} method="translate" evaluate={(...args) => translator.translate(...args)} />
@@ -64,7 +64,7 @@ export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiv
             ? translator.measureInputUsage(...args)
             : detector.measureInputUsage(...args)}
         />
-      </Stack>
+      </PanelGroup>
       <ObjectViewerPanel
         id={id + '#inputQuota'}
         heading={receiver === 'translator'
@@ -81,7 +81,7 @@ export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiv
           return result;
         }, { label: 'destroy()' })}
       />
-    </Stack>
+    </PanelGroup>
   );
 };
 
@@ -125,7 +125,7 @@ const Operation: FC<OperationProps> = ({ id, receiver, method, input, withSignal
   );
 
   return (
-    <>
+    <PanelGroup compact>
       <Panel
         heading={(
           <CallHeading receiver={receiver} method={method}>
@@ -134,12 +134,13 @@ const Operation: FC<OperationProps> = ({ id, receiver, method, input, withSignal
           </CallHeading>
         )}
       >
-        <PanelControls state={state} onEvaluate={() => run(lazy(invoke))} label={method + '()'} />
+        <PanelControls state={state} onEvaluate={() => run(lazy(invoke))} label={method + '()'}>
+          {abortButton}
+        </PanelControls>
         <PanelResult id={id + '#' + method} name={stream ? 'stream' : undefined} state={state} viewerKey={viewerKey} />
-        {abortButton && <ControlRow>{abortButton}</ControlRow>}
       </Panel>
       {stream && <TranslationStream key={viewerKey} id={id} stream={stream} onReading={setReading} />}
-    </>
+    </PanelGroup>
   );
 };
 
@@ -207,7 +208,7 @@ const TranslationStream: FC<TranslationStreamProps> = ({ id, stream, onReading }
   }
 
   return (
-    <Stack gap={1}>
+    <PanelGroup compact>
       {reading && <StatusAlert>Reading the translation stream…</StatusAlert>}
       <ObjectViewerPanel
         id={id + '#chunks'}
@@ -236,6 +237,6 @@ try {
         heading={<CallHeading code={'chunks.join("")'} />}
         result={{ value: chunks.join('') }}
       />
-    </Stack>
+    </PanelGroup>
   );
 };

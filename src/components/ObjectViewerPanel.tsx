@@ -1,6 +1,6 @@
 import Stack from '@mui/material/Stack';
 import { ClientOnly } from '@tanstack/react-router';
-import { useMemo, useState, type FC } from 'react';
+import { useMemo, useState, type FC, type Key, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { PanelActions, type PanelActionsProps } from './ActionSection';
 import { ClearButton, RetryButton } from './ControlButton';
@@ -15,12 +15,15 @@ import type { ViewerProps } from '#/viewer/Viewer';
 
 type ContentProps = Omit<ViewerProps, 'object'> & {
   result?: PanelInput;
+  controls?: ReactNode;
   actions?: PanelActionsProps['actions'];
   onClear?: () => void;
 };
 
 export type ObjectViewerPanelProps = Omit<PanelProps, 'resource' | 'children'> & ContentProps & {
   resource?: Resource;
+  /** Reset the invocation and its subscriptions without remounting the argument fields. */
+  evaluationKey?: Key;
   /** Keep evaluation and subscriptions live, but mount the body only on first expansion. */
   deferContentUntilOpen?: boolean;
 };
@@ -37,13 +40,16 @@ const PanelContent: FC<PanelContentProps> = ({
   onEvaluate,
   label,
   onClear,
+  controls,
   actions,
   ...viewerProps
 }) => {
   const state = useMemo(() => getPanelState(result), [result]);
   return (
     <>
-      <PanelControls state={state} onEvaluate={onEvaluate} label={label} onClear={onClear} />
+      <PanelControls state={state} onEvaluate={onEvaluate} label={label} onClear={onClear}>
+        {controls}
+      </PanelControls>
       <PanelResult viewerKey={viewerKey} state={state} {...viewerProps} />
       {actions && <PanelActions key={viewerKey} state={state} actions={actions} />}
     </>
@@ -69,7 +75,10 @@ const ResourceContent: FC<ResourceContentProps> = ({ resource, deferred, ...prop
 export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   id,
   name,
+  fields,
+  controls,
   resource,
+  evaluationKey,
   result,
   actions,
   onClear,
@@ -83,16 +92,18 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
 }) => {
   const [opened, setOpened] = useState(false);
   const deferred = deferContentUntilOpen && !!panelProps.collapsible && !!panelProps.heading && !opened;
-  const content = { id, name, result, actions, onClear, defaultIsExpanded, filterKeys, getComment, useGetThisObject };
+  const content = { id, name, result, controls, actions, onClear, defaultIsExpanded, filterKeys, getComment, useGetThisObject };
   return (
     <Panel
       {...panelProps}
+      fields={deferred ? undefined : fields}
       onToggle={deferred ? (event) => {
         if (event.currentTarget.hasAttribute('open')) setOpened(true);
         onToggle?.(event);
       } : onToggle}
     >
       <ErrorBoundary
+        key={evaluationKey}
         fallbackRender={({ error, resetErrorBoundary }) => (
           <Stack gap={2} alignItems="start">
             {!resource && onClear

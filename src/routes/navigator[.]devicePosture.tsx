@@ -1,7 +1,7 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { WaitingForEventAlert } from '#/components/StatusAlert';
 import { useChangeEvent } from '#/components/useChangeEvent';
 
@@ -18,7 +18,7 @@ function RouteComponent() {
   const { resource, changeResource, listening } = useChangeEvent(getDevicePosture);
 
   return (
-    <Stack gap={4}>
+    <PanelGroup compact>
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="navigator.devicePosture" />}
@@ -35,6 +35,6 @@ function RouteComponent() {
           defaultIsExpanded={(_, path) => path.length === 0}
         />
       )}
-    </Stack>
+    </PanelGroup>
   );
 }

@@ -7,6 +7,7 @@ import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PanelResult } from '#/components/PanelResult';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { createOptionSelect, NumberOptionField } from '#/components/RequestOptionField';
@@ -30,7 +31,7 @@ function RouteComponent() {
   const { state, viewerKey, run } = useResourceEvaluation();
 
   return (
-    <Stack gap={3}>
+    <InspectorPage>
       <PermissionPanel id={pathname + '#permission'} name="idle-detection" />
       <ObjectViewerPanel
         id={pathname}
@@ -43,14 +44,16 @@ function RouteComponent() {
         heading={<CallHeading code="IdleDetector.requestPermission()" />}
         resource={requestPermission}
       />
-      <Panel heading={<CodeHeading code="const detector = new IdleDetector()" />}>
-        <PanelControls state={state} onEvaluate={() => run(construct)} label="new IdleDetector()" />
-        {state.status === 'error' && <PanelResult id={pathname + '#new'} state={state} />}
-      </Panel>
-      {state.status === 'success' && (
-        <DetectorInspector key={viewerKey} id={pathname} detector={state.value as IdleDetector} />
-      )}
-    </Stack>
+      <PanelGroup>
+        <Panel heading={<CodeHeading code="const detector = new IdleDetector()" />}>
+          <PanelControls state={state} onEvaluate={() => run(construct)} label="new IdleDetector()" />
+          {state.status === 'error' && <PanelResult id={pathname + '#new'} state={state} />}
+        </Panel>
+        {state.status === 'success' && (
+          <DetectorInspector key={viewerKey} id={pathname} detector={state.value as IdleDetector} />
+        )}
+      </PanelGroup>
+    </InspectorPage>
   );
 }
 
@@ -131,16 +134,18 @@ const DetectorInspector: FC<DetectorInspectorProps> = ({ id, detector }) => {
   const detection = 'detection' in activity ? activity.detection : undefined;
   const controller = detection?.controller;
   return (
-    <Stack gap={2}>
-      <Stack gap={1}>
-        <ArgumentFields>
-          <NumberOptionField {...field('threshold')} />
-          <SignalField {...field('signal')} />
-        </ArgumentFields>
+    <PanelGroup>
+      <PanelGroup compact>
         <ObjectViewerPanel
-          key={revision}
+          evaluationKey={revision}
           id={id + '#start'}
           heading={<StartHeading options={options} />}
+          fields={(
+            <ArgumentFields>
+              <NumberOptionField {...field('threshold')} />
+              <SignalField {...field('signal')} />
+            </ArgumentFields>
+          )}
           resource={{ autoEvaluate: false, evaluate: start, label: 'start()' }}
         />
         {(controller || activity.phase === 'aborted') && (
@@ -152,7 +157,7 @@ const DetectorInspector: FC<DetectorInspectorProps> = ({ id, detector }) => {
           />
         )}
         <DetectionStatus activity={activity} />
-      </Stack>
+      </PanelGroup>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
         <ObjectViewerPanel
@@ -187,7 +192,7 @@ const DetectorInspector: FC<DetectorInspectorProps> = ({ id, detector }) => {
         collapsible
         deferContentUntilOpen
       />
-    </Stack>
+    </PanelGroup>
   );
 };
 

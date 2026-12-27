@@ -1,9 +1,9 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { type FC } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { eager, listen } from '#/resource';
 
 type VideoInput = MediaDeviceInfo & {
@@ -14,7 +14,7 @@ const RouteComponent: FC = () => {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
+    <PanelGroup>
       <ObjectViewerPanel
         id={pathname}
         heading={<CallHeading code="navigator.mediaDevices.enumerateDevices()" />}
@@ -38,7 +38,7 @@ const RouteComponent: FC = () => {
           { subscribe: ({ reevaluate }) => listen(navigator.mediaDevices, reevaluate, 'devicechange') },
         )}
       />
-    </Stack>
+    </PanelGroup>
   );
 };
 

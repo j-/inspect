@@ -1,7 +1,7 @@
-import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { PermissionPanel } from '#/components/PermissionPanel';
 import { eager } from '#/resource';
 
@@ -13,12 +13,12 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <Stack gap={4}>
-      <PermissionPanel id={pathname + '#queryPermissionCamera'} name="camera" />
-
-      <PermissionPanel id={pathname + '#queryPermissionMicrophone'} name="microphone" />
-
-      <PermissionPanel id={pathname + '#queryPermissionDisplayCapture'} name="display-capture" />
+    <InspectorPage>
+      <PanelGroup compact>
+        <PermissionPanel id={pathname + '#queryPermissionCamera'} name="camera" />
+        <PermissionPanel id={pathname + '#queryPermissionMicrophone'} name="microphone" />
+        <PermissionPanel id={pathname + '#queryPermissionDisplayCapture'} name="display-capture" />
+      </PanelGroup>
 
       <ObjectViewerPanel
         id={pathname}
@@ -26,6 +26,6 @@ function RouteComponent() {
         name="navigator.mediaDevices"
         resource={eager(() => navigator.mediaDevices)}
       />
-    </Stack>
+    </InspectorPage>
   );
 }
