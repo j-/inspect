@@ -61,6 +61,7 @@ import { Route as URLRouteImport } from './routes/URL()'
 import { Route as TranslatorRouteImport } from './routes/Translator'
 import { Route as TemporalRouteImport } from './routes/Temporal'
 import { Route as NotificationDotrequestPermissionRouteImport } from './routes/Notification[.]requestPermission()'
+import { Route as MessageChannelRouteImport } from './routes/MessageChannel()'
 import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
 import { Route as LanguageDetectorRouteImport } from './routes/LanguageDetector'
 import { Route as IntlRouteImport } from './routes/Intl'
@@ -350,6 +351,11 @@ const NotificationDotrequestPermissionRoute =
     path: '/Notification.requestPermission()',
     getParentRoute: () => rootRouteImport,
   } as any)
+const MessageChannelRoute = MessageChannelRouteImport.update({
+  id: '/MessageChannel()',
+  path: '/MessageChannel()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MathDotrandomRoute = MathDotrandomRouteImport.update({
   id: '/Math.random()',
   path: '/Math.random()',
@@ -419,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
+  '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
@@ -484,6 +491,7 @@ export interface FileRoutesByTo {
   '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
+  '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
@@ -550,6 +558,7 @@ export interface FileRoutesById {
   '/Intl': typeof IntlRoute
   '/LanguageDetector': typeof LanguageDetectorRoute
   '/Math.random()': typeof MathDotrandomRoute
+  '/MessageChannel()': typeof MessageChannelRoute
   '/Notification.requestPermission()': typeof NotificationDotrequestPermissionRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
@@ -617,6 +626,7 @@ export interface FileRouteTypes {
     | '/Intl'
     | '/LanguageDetector'
     | '/Math.random()'
+    | '/MessageChannel()'
     | '/Notification.requestPermission()'
     | '/Temporal'
     | '/Translator'
@@ -682,6 +692,7 @@ export interface FileRouteTypes {
     | '/Intl'
     | '/LanguageDetector'
     | '/Math.random()'
+    | '/MessageChannel()'
     | '/Notification.requestPermission()'
     | '/Temporal'
     | '/Translator'
@@ -747,6 +758,7 @@ export interface FileRouteTypes {
     | '/Intl'
     | '/LanguageDetector'
     | '/Math.random()'
+    | '/MessageChannel()'
     | '/Notification.requestPermission()'
     | '/Temporal'
     | '/Translator'
@@ -813,6 +825,7 @@ export interface RootRouteChildren {
   IntlRoute: typeof IntlRoute
   LanguageDetectorRoute: typeof LanguageDetectorRoute
   MathDotrandomRoute: typeof MathDotrandomRoute
+  MessageChannelRoute: typeof MessageChannelRoute
   NotificationDotrequestPermissionRoute: typeof NotificationDotrequestPermissionRoute
   TemporalRoute: typeof TemporalRoute
   TranslatorRoute: typeof TranslatorRoute
@@ -1233,6 +1246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationDotrequestPermissionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/MessageChannel()': {
+      id: '/MessageChannel()'
+      path: '/MessageChannel()'
+      fullPath: '/MessageChannel()'
+      preLoaderRoute: typeof MessageChannelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/Math.random()': {
       id: '/Math.random()'
       path: '/Math.random()'
@@ -1326,6 +1346,7 @@ const rootRouteChildren: RootRouteChildren = {
   IntlRoute: IntlRoute,
   LanguageDetectorRoute: LanguageDetectorRoute,
   MathDotrandomRoute: MathDotrandomRoute,
+  MessageChannelRoute: MessageChannelRoute,
   NotificationDotrequestPermissionRoute: NotificationDotrequestPermissionRoute,
   TemporalRoute: TemporalRoute,
   TranslatorRoute: TranslatorRoute,

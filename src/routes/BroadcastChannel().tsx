@@ -1,13 +1,11 @@
-import Box from '@mui/material/Box';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useRef, useState, type FC } from 'react';
 import { AppLink } from '#/components/AppLink';
-import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
+import { ArgumentField } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
-import { JsonArgumentField, parseJson } from '#/components/JsonArgumentField';
+import { ChannelGrid, PostMessage, ReceivedEvent, type ReceivedMessage } from '#/components/MessageInspector';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
@@ -40,23 +38,17 @@ function RouteComponent() {
           Only other channels receive the message. You can also{' '}
           <AppLink to="/BroadcastChannel()" target="_blank" rel="noopener">open this route in another tab</AppLink>.
         </StatusAlert>
-        <Box sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-          gap: 2,
-        }}>
+        <ChannelGrid>
           {['channelA', 'channelB'].map((receiver) => (
             <ChannelInspector key={receiver} id={pathname + '#' + receiver} receiver={receiver} />
           ))}
-        </Box>
+        </ChannelGrid>
       </PanelGroup>
     </InspectorPage>
   );
 }
 
 type ChannelProps = { id: string; receiver: string };
-
-type ReceivedMessage = { event: MessageEvent; count: number };
 
 const ChannelInspector: FC<ChannelProps> = ({ id, receiver }) => {
   const [name, setName] = useState('inspect');
@@ -142,96 +134,3 @@ const ChannelInspector: FC<ChannelProps> = ({ id, receiver }) => {
     </Stack>
   );
 };
-
-type PostMessageProps = ChannelProps & { channel: BroadcastChannel };
-type Format = 'text' | 'json' | 'date' | 'function';
-
-const parseMessage = (format: Format, input: string) => {
-  switch (format) {
-    case 'text':
-      return { argument: <CallArgument value={input} />, value: () => input };
-    case 'json': {
-      const value = parseJson(input);
-      if (value === undefined) return undefined;
-      return { argument: <CallArgument value={value} />, value: () => value };
-    }
-    case 'date':
-      return { argument: <CodeFragment code="new Date()" />, value: () => new Date() };
-    case 'function':
-      return { argument: <CodeFragment code="() => {}" />, value: () => () => {} };
-  }
-};
-
-const PostMessage: FC<PostMessageProps> = ({ id, receiver, channel }) => {
-  const [format, setFormat] = useState<Format>('text');
-  const [text, setText] = useState('Hello from ' + receiver);
-  const [json, setJson] = useState('{"hello": "world"}');
-  const input = format === 'json' ? json : text;
-  const message = parseMessage(format, input);
-
-  return (
-    <ObjectViewerPanel
-      evaluationKey={format + '/' + input}
-      id={id + '/postMessage'}
-      heading={(
-        <CallHeading receiver={receiver} method="postMessage">
-          {message?.argument ?? '…'}
-        </CallHeading>
-      )}
-      fields={(
-        <ArgumentFields>
-          <ArgumentField
-            select
-            label="Format"
-            characters={10}
-            value={format}
-            onChange={(value) => setFormat(value as Format)}
-          >
-            <MenuItem value="text">Text</MenuItem>
-            <MenuItem value="json">JSON</MenuItem>
-            <MenuItem value="date"><code>new Date()</code></MenuItem>
-            <MenuItem value="function"><code>{'() => {}'}</code></MenuItem>
-          </ArgumentField>
-          {format === 'text' && (
-            <ArgumentField label="message" multiline maxRows={8} value={text} onChange={setText} />
-          )}
-          {format === 'json' && (
-            <JsonArgumentField label="message" valid={message !== undefined} value={json} onChange={setJson} />
-          )}
-        </ArgumentFields>
-      )}
-      resource={message && lazy(() => channel.postMessage(message.value()), { label: 'postMessage()' })}
-    />
-  );
-};
-
-type ReceivedEventProps = { id: string; received: ReceivedMessage; onClear: () => void };
-
-const ReceivedEvent: FC<ReceivedEventProps> = ({ id, received: { event, count }, onClear }) => (
-  <PanelGroup compact>
-    {event.type === 'message' ? (
-      <ObjectViewerPanel
-        id={id + '/data'}
-        heading={<CodeHeading code="event.data" />}
-        name="event.data"
-        result={{ value: event.data }}
-      />
-    ) : (
-      <StatusAlert severity="error">Received a <code>messageerror</code> event.</StatusAlert>
-    )}
-    <ObjectViewerPanel
-      id={id + '/event'}
-      heading={(
-        <CodeHeading>
-          {event.type === 'message' ? <CodeFragment code="onMessage(event)" /> : <CodeFragment code="onMessageError(event)" />}
-          <span className="comment"> {'// event #'}{count}</span>
-        </CodeHeading>
-      )}
-      name="event"
-      collapsible
-      deferContentUntilOpen
-      result={{ value: event }}
-      onClear={onClear}
-    />
-  </PanelGroup>
-);
