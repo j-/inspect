@@ -33,6 +33,7 @@ import { Route as NavigatorDotuserActivationRouteImport } from './routes/navigat
 import { Route as NavigatorDotusbRouteImport } from './routes/navigator[.]usb'
 import { Route as NavigatorDotstorageRouteImport } from './routes/navigator[.]storage'
 import { Route as NavigatorDotshareRouteImport } from './routes/navigator[.]share()'
+import { Route as NavigatorDotregisterProtocolHandlerRouteImport } from './routes/navigator[.]registerProtocolHandler()'
 import { Route as NavigatorDotpreferencesRouteImport } from './routes/navigator[.]preferences'
 import { Route as NavigatorDotpermissionsRouteImport } from './routes/navigator[.]permissions'
 import { Route as NavigatorDotonLineRouteImport } from './routes/navigator[.]onLine'
@@ -216,6 +217,12 @@ const NavigatorDotshareRoute = NavigatorDotshareRouteImport.update({
   path: '/navigator.share()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NavigatorDotregisterProtocolHandlerRoute =
+  NavigatorDotregisterProtocolHandlerRouteImport.update({
+    id: '/navigator.registerProtocolHandler()',
+    path: '/navigator.registerProtocolHandler()',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const NavigatorDotpreferencesRoute = NavigatorDotpreferencesRouteImport.update({
   id: '/navigator.preferences',
   path: '/navigator.preferences',
@@ -559,6 +566,7 @@ export interface FileRoutesByFullPath {
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.preferences': typeof NavigatorDotpreferencesRoute
+  '/navigator.registerProtocolHandler()': typeof NavigatorDotregisterProtocolHandlerRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
@@ -640,6 +648,7 @@ export interface FileRoutesByTo {
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.preferences': typeof NavigatorDotpreferencesRoute
+  '/navigator.registerProtocolHandler()': typeof NavigatorDotregisterProtocolHandlerRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
@@ -722,6 +731,7 @@ export interface FileRoutesById {
   '/navigator.onLine': typeof NavigatorDotonLineRoute
   '/navigator.permissions': typeof NavigatorDotpermissionsRoute
   '/navigator.preferences': typeof NavigatorDotpreferencesRoute
+  '/navigator.registerProtocolHandler()': typeof NavigatorDotregisterProtocolHandlerRoute
   '/navigator.share()': typeof NavigatorDotshareRoute
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
@@ -805,6 +815,7 @@ export interface FileRouteTypes {
     | '/navigator.onLine'
     | '/navigator.permissions'
     | '/navigator.preferences'
+    | '/navigator.registerProtocolHandler()'
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.usb'
@@ -886,6 +897,7 @@ export interface FileRouteTypes {
     | '/navigator.onLine'
     | '/navigator.permissions'
     | '/navigator.preferences'
+    | '/navigator.registerProtocolHandler()'
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.usb'
@@ -967,6 +979,7 @@ export interface FileRouteTypes {
     | '/navigator.onLine'
     | '/navigator.permissions'
     | '/navigator.preferences'
+    | '/navigator.registerProtocolHandler()'
     | '/navigator.share()'
     | '/navigator.storage'
     | '/navigator.usb'
@@ -1049,6 +1062,7 @@ export interface RootRouteChildren {
   NavigatorDotonLineRoute: typeof NavigatorDotonLineRoute
   NavigatorDotpermissionsRoute: typeof NavigatorDotpermissionsRoute
   NavigatorDotpreferencesRoute: typeof NavigatorDotpreferencesRoute
+  NavigatorDotregisterProtocolHandlerRoute: typeof NavigatorDotregisterProtocolHandlerRoute
   NavigatorDotshareRoute: typeof NavigatorDotshareRoute
   NavigatorDotstorageRoute: typeof NavigatorDotstorageRoute
   NavigatorDotusbRoute: typeof NavigatorDotusbRoute
@@ -1243,6 +1257,13 @@ declare module '@tanstack/react-router' {
       path: '/navigator.share()'
       fullPath: '/navigator.share()'
       preLoaderRoute: typeof NavigatorDotshareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navigator.registerProtocolHandler()': {
+      id: '/navigator.registerProtocolHandler()'
+      path: '/navigator.registerProtocolHandler()'
+      fullPath: '/navigator.registerProtocolHandler()'
+      preLoaderRoute: typeof NavigatorDotregisterProtocolHandlerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.preferences': {
@@ -1694,6 +1715,8 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotonLineRoute: NavigatorDotonLineRoute,
   NavigatorDotpermissionsRoute: NavigatorDotpermissionsRoute,
   NavigatorDotpreferencesRoute: NavigatorDotpreferencesRoute,
+  NavigatorDotregisterProtocolHandlerRoute:
+    NavigatorDotregisterProtocolHandlerRoute,
   NavigatorDotshareRoute: NavigatorDotshareRoute,
   NavigatorDotstorageRoute: NavigatorDotstorageRoute,
   NavigatorDotusbRoute: NavigatorDotusbRoute,
