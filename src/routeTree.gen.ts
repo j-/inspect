@@ -70,6 +70,7 @@ import { Route as PressureObserverRouteImport } from './routes/PressureObserver(
 import { Route as PaymentRequestRouteImport } from './routes/PaymentRequest()'
 import { Route as PasswordCredentialRouteImport } from './routes/PasswordCredential()'
 import { Route as OriginRouteImport } from './routes/Origin()'
+import { Route as OTPCredentialRouteImport } from './routes/OTPCredential'
 import { Route as NotificationRouteImport } from './routes/Notification()'
 import { Route as MessageChannelRouteImport } from './routes/MessageChannel()'
 import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
@@ -409,6 +410,11 @@ const OriginRoute = OriginRouteImport.update({
   path: '/Origin()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OTPCredentialRoute = OTPCredentialRouteImport.update({
+  id: '/OTPCredential',
+  path: '/OTPCredential',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotificationRoute = NotificationRouteImport.update({
   id: '/Notification()',
   path: '/Notification()',
@@ -515,6 +521,7 @@ export interface FileRoutesByFullPath {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
+  '/OTPCredential': typeof OTPCredentialRoute
   '/Origin()': typeof OriginRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PaymentRequest()': typeof PaymentRequestRoute
@@ -595,6 +602,7 @@ export interface FileRoutesByTo {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
+  '/OTPCredential': typeof OTPCredentialRoute
   '/Origin()': typeof OriginRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PaymentRequest()': typeof PaymentRequestRoute
@@ -676,6 +684,7 @@ export interface FileRoutesById {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
+  '/OTPCredential': typeof OTPCredentialRoute
   '/Origin()': typeof OriginRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PaymentRequest()': typeof PaymentRequestRoute
@@ -758,6 +767,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
+    | '/OTPCredential'
     | '/Origin()'
     | '/PasswordCredential()'
     | '/PaymentRequest()'
@@ -838,6 +848,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
+    | '/OTPCredential'
     | '/Origin()'
     | '/PasswordCredential()'
     | '/PaymentRequest()'
@@ -918,6 +929,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
+    | '/OTPCredential'
     | '/Origin()'
     | '/PasswordCredential()'
     | '/PaymentRequest()'
@@ -999,6 +1011,7 @@ export interface RootRouteChildren {
   MathDotrandomRoute: typeof MathDotrandomRoute
   MessageChannelRoute: typeof MessageChannelRoute
   NotificationRoute: typeof NotificationRoute
+  OTPCredentialRoute: typeof OTPCredentialRoute
   OriginRoute: typeof OriginRoute
   PasswordCredentialRoute: typeof PasswordCredentialRoute
   PaymentRequestRoute: typeof PaymentRequestRoute
@@ -1491,6 +1504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OriginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/OTPCredential': {
+      id: '/OTPCredential'
+      path: '/OTPCredential'
+      fullPath: '/OTPCredential'
+      preLoaderRoute: typeof OTPCredentialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/Notification()': {
       id: '/Notification()'
       path: '/Notification()'
@@ -1632,6 +1652,7 @@ const rootRouteChildren: RootRouteChildren = {
   MathDotrandomRoute: MathDotrandomRoute,
   MessageChannelRoute: MessageChannelRoute,
   NotificationRoute: NotificationRoute,
+  OTPCredentialRoute: OTPCredentialRoute,
   OriginRoute: OriginRoute,
   PasswordCredentialRoute: PasswordCredentialRoute,
   PaymentRequestRoute: PaymentRequestRoute,
