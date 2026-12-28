@@ -5,8 +5,8 @@ type RequestOptionsState<T> = {
   revision: number;
 };
 
-export const useRequestOptions = <T extends object>(id: string, onChange?: () => void) => {
-  const [{ options, revision }, setState] = useState<RequestOptionsState<T>>({ options: {}, revision: 0 });
+export const useRequestOptions = <T extends object>(id: string, onChange?: () => void, initial: Partial<T> = {}) => {
+  const [{ options, revision }, setState] = useState<RequestOptionsState<T>>({ options: initial, revision: 0 });
 
   const field = <K extends keyof T & string>(name: K) => ({
     id: `${id}/${name}`,
