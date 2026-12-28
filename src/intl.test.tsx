@@ -34,8 +34,10 @@ const headings = () => Array.from(document.querySelectorAll('h6'), (element) => 
 
 it('starts with omitted arguments and shows exactly which date options are passed', async () => {
   const { container } = await setup();
+  await select('API', 'Intl.DateTimeFormat');
   expect(headings()[0]).toBe('const formatter = new Intl.DateTimeFormat()');
-  expect(container.textContent).toContain(new Intl.DateTimeFormat().format(new Date('2025-01-23T14:30:00Z')));
+  const date = screen.getByLabelText<HTMLInputElement>('date').value;
+  expect(container.textContent).toContain(new Intl.DateTimeFormat().format(new Date(date)));
   const locales = screen.getByLabelText<HTMLInputElement>('locales');
   expect(Array.from(locales.list!.options, (item) => item.value)).toContain(navigator.language);
   const zones = screen.getByLabelText<HTMLInputElement>('timeZone');
@@ -133,6 +135,7 @@ it('passes JSON list elements through to the browser and recovers after edits', 
 
 it('keeps numeric and boolean options typed and honors an explicit locale matcher', async () => {
   const { container } = await setup();
+  await select('API', 'Intl.DateTimeFormat');
   const supported = vi.spyOn(Intl.DateTimeFormat, 'supportedLocalesOf');
   await edit('locales', 'de-DE');
   await select('hour12', 'false');
