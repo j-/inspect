@@ -22,6 +22,9 @@ const setup = async () => {
   const show = vi.fn<PaymentRequest['show']>();
   const abort = vi.fn(async () => {});
   vi.stubGlobal('PaymentRequest', class extends EventTarget {
+    static async getSecurePaymentConfirmationCapabilities() { return { browserBoundKeyHardware: true }; }
+    static async securePaymentConfirmationAvailability() { return 'available'; }
+
     constructor(...args: unknown[]) {
       super();
       construct(...args);
@@ -43,6 +46,28 @@ const select = (name: string, option: string) => {
   fireEvent.mouseDown(screen.getByRole('combobox', { name }));
   fireEvent.click(screen.getByRole('option', { name: option }));
 };
+
+it('queries Secure Payment Confirmation before constructing a payment request', async () => {
+  const { container, show } = await setup();
+  expect(screen.getAllByRole('heading').slice(0, 3).map((heading) => heading.textContent)).toEqual([
+    'window.PaymentRequest',
+    'PaymentRequest.getSecurePaymentConfirmationCapabilities()',
+    'PaymentRequest.securePaymentConfirmationAvailability()',
+  ]);
+  expect(container.textContent).toContain('browserBoundKeyHardware: true');
+  expect(container.textContent).toContain('Promise(fulfilled): "available"');
+  expect(show).not.toHaveBeenCalled();
+});
+
+it('shows a missing capability method independently of an availability rejection', async () => {
+  vi.stubGlobal('PaymentRequest', class {
+    static async securePaymentConfirmationAvailability() { throw new Error('query rejected'); }
+  });
+  const { container } = await act(async () => render(<Inspector />));
+  expect(screen.getByRole('alert').textContent).toContain('PaymentRequest.getSecurePaymentConfirmationCapabilities is not a function');
+  expect(container.textContent).toContain('Promise(rejected): Error');
+  expect(container.textContent).toContain('message: "query rejected"');
+});
 
 it('omits unset options, preserves false, and creates a fresh request only on demand', async () => {
   const { construct, canMakePayment, show, container } = await setup();

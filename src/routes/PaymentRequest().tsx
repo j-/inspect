@@ -22,7 +22,15 @@ export const Route = createFileRoute('/PaymentRequest()')({
   staticData: { searchAliases: ['PaymentResponse'] },
 });
 
+// Static methods missing from lib.dom.d.ts. https://w3c.github.io/secure-payment-confirmation/
+declare const PaymentRequest: typeof window.PaymentRequest & {
+  getSecurePaymentConfirmationCapabilities(): Promise<Record<string, boolean>>;
+  securePaymentConfirmationAvailability(): Promise<string>;
+};
+
 const paymentRequest = eager(() => window.PaymentRequest);
+const capabilities = eager(() => PaymentRequest.getSecurePaymentConfirmationCapabilities());
+const availability = eager(() => PaymentRequest.securePaymentConfirmationAvailability());
 const ShippingType = createOptionSelect(['shipping', 'delivery', 'pickup'] as const);
 const CompleteResult = createOptionSelect(['unknown', 'success', 'fail'] as const);
 
@@ -76,12 +84,24 @@ function RouteComponent() {
 
   return (
     <InspectorPage>
-      <ObjectViewerPanel
-        id={pathname}
-        name="window.PaymentRequest"
-        heading={<CodeHeading code="window.PaymentRequest" />}
-        resource={paymentRequest}
-      />
+      <PanelGroup>
+        <ObjectViewerPanel
+          id={pathname}
+          name="window.PaymentRequest"
+          heading={<CodeHeading code="window.PaymentRequest" />}
+          resource={paymentRequest}
+        />
+        <ObjectViewerPanel
+          id={pathname + '#getSecurePaymentConfirmationCapabilities'}
+          heading={<CallHeading code="PaymentRequest.getSecurePaymentConfirmationCapabilities()" />}
+          resource={capabilities}
+        />
+        <ObjectViewerPanel
+          id={pathname + '#securePaymentConfirmationAvailability'}
+          heading={<CallHeading code="PaymentRequest.securePaymentConfirmationAvailability()" />}
+          resource={availability}
+        />
+      </PanelGroup>
       <PanelGroup>
         <StatusAlert>
           Use test data only. <code>example-pay</code> is a placeholder. Choose Google Pay (TEST) or enter a test method
