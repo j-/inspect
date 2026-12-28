@@ -5,18 +5,23 @@ import { afterEach, expect, it, vi } from 'vitest';
 import AppSidebar from './AppSidebar';
 
 vi.mock('@tanstack/react-router', () => ({
-  useRouter: () => ({ routesById: { home: { fullPath: '/' } } }),
+  useRouter: () => ({
+    routesById: {
+      home: { fullPath: '/' },
+      peer: { fullPath: '/RTCPeerConnection()', options: { staticData: { searchAliases: ['WebRTC', 'RTCDataChannel'] } } },
+    },
+  }),
   useMatchRoute: () => () => false,
 }));
 vi.mock('./AppLink', () => ({ AppLink: 'a' }));
 
-const sidebar = (onClose: VoidFunction, open = true) => (
+const sidebar = (onClose: VoidFunction, open = true, query = '') => (
   <AppSidebar
     desktopWidth={384}
     mobileId="navigation"
     isDesktop={false}
     open={open}
-    query=""
+    query={query}
     onQueryChange={vi.fn()}
     onClose={onClose}
   />
@@ -27,6 +32,15 @@ const escape = () => fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Es
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+it('matches API aliases and constructor names without duplicating links', () => {
+  const { rerender } = render(sidebar(vi.fn(), true, 'web rtc'));
+  for (const query of ['web rtc', 'rtcdatachannel', 'peer', 'rtc']) {
+    rerender(sidebar(vi.fn(), true, query));
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByRole('listitem').textContent).toBe('/RTCPeerConnection()');
+  }
 });
 
 it('keeps manual dismissal and MUI Escape handling available without CloseWatcher', () => {

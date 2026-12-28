@@ -14,6 +14,12 @@ import { AppLink } from './AppLink';
 import { CodeFragment, syntaxColors } from './CodeHeading';
 import { compactFontStretch } from '#/theme';
 
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    searchAliases?: string[];
+  }
+}
+
 type MenuConnectedProps = {
   query: string;
   onQueryChange: (query: string) => void;
@@ -44,22 +50,27 @@ export const MenuConnected: FC<MenuConnectedProps> = ({ query, onQueryChange, on
   const { routesById } = useRouter();
   const matchRoute = useMatchRoute();
 
-  const allPaths = useMemo(() => {
-    const allRoutes = Object.values(routesById);
-    return [...new Set(allRoutes.map((route) => route.fullPath))];
+  const searchIndex = useMemo(() => {
+    const index = new Map<string, string[]>();
+    for (const { fullPath, options } of Object.values(routesById)) {
+      const names = index.get(fullPath) ?? [normalize(fullPath)];
+      names.push(...(options?.staticData?.searchAliases ?? []).map(normalize));
+      index.set(fullPath, names);
+    }
+    return index;
   }, [routesById]);
 
   const shownPaths = useMemo(() => {
     const terms = query.split(/\s+/).map(normalize).filter(Boolean);
-    if (terms.length === 0) return allPaths;
+    if (terms.length === 0) return [...searchIndex.keys()];
 
     const normalizedQuery = terms.join('');
-    return allPaths
-      .map((path) => ({ path, rank: matchRank(normalize(path), normalizedQuery, terms) }))
+    return [...searchIndex]
+      .map(([path, names]) => ({ path, rank: Math.min(...names.map((name) => matchRank(name, normalizedQuery, terms))) }))
       .filter(({ rank }) => Number.isFinite(rank))
       .sort((a, b) => a.rank - b.rank)
       .map(({ path }) => path);
-  }, [allPaths, query]);
+  }, [searchIndex, query]);
 
   return (
     <Box component="nav" aria-label="Inspector routes">

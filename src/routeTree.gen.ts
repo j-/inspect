@@ -63,7 +63,9 @@ import { Route as URLRouteImport } from './routes/URL()'
 import { Route as TranslatorRouteImport } from './routes/Translator'
 import { Route as TemporalRouteImport } from './routes/Temporal'
 import { Route as SanitizerRouteImport } from './routes/Sanitizer()'
+import { Route as RTCPeerConnectionRouteImport } from './routes/RTCPeerConnection()'
 import { Route as PressureObserverRouteImport } from './routes/PressureObserver()'
+import { Route as PaymentRequestRouteImport } from './routes/PaymentRequest()'
 import { Route as PasswordCredentialRouteImport } from './routes/PasswordCredential()'
 import { Route as NotificationRouteImport } from './routes/Notification()'
 import { Route as MessageChannelRouteImport } from './routes/MessageChannel()'
@@ -369,9 +371,19 @@ const SanitizerRoute = SanitizerRouteImport.update({
   path: '/Sanitizer()',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RTCPeerConnectionRoute = RTCPeerConnectionRouteImport.update({
+  id: '/RTCPeerConnection()',
+  path: '/RTCPeerConnection()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PressureObserverRoute = PressureObserverRouteImport.update({
   id: '/PressureObserver()',
   path: '/PressureObserver()',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentRequestRoute = PaymentRequestRouteImport.update({
+  id: '/PaymentRequest()',
+  path: '/PaymentRequest()',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PasswordCredentialRoute = PasswordCredentialRouteImport.update({
@@ -486,7 +498,9 @@ export interface FileRoutesByFullPath {
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
+  '/PaymentRequest()': typeof PaymentRequestRoute
   '/PressureObserver()': typeof PressureObserverRoute
+  '/RTCPeerConnection()': typeof RTCPeerConnectionRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
@@ -561,7 +575,9 @@ export interface FileRoutesByTo {
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
+  '/PaymentRequest()': typeof PaymentRequestRoute
   '/PressureObserver()': typeof PressureObserverRoute
+  '/RTCPeerConnection()': typeof RTCPeerConnectionRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
@@ -637,7 +653,9 @@ export interface FileRoutesById {
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
+  '/PaymentRequest()': typeof PaymentRequestRoute
   '/PressureObserver()': typeof PressureObserverRoute
+  '/RTCPeerConnection()': typeof RTCPeerConnectionRoute
   '/Sanitizer()': typeof SanitizerRoute
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
@@ -714,7 +732,9 @@ export interface FileRouteTypes {
     | '/MessageChannel()'
     | '/Notification()'
     | '/PasswordCredential()'
+    | '/PaymentRequest()'
     | '/PressureObserver()'
+    | '/RTCPeerConnection()'
     | '/Sanitizer()'
     | '/Temporal'
     | '/Translator'
@@ -789,7 +809,9 @@ export interface FileRouteTypes {
     | '/MessageChannel()'
     | '/Notification()'
     | '/PasswordCredential()'
+    | '/PaymentRequest()'
     | '/PressureObserver()'
+    | '/RTCPeerConnection()'
     | '/Sanitizer()'
     | '/Temporal'
     | '/Translator'
@@ -864,7 +886,9 @@ export interface FileRouteTypes {
     | '/MessageChannel()'
     | '/Notification()'
     | '/PasswordCredential()'
+    | '/PaymentRequest()'
     | '/PressureObserver()'
+    | '/RTCPeerConnection()'
     | '/Sanitizer()'
     | '/Temporal'
     | '/Translator'
@@ -940,7 +964,9 @@ export interface RootRouteChildren {
   MessageChannelRoute: typeof MessageChannelRoute
   NotificationRoute: typeof NotificationRoute
   PasswordCredentialRoute: typeof PasswordCredentialRoute
+  PaymentRequestRoute: typeof PaymentRequestRoute
   PressureObserverRoute: typeof PressureObserverRoute
+  RTCPeerConnectionRoute: typeof RTCPeerConnectionRoute
   SanitizerRoute: typeof SanitizerRoute
   TemporalRoute: typeof TemporalRoute
   TranslatorRoute: typeof TranslatorRoute
@@ -1377,11 +1403,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SanitizerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/RTCPeerConnection()': {
+      id: '/RTCPeerConnection()'
+      path: '/RTCPeerConnection()'
+      fullPath: '/RTCPeerConnection()'
+      preLoaderRoute: typeof RTCPeerConnectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/PressureObserver()': {
       id: '/PressureObserver()'
       path: '/PressureObserver()'
       fullPath: '/PressureObserver()'
       preLoaderRoute: typeof PressureObserverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/PaymentRequest()': {
+      id: '/PaymentRequest()'
+      path: '/PaymentRequest()'
+      fullPath: '/PaymentRequest()'
+      preLoaderRoute: typeof PaymentRequestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/PasswordCredential()': {
@@ -1533,7 +1573,9 @@ const rootRouteChildren: RootRouteChildren = {
   MessageChannelRoute: MessageChannelRoute,
   NotificationRoute: NotificationRoute,
   PasswordCredentialRoute: PasswordCredentialRoute,
+  PaymentRequestRoute: PaymentRequestRoute,
   PressureObserverRoute: PressureObserverRoute,
+  RTCPeerConnectionRoute: RTCPeerConnectionRoute,
   SanitizerRoute: SanitizerRoute,
   TemporalRoute: TemporalRoute,
   TranslatorRoute: TranslatorRoute,
