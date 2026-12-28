@@ -54,6 +54,7 @@ import { Route as NavigatorDotclipboardRouteImport } from './routes/navigator[.]
 import { Route as NavigatorDotbluetoothRouteImport } from './routes/navigator[.]bluetooth'
 import { Route as NavigatorRouteImport } from './routes/navigator'
 import { Route as NavigationRouteImport } from './routes/navigation'
+import { Route as FullscreenRouteImport } from './routes/fullscreen'
 import { Route as DocumentDotpermissionsPolicyRouteImport } from './routes/document[.]permissionsPolicy'
 import { Route as DocumentDotfeaturePolicyRouteImport } from './routes/document[.]featurePolicy'
 import { Route as DocumentRouteImport } from './routes/document'
@@ -325,6 +326,11 @@ const NavigationRoute = NavigationRouteImport.update({
   path: '/navigation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FullscreenRoute = FullscreenRouteImport.update({
+  id: '/fullscreen',
+  path: '/fullscreen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocumentDotpermissionsPolicyRoute =
   DocumentDotpermissionsPolicyRouteImport.update({
     id: '/document.permissionsPolicy',
@@ -517,6 +523,7 @@ export interface FileRoutesByFullPath {
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
   '/document.permissionsPolicy': typeof DocumentDotpermissionsPolicyRoute
+  '/fullscreen': typeof FullscreenRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -595,6 +602,7 @@ export interface FileRoutesByTo {
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
   '/document.permissionsPolicy': typeof DocumentDotpermissionsPolicyRoute
+  '/fullscreen': typeof FullscreenRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -674,6 +682,7 @@ export interface FileRoutesById {
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
   '/document.permissionsPolicy': typeof DocumentDotpermissionsPolicyRoute
+  '/fullscreen': typeof FullscreenRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -754,6 +763,7 @@ export interface FileRouteTypes {
     | '/document'
     | '/document.featurePolicy'
     | '/document.permissionsPolicy'
+    | '/fullscreen'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -832,6 +842,7 @@ export interface FileRouteTypes {
     | '/document'
     | '/document.featurePolicy'
     | '/document.permissionsPolicy'
+    | '/fullscreen'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -910,6 +921,7 @@ export interface FileRouteTypes {
     | '/document'
     | '/document.featurePolicy'
     | '/document.permissionsPolicy'
+    | '/fullscreen'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -989,6 +1001,7 @@ export interface RootRouteChildren {
   DocumentRoute: typeof DocumentRoute
   DocumentDotfeaturePolicyRoute: typeof DocumentDotfeaturePolicyRoute
   DocumentDotpermissionsPolicyRoute: typeof DocumentDotpermissionsPolicyRoute
+  FullscreenRoute: typeof FullscreenRoute
   NavigationRoute: typeof NavigationRoute
   NavigatorRoute: typeof NavigatorRoute
   NavigatorDotbluetoothRoute: typeof NavigatorDotbluetoothRoute
@@ -1353,6 +1366,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NavigationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fullscreen': {
+      id: '/fullscreen'
+      path: '/fullscreen'
+      fullPath: '/fullscreen'
+      preLoaderRoute: typeof FullscreenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/document.permissionsPolicy': {
       id: '/document.permissionsPolicy'
       path: '/document.permissionsPolicy'
@@ -1606,6 +1626,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocumentRoute: DocumentRoute,
   DocumentDotfeaturePolicyRoute: DocumentDotfeaturePolicyRoute,
   DocumentDotpermissionsPolicyRoute: DocumentDotpermissionsPolicyRoute,
+  FullscreenRoute: FullscreenRoute,
   NavigationRoute: NavigationRoute,
   NavigatorRoute: NavigatorRoute,
   NavigatorDotbluetoothRoute: NavigatorDotbluetoothRoute,
