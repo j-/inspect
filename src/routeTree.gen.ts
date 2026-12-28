@@ -57,6 +57,7 @@ import { Route as DocumentDotpermissionsPolicyRouteImport } from './routes/docum
 import { Route as DocumentDotfeaturePolicyRouteImport } from './routes/document[.]featurePolicy'
 import { Route as DocumentRouteImport } from './routes/document'
 import { Route as DnsDotjsonRouteImport } from './routes/dns[.]json'
+import { Route as URLPatternRouteImport } from './routes/URLPattern()'
 import { Route as URLRouteImport } from './routes/URL()'
 import { Route as TranslatorRouteImport } from './routes/Translator'
 import { Route as TemporalRouteImport } from './routes/Temporal'
@@ -337,6 +338,11 @@ const DnsDotjsonRoute = DnsDotjsonRouteImport.update({
   path: '/dns.json',
   getParentRoute: () => rootRouteImport,
 } as any)
+const URLPatternRoute = URLPatternRouteImport.update({
+  id: '/URLPattern()',
+  path: '/URLPattern()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const URLRoute = URLRouteImport.update({
   id: '/URL()',
   path: '/URL()',
@@ -479,6 +485,7 @@ export interface FileRoutesByFullPath {
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
+  '/URLPattern()': typeof URLPatternRoute
   '/dns.json': typeof DnsDotjsonRoute
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
@@ -552,6 +559,7 @@ export interface FileRoutesByTo {
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
+  '/URLPattern()': typeof URLPatternRoute
   '/dns.json': typeof DnsDotjsonRoute
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
@@ -626,6 +634,7 @@ export interface FileRoutesById {
   '/Temporal': typeof TemporalRoute
   '/Translator': typeof TranslatorRoute
   '/URL()': typeof URLRoute
+  '/URLPattern()': typeof URLPatternRoute
   '/dns.json': typeof DnsDotjsonRoute
   '/document': typeof DocumentRoute
   '/document.featurePolicy': typeof DocumentDotfeaturePolicyRoute
@@ -701,6 +710,7 @@ export interface FileRouteTypes {
     | '/Temporal'
     | '/Translator'
     | '/URL()'
+    | '/URLPattern()'
     | '/dns.json'
     | '/document'
     | '/document.featurePolicy'
@@ -774,6 +784,7 @@ export interface FileRouteTypes {
     | '/Temporal'
     | '/Translator'
     | '/URL()'
+    | '/URLPattern()'
     | '/dns.json'
     | '/document'
     | '/document.featurePolicy'
@@ -847,6 +858,7 @@ export interface FileRouteTypes {
     | '/Temporal'
     | '/Translator'
     | '/URL()'
+    | '/URLPattern()'
     | '/dns.json'
     | '/document'
     | '/document.featurePolicy'
@@ -921,6 +933,7 @@ export interface RootRouteChildren {
   TemporalRoute: typeof TemporalRoute
   TranslatorRoute: typeof TranslatorRoute
   URLRoute: typeof URLRoute
+  URLPatternRoute: typeof URLPatternRoute
   DnsDotjsonRoute: typeof DnsDotjsonRoute
   DocumentRoute: typeof DocumentRoute
   DocumentDotfeaturePolicyRoute: typeof DocumentDotfeaturePolicyRoute
@@ -1309,6 +1322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DnsDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/URLPattern()': {
+      id: '/URLPattern()'
+      path: '/URLPattern()'
+      fullPath: '/URLPattern()'
+      preLoaderRoute: typeof URLPatternRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/URL()': {
       id: '/URL()'
       path: '/URL()'
@@ -1498,6 +1518,7 @@ const rootRouteChildren: RootRouteChildren = {
   TemporalRoute: TemporalRoute,
   TranslatorRoute: TranslatorRoute,
   URLRoute: URLRoute,
+  URLPatternRoute: URLPatternRoute,
   DnsDotjsonRoute: DnsDotjsonRoute,
   DocumentRoute: DocumentRoute,
   DocumentDotfeaturePolicyRoute: DocumentDotfeaturePolicyRoute,
