@@ -1,1 +1,0 @@
-import{j as r,r as n}from"./react-runtime-DoOa9iL8.js";import{ac as e}from"./main-DQu3TDcj.js";import{L as a}from"./Link-C9Zh5hkf.js";const p=n.forwardRef((o,t)=>r.jsx(a,{ref:t,...o})),s=e(p),i=o=>r.jsx(s,{preload:"intent",...o});export{i as A};
