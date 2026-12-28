@@ -70,7 +70,7 @@ import { Route as PressureObserverRouteImport } from './routes/PressureObserver(
 import { Route as PaymentRequestRouteImport } from './routes/PaymentRequest()'
 import { Route as PasswordCredentialRouteImport } from './routes/PasswordCredential()'
 import { Route as OriginRouteImport } from './routes/Origin()'
-import { Route as OTPCredentialRouteImport } from './routes/OTPCredential'
+import { Route as OTPCredentialRouteImport } from './routes/OTPCredential()'
 import { Route as NotificationRouteImport } from './routes/Notification()'
 import { Route as MessageChannelRouteImport } from './routes/MessageChannel()'
 import { Route as MathDotrandomRouteImport } from './routes/Math[.]random()'
@@ -411,8 +411,8 @@ const OriginRoute = OriginRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const OTPCredentialRoute = OTPCredentialRouteImport.update({
-  id: '/OTPCredential',
-  path: '/OTPCredential',
+  id: '/OTPCredential()',
+  path: '/OTPCredential()',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationRoute = NotificationRouteImport.update({
@@ -521,7 +521,7 @@ export interface FileRoutesByFullPath {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
-  '/OTPCredential': typeof OTPCredentialRoute
+  '/OTPCredential()': typeof OTPCredentialRoute
   '/Origin()': typeof OriginRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PaymentRequest()': typeof PaymentRequestRoute
@@ -602,7 +602,7 @@ export interface FileRoutesByTo {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
-  '/OTPCredential': typeof OTPCredentialRoute
+  '/OTPCredential()': typeof OTPCredentialRoute
   '/Origin()': typeof OriginRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PaymentRequest()': typeof PaymentRequestRoute
@@ -684,7 +684,7 @@ export interface FileRoutesById {
   '/Math.random()': typeof MathDotrandomRoute
   '/MessageChannel()': typeof MessageChannelRoute
   '/Notification()': typeof NotificationRoute
-  '/OTPCredential': typeof OTPCredentialRoute
+  '/OTPCredential()': typeof OTPCredentialRoute
   '/Origin()': typeof OriginRoute
   '/PasswordCredential()': typeof PasswordCredentialRoute
   '/PaymentRequest()': typeof PaymentRequestRoute
@@ -767,7 +767,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
-    | '/OTPCredential'
+    | '/OTPCredential()'
     | '/Origin()'
     | '/PasswordCredential()'
     | '/PaymentRequest()'
@@ -848,7 +848,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
-    | '/OTPCredential'
+    | '/OTPCredential()'
     | '/Origin()'
     | '/PasswordCredential()'
     | '/PaymentRequest()'
@@ -929,7 +929,7 @@ export interface FileRouteTypes {
     | '/Math.random()'
     | '/MessageChannel()'
     | '/Notification()'
-    | '/OTPCredential'
+    | '/OTPCredential()'
     | '/Origin()'
     | '/PasswordCredential()'
     | '/PaymentRequest()'
@@ -1504,10 +1504,10 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OriginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/OTPCredential': {
-      id: '/OTPCredential'
-      path: '/OTPCredential'
-      fullPath: '/OTPCredential'
+    '/OTPCredential()': {
+      id: '/OTPCredential()'
+      path: '/OTPCredential()'
+      fullPath: '/OTPCredential()'
       preLoaderRoute: typeof OTPCredentialRouteImport
       parentRoute: typeof rootRouteImport
     }

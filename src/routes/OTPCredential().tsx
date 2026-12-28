@@ -15,7 +15,7 @@ import { eager, lazy } from '#/resource';
 import { codeTypography } from '#/theme';
 import { onPromiseSettled } from '#/viewer/observePromise';
 
-export const Route = createFileRoute('/OTPCredential')({
+export const Route = createFileRoute('/OTPCredential()')({
   component: RouteComponent,
   staticData: { searchAliases: ['WebOTP', 'SMS', 'one-time password', 'navigator.credentials.get()'] },
 });
