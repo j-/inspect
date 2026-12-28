@@ -16,6 +16,7 @@ import { Route as WindowDotshowOpenFilePickerRouteImport } from './routes/window
 import { Route as WindowDotscreenRouteImport } from './routes/window[.]screen'
 import { Route as WindowDotqueryLocalFontsRouteImport } from './routes/window[.]queryLocalFonts()'
 import { Route as WindowDotperformanceRouteImport } from './routes/window[.]performance'
+import { Route as WindowDotmatchMediaRouteImport } from './routes/window[.]matchMedia()'
 import { Route as WindowDotgetScreenDetailsRouteImport } from './routes/window[.]getScreenDetails()'
 import { Route as WindowDotgetComputedStyleRouteImport } from './routes/window[.]getComputedStyle()'
 import { Route as WindowDotdocumentPictureInPictureRouteImport } from './routes/window[.]documentPictureInPicture'
@@ -123,6 +124,11 @@ const WindowDotqueryLocalFontsRoute =
 const WindowDotperformanceRoute = WindowDotperformanceRouteImport.update({
   id: '/window.performance',
   path: '/window.performance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WindowDotmatchMediaRoute = WindowDotmatchMediaRouteImport.update({
+  id: '/window.matchMedia()',
+  path: '/window.matchMedia()',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WindowDotgetScreenDetailsRoute =
@@ -562,6 +568,7 @@ export interface FileRoutesByFullPath {
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
+  '/window.matchMedia()': typeof WindowDotmatchMediaRoute
   '/window.performance': typeof WindowDotperformanceRoute
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
@@ -641,6 +648,7 @@ export interface FileRoutesByTo {
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
+  '/window.matchMedia()': typeof WindowDotmatchMediaRoute
   '/window.performance': typeof WindowDotperformanceRoute
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
@@ -721,6 +729,7 @@ export interface FileRoutesById {
   '/window.documentPictureInPicture': typeof WindowDotdocumentPictureInPictureRoute
   '/window.getComputedStyle()': typeof WindowDotgetComputedStyleRoute
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
+  '/window.matchMedia()': typeof WindowDotmatchMediaRoute
   '/window.performance': typeof WindowDotperformanceRoute
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
@@ -802,6 +811,7 @@ export interface FileRouteTypes {
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
+    | '/window.matchMedia()'
     | '/window.performance'
     | '/window.queryLocalFonts()'
     | '/window.screen'
@@ -881,6 +891,7 @@ export interface FileRouteTypes {
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
+    | '/window.matchMedia()'
     | '/window.performance'
     | '/window.queryLocalFonts()'
     | '/window.screen'
@@ -960,6 +971,7 @@ export interface FileRouteTypes {
     | '/window.documentPictureInPicture'
     | '/window.getComputedStyle()'
     | '/window.getScreenDetails()'
+    | '/window.matchMedia()'
     | '/window.performance'
     | '/window.queryLocalFonts()'
     | '/window.screen'
@@ -1040,6 +1052,7 @@ export interface RootRouteChildren {
   WindowDotdocumentPictureInPictureRoute: typeof WindowDotdocumentPictureInPictureRoute
   WindowDotgetComputedStyleRoute: typeof WindowDotgetComputedStyleRoute
   WindowDotgetScreenDetailsRoute: typeof WindowDotgetScreenDetailsRoute
+  WindowDotmatchMediaRoute: typeof WindowDotmatchMediaRoute
   WindowDotperformanceRoute: typeof WindowDotperformanceRoute
   WindowDotqueryLocalFontsRoute: typeof WindowDotqueryLocalFontsRoute
   WindowDotscreenRoute: typeof WindowDotscreenRoute
@@ -1098,6 +1111,13 @@ declare module '@tanstack/react-router' {
       path: '/window.performance'
       fullPath: '/window.performance'
       preLoaderRoute: typeof WindowDotperformanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/window.matchMedia()': {
+      id: '/window.matchMedia()'
+      path: '/window.matchMedia()'
+      fullPath: '/window.matchMedia()'
+      preLoaderRoute: typeof WindowDotmatchMediaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/window.getScreenDetails()': {
@@ -1670,6 +1690,7 @@ const rootRouteChildren: RootRouteChildren = {
     WindowDotdocumentPictureInPictureRoute,
   WindowDotgetComputedStyleRoute: WindowDotgetComputedStyleRoute,
   WindowDotgetScreenDetailsRoute: WindowDotgetScreenDetailsRoute,
+  WindowDotmatchMediaRoute: WindowDotmatchMediaRoute,
   WindowDotperformanceRoute: WindowDotperformanceRoute,
   WindowDotqueryLocalFontsRoute: WindowDotqueryLocalFontsRoute,
   WindowDotscreenRoute: WindowDotscreenRoute,

@@ -16,11 +16,12 @@ export const useChangeEvent = (read: () => EventTarget | undefined) => {
       setListening(true);
       return () => {
         setListening(false);
+        setChange(undefined);
         unsubscribe();
       };
     },
   }), [read]);
 
   const changeResource = useMemo(() => change && eager(() => change), [change]);
-  return { resource, changeResource, listening };
+  return { resource, change, changeResource, listening };
 };
