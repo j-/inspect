@@ -27,6 +27,7 @@ import { Route as UseRouterRouteImport } from './routes/useRouter()'
 import { Route as UseLocationRouteImport } from './routes/useLocation()'
 import { Route as SensorsRouteImport } from './routes/sensors'
 import { Route as NavigatorDotwakeLockRouteImport } from './routes/navigator[.]wakeLock'
+import { Route as NavigatorDotvibrateRouteImport } from './routes/navigator[.]vibrate()'
 import { Route as NavigatorDotuserActivationRouteImport } from './routes/navigator[.]userActivation'
 import { Route as NavigatorDotusbRouteImport } from './routes/navigator[.]usb'
 import { Route as NavigatorDotstorageRouteImport } from './routes/navigator[.]storage'
@@ -176,6 +177,11 @@ const SensorsRoute = SensorsRouteImport.update({
 const NavigatorDotwakeLockRoute = NavigatorDotwakeLockRouteImport.update({
   id: '/navigator.wakeLock',
   path: '/navigator.wakeLock',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NavigatorDotvibrateRoute = NavigatorDotvibrateRouteImport.update({
+  id: '/navigator.vibrate()',
+  path: '/navigator.vibrate()',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NavigatorDotuserActivationRoute =
@@ -516,6 +522,7 @@ export interface FileRoutesByFullPath {
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
+  '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
@@ -590,6 +597,7 @@ export interface FileRoutesByTo {
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
+  '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
@@ -665,6 +673,7 @@ export interface FileRoutesById {
   '/navigator.storage': typeof NavigatorDotstorageRoute
   '/navigator.usb': typeof NavigatorDotusbRoute
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
+  '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
@@ -741,6 +750,7 @@ export interface FileRouteTypes {
     | '/navigator.storage'
     | '/navigator.usb'
     | '/navigator.userActivation'
+    | '/navigator.vibrate()'
     | '/navigator.wakeLock'
     | '/sensors'
     | '/useLocation()'
@@ -815,6 +825,7 @@ export interface FileRouteTypes {
     | '/navigator.storage'
     | '/navigator.usb'
     | '/navigator.userActivation'
+    | '/navigator.vibrate()'
     | '/navigator.wakeLock'
     | '/sensors'
     | '/useLocation()'
@@ -889,6 +900,7 @@ export interface FileRouteTypes {
     | '/navigator.storage'
     | '/navigator.usb'
     | '/navigator.userActivation'
+    | '/navigator.vibrate()'
     | '/navigator.wakeLock'
     | '/sensors'
     | '/useLocation()'
@@ -964,6 +976,7 @@ export interface RootRouteChildren {
   NavigatorDotstorageRoute: typeof NavigatorDotstorageRoute
   NavigatorDotusbRoute: typeof NavigatorDotusbRoute
   NavigatorDotuserActivationRoute: typeof NavigatorDotuserActivationRoute
+  NavigatorDotvibrateRoute: typeof NavigatorDotvibrateRoute
   NavigatorDotwakeLockRoute: typeof NavigatorDotwakeLockRoute
   SensorsRoute: typeof SensorsRoute
   UseLocationRoute: typeof UseLocationRoute
@@ -1110,6 +1123,13 @@ declare module '@tanstack/react-router' {
       path: '/navigator.wakeLock'
       fullPath: '/navigator.wakeLock'
       preLoaderRoute: typeof NavigatorDotwakeLockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navigator.vibrate()': {
+      id: '/navigator.vibrate()'
+      path: '/navigator.vibrate()'
+      fullPath: '/navigator.vibrate()'
+      preLoaderRoute: typeof NavigatorDotvibrateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.userActivation': {
@@ -1553,6 +1573,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotstorageRoute: NavigatorDotstorageRoute,
   NavigatorDotusbRoute: NavigatorDotusbRoute,
   NavigatorDotuserActivationRoute: NavigatorDotuserActivationRoute,
+  NavigatorDotvibrateRoute: NavigatorDotvibrateRoute,
   NavigatorDotwakeLockRoute: NavigatorDotwakeLockRoute,
   SensorsRoute: SensorsRoute,
   UseLocationRoute: UseLocationRoute,
