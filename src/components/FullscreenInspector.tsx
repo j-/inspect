@@ -1,14 +1,13 @@
-import Box from '@mui/material/Box';
+import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { Fragment, useId, useMemo, type FC } from 'react';
+import { useId, type FC } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
 import { syntaxColors } from './CodeHeading';
 import { ActionButton } from './ControlButton';
-import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { PanelResult } from './PanelResult';
 import { useResourceEvaluation } from './useResourceEvaluation';
-import { eager, lazy, listen } from '#/resource';
+import { lazy, listen, type Resource } from '#/resource';
 import { codeTypography } from '#/theme';
 import { ObjectPropertyValue } from '#/viewer/ObjectPropertyValue';
 import { ObjectViewComplex } from '#/viewer/ObjectViewComplex';
@@ -19,83 +18,79 @@ type Receiver = {
   target: Document | Element;
 };
 
-type PropertiesProps = Receiver & { properties: readonly string[] };
+type PropertyProps = Receiver & { property: string };
 
-export const FullscreenProperties: FC<PropertiesProps> = ({ name, target, properties }) => (
-  <Box
-    component="dl"
+const FullscreenProperty: FC<PropertyProps> = ({ name, target, property }) => {
+  const result = readProperty(target, property);
+  const style = !('error' in result) && result.value === undefined ? { opacity: 0.5 } : undefined;
+  return (
+    <>
+      <dt style={style}>{name}.<wbr /><span className="property">{property}</span></dt>
+      <dd style={style}>
+        <ObjectPropertyValue
+          name={property}
+          result={result}
+          renderValue={(value) => value instanceof Element || typeof value === 'function'
+            ? <ObjectViewComplex value={value} />
+            : <CallArgument value={value} />}
+        />
+      </dd>
+    </>
+  );
+};
+
+type PropertiesProps = Receiver & { groups: readonly (readonly string[])[] };
+
+export const FullscreenProperties: FC<PropertiesProps> = ({ name, target, groups }) => (
+  <Stack
+    divider={<Divider />}
+    gap={0.75}
     sx={{
       ...codeTypography,
       ...syntaxColors,
-      display: 'grid',
-      gridTemplateColumns: 'minmax(0, 1fr) fit-content(45%)',
-      alignItems: 'baseline',
-      columnGap: { xs: 1, sm: 2 },
-      rowGap: 0.5,
-      m: 0,
       fontSize: { xs: '0.875rem', sm: '1rem' },
+      '& dl': {
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) fit-content(45%)',
+        alignItems: 'baseline',
+        columnGap: { xs: 1, sm: 2 },
+        rowGap: 0.5,
+        m: 0,
+      },
+      '& dd': { m: 0, textAlign: 'right' },
       '& .MuiTypography-root': { fontSize: 'inherit' },
     }}
   >
-    {properties.map((key) => (
-      <Fragment key={key}>
-        <dt>{name}.<wbr /><span className="property">{key}</span></dt>
-        <Box component="dd" sx={{ m: 0, textAlign: 'right' }}>
-          <ObjectPropertyValue
-            name={key}
-            result={readProperty(target, key)}
-            renderValue={(value) => value instanceof Element || typeof value === 'function'
-              ? <ObjectViewComplex value={value} />
-              : <CallArgument value={value} />}
-          />
-        </Box>
-      </Fragment>
+    {groups.map((properties) => (
+      <dl key={properties[0]}>
+        {properties.map((property) => (
+          <FullscreenProperty key={property} name={name} target={target} property={property} />
+        ))}
+      </dl>
     ))}
-  </Box>
+  </Stack>
 );
 
 type MethodProps = Receiver & {
   method: string;
   argument?: string;
   call: () => unknown;
+  subscribe?: Resource['subscribe'];
 };
 
-const methodRow = {
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) fit-content(40%)',
-  alignItems: 'center',
-  gap: 1,
-  '& > button': { justifySelf: 'start' },
-  '& > code': { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
-  '& .method': { display: 'inline-block', maxWidth: '100%' },
-  '& .MuiTypography-caption': { textAlign: 'right', maxWidth: { xs: '4rem', sm: 'none' } },
-};
-
-const MethodStatus: FC<Pick<MethodProps, 'target' | 'method'>> = ({ target, method }) => (
-  <ObjectPropertyValue
-    name={method}
-    result={readProperty(target, method)}
-    renderValue={(value) => (
-      <Typography component="span" variant="caption" color={typeof value === 'function' ? 'success.main' : 'text.secondary'}>
-        {typeof value === 'function' ? 'Method present' : 'Method missing'}
-      </Typography>
-    )}
-  />
-);
-
-export const FullscreenMethod: FC<MethodProps> = ({ name, target, method, argument, call }) => {
+export const FullscreenMethod: FC<MethodProps> = ({ name, target, method, argument, call, subscribe }) => {
   const id = useId();
   const { state, viewerKey, run } = useResourceEvaluation();
+  const result = readProperty(target, method);
+  const missing = !('error' in result) && typeof result.value !== 'function';
   return (
-    <Stack gap={1} minWidth={0}>
-      <Box sx={methodRow}>
-        <ActionButton onClick={() => run(lazy(call))} disabled={state.status === 'pending'}>
-          <CallHeading receiver={name} method={method}>
-            {argument !== undefined && <CallArgument value={argument} />}
-          </CallHeading>
-        </ActionButton>
-        <MethodStatus target={target} method={method} />
-      </Box>
+    <Stack gap={1} minWidth={0} sx={{ '& > button': { opacity: missing ? 0.5 : 1 } }}>
+      <ActionButton onClick={() => run(lazy(call, { subscribe }))} disabled={state.status === 'pending'}>
+        <CallHeading receiver={name} method={method}>
+          {argument !== undefined && <CallArgument value={argument} />}
+        </CallHeading>
+      </ActionButton>
+      {'error' in result && <Typography color="error.main">{`Throws ${result.error}`}</Typography>}
       <PanelResult id={id} state={state} viewerKey={viewerKey} />
     </Stack>
   );
@@ -103,36 +98,38 @@ export const FullscreenMethod: FC<MethodProps> = ({ name, target, method, argume
 
 type MethodsProps = Receiver & { request: (call: () => unknown) => unknown };
 
+const presentationModes = ['fullscreen', 'inline', 'picture-in-picture'] as const;
+
 export const FullscreenMethods: FC<MethodsProps> = ({ name, target: receiver, request }) => {
-  const id = useId();
   // Probe the same methods even on receivers that don't implement them. Spell
   // out each call so native TypeErrors identify the missing method by name.
   const target = receiver as (Document | Element) & Record<string, (...args: string[]) => unknown>;
   const calls = {
-    requestFullscreen: () => request(() => target.requestFullscreen()),
-    exitFullscreen: () => target.exitFullscreen(),
-    webkitRequestFullscreen: () => request(() => target.webkitRequestFullscreen()),
-    webkitExitFullscreen: () => target.webkitExitFullscreen(),
-    webkitRequestFullScreen: () => request(() => target.webkitRequestFullScreen()),
-    webkitCancelFullScreen: () => target.webkitCancelFullScreen(),
-    webkitEnterFullscreen: () => target.webkitEnterFullscreen(),
-    webkitEnterFullScreen: () => target.webkitEnterFullScreen(),
-    webkitExitFullScreen: () => target.webkitExitFullScreen(),
-    mozRequestFullScreen: () => request(() => target.mozRequestFullScreen()),
-    mozCancelFullScreen: () => target.mozCancelFullScreen(),
-    msRequestFullscreen: () => request(() => target.msRequestFullscreen()),
-    msExitFullscreen: () => target.msExitFullscreen(),
+    standard: {
+      requestFullscreen: () => request(() => target.requestFullscreen()),
+      exitFullscreen: () => target.exitFullscreen(),
+    },
+    webkit: {
+      webkitRequestFullscreen: () => request(() => target.webkitRequestFullscreen()),
+      webkitExitFullscreen: () => target.webkitExitFullscreen(),
+      webkitRequestFullScreen: () => request(() => target.webkitRequestFullScreen()),
+      webkitCancelFullScreen: () => target.webkitCancelFullScreen(),
+      webkitEnterFullscreen: () => target.webkitEnterFullscreen(),
+      webkitEnterFullScreen: () => target.webkitEnterFullScreen(),
+      webkitExitFullScreen: () => target.webkitExitFullScreen(),
+    },
+    moz: {
+      mozRequestFullScreen: () => request(() => target.mozRequestFullScreen()),
+      mozCancelFullScreen: () => target.mozCancelFullScreen(),
+    },
+    ms: {
+      msRequestFullscreen: () => request(() => target.msRequestFullscreen()),
+      msExitFullscreen: () => target.msExitFullscreen(),
+    },
   };
-  const supportsPresentationMode = useMemo(() => eager(() => target.webkitSupportsPresentationMode('fullscreen'), {
-    subscribe: ({ reevaluate }) => listen(target, reevaluate, 'loadedmetadata', 'emptied', 'webkitpresentationmodechanged'),
-  }), [target]);
-
-  return (
-    <Stack gap={1} minWidth={0}>
-      {Object.entries(calls).map(([method, call]) => (
-        <FullscreenMethod key={method} name={name} target={target} method={method} call={call} />
-      ))}
-      {(['fullscreen', 'inline'] as const).map((mode) => (
+  const presentationMethods = (
+    <>
+      {presentationModes.map((mode) => (
         <FullscreenMethod
           key={mode}
           name={name}
@@ -142,18 +139,30 @@ export const FullscreenMethods: FC<MethodsProps> = ({ name, target: receiver, re
           call={() => target.webkitSetPresentationMode(mode)}
         />
       ))}
-      <ObjectViewerPanel
-        id={id}
-        heading={(
-          <Box component="span" sx={methodRow}>
-            <CallHeading receiver={name} method="webkitSupportsPresentationMode"><CallArgument value="fullscreen" /></CallHeading>
-            <MethodStatus target={target} method="webkitSupportsPresentationMode" />
-          </Box>
-        )}
-        resource={supportsPresentationMode}
-        collapsible
-        deferContentUntilOpen
-      />
+      {presentationModes.map((mode) => (
+        <FullscreenMethod
+          key={mode}
+          name={name}
+          target={target}
+          method="webkitSupportsPresentationMode"
+          argument={mode}
+          call={() => target.webkitSupportsPresentationMode(mode)}
+          subscribe={({ reevaluate }) => listen(target, reevaluate, 'loadedmetadata', 'emptied', 'webkitpresentationmodechanged')}
+        />
+      ))}
+    </>
+  );
+
+  return (
+    <Stack divider={<Divider />} gap={0.75} minWidth={0}>
+      {Object.entries(calls).map(([vendor, methods]) => (
+        <Stack key={vendor} gap={1}>
+          {Object.entries(methods).map(([method, call]) => (
+            <FullscreenMethod key={method} name={name} target={target} method={method} call={call} />
+          ))}
+          {vendor === 'webkit' && presentationMethods}
+        </Stack>
+      ))}
     </Stack>
   );
 };

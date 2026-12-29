@@ -17,7 +17,7 @@ type CallHeadingProps = { code: HighlightedCode } | {
 export const CallHeading: FC<CallHeadingProps> = (props) => (
   'code' in props ? <CodeHeading code={props.code} /> : (
     <CodeHeading>
-      <CodeFragment code={props.receiver} />.<span className="method">{props.method}</span>({props.children})
+      <CodeFragment code={props.receiver} />.<wbr /><span className="method">{props.method}</span>({props.children})
     </CodeHeading>
   )
 );

@@ -1,10 +1,11 @@
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import Box from '@mui/material/Box';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
-import { useEffect, useReducer, useRef, useState, type FC } from 'react';
+import { useEffect, useReducer, useRef, useState, type FC, type ReactNode } from 'react';
 import sampleVideoUrl from '#/assets/picture-in-picture.mp4?url';
-import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { FullscreenMethod, FullscreenMethods, FullscreenProperties } from '#/components/FullscreenInspector';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -24,21 +25,36 @@ const targets = ['document', 'document.documentElement', 'document.body', 'eleme
 type TargetName = typeof targets[number];
 const TargetField = createArgumentSelect(targets, 'expression');
 
-const documentEvents = [
-  'fullscreenchange', 'fullscreenerror', 'webkitfullscreenchange', 'webkitfullscreenerror',
-  'mozfullscreenchange', 'mozfullscreenerror', 'MSFullscreenChange', 'MSFullscreenError',
+const members = [
+  {
+    properties: ['fullscreenEnabled', 'fullscreenElement', 'fullscreen'],
+    events: ['fullscreenchange', 'fullscreenerror'],
+  },
+  {
+    properties: [
+      'webkitFullscreenEnabled', 'webkitFullscreenElement', 'webkitIsFullScreen',
+      'webkitCurrentFullScreenElement', 'webkitFullScreenKeyboardInputAllowed',
+      'webkitSupportsFullscreen', 'webkitDisplayingFullscreen', 'webkitPresentationMode',
+    ],
+    events: ['webkitfullscreenchange', 'webkitfullscreenerror'],
+    videoEvents: ['webkitbeginfullscreen', 'webkitendfullscreen', 'webkitpresentationmodechanged'],
+  },
+  {
+    properties: ['mozFullScreenEnabled', 'mozFullScreenElement', 'mozFullScreen'],
+    events: ['mozfullscreenchange', 'mozfullscreenerror'],
+  },
+  {
+    properties: ['msFullscreenEnabled', 'msFullscreenElement'],
+    events: ['MSFullscreenChange', 'MSFullscreenError'],
+  },
 ];
-const videoEvents = ['webkitbeginfullscreen', 'webkitendfullscreen', 'webkitpresentationmodechanged'];
 
-const properties = [
-  'fullscreenEnabled', 'fullscreenElement', 'fullscreen',
-  'webkitFullscreenEnabled', 'webkitFullscreenElement', 'webkitIsFullScreen',
-  'webkitCurrentFullScreenElement', 'webkitFullScreenKeyboardInputAllowed',
-  'webkitSupportsFullscreen', 'webkitDisplayingFullscreen', 'webkitPresentationMode',
-  'mozFullScreenEnabled', 'mozFullScreenElement', 'mozFullScreen',
-  'msFullscreenEnabled', 'msFullscreenElement',
-  ...[...documentEvents, ...videoEvents].map((event) => 'on' + event.toLowerCase()),
-];
+const documentEvents = members.flatMap((group) => group.events);
+const videoEvents = members.flatMap((group) => group.videoEvents ?? []);
+const properties = members.map((group) => group.properties);
+const eventListeners = members.map(({ events, videoEvents = [] }) =>
+  [...events, ...videoEvents].map((event) => 'on' + event.toLowerCase()),
+);
 
 // These pairs are only used for the escape control and cleanup. The inspector
 // itself always calls the exact method on the selected receiver.
@@ -61,27 +77,26 @@ const activeExit = (element: Element) => {
 function RouteComponent() {
   const { pathname } = useLocation();
   const [name, setName] = useState<TargetName>('document');
+  const targetField = <TargetField label="target" value={name} onChange={setName} />;
 
   return (
     <PanelGroup>
-      <ArgumentFields>
-        <TargetField label="target" value={name} onChange={setName} />
-      </ArgumentFields>
       <PermissionPanel id={pathname + '#permission'} name="fullscreen" />
-      <ClientOnly>
-        <FullscreenInspector id={pathname} name={name} />
+      <ClientOnly fallback={targetField}>
+        <FullscreenInspector id={pathname} name={name} targetField={targetField} />
       </ClientOnly>
     </PanelGroup>
   );
 }
 
 type FullscreenEvent = { receiver: 'document' | 'video'; event: Event };
-type InspectorProps = { id: string; name: TargetName };
+type InspectorProps = { id: string; name: TargetName; targetField: ReactNode };
 
-const FullscreenInspector: FC<InspectorProps> = ({ id, name }) => {
+const FullscreenInspector: FC<InspectorProps> = ({ id, name, targetField }) => {
   const [last, setLast] = useState<FullscreenEvent>();
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+  const [stickyVideo, setStickyVideo] = useState(false);
   const [, refresh] = useReducer((revision) => revision + 1, 0);
   const requested = useRef<Element | null>(null);
 
@@ -120,68 +135,122 @@ const FullscreenInspector: FC<InspectorProps> = ({ id, name }) => {
 
   const exit = target instanceof Element && activeExit(target);
   const exitControl = exit && <FullscreenMethod name="document" target={document} {...exit} />;
+  const pinned = name === 'video' && stickyVideo;
 
   return (
-    <>
-      {name === 'element' && (
+    <Box
+      sx={{
+        display: 'grid',
+        // The selector sizes the first column. The preview can stick throughout the inspector.
+        gridTemplateColumns: 'minmax(0, max-content) minmax(0, 1fr)',
+        rowGap: 2,
+      }}
+    >
+      {targetField}
+      {(name === 'element' || name === 'video') && (
         <Stack
-          ref={setElement}
-          role="region"
-          aria-label="Fullscreen test element"
-          alignItems="center"
-          justifyContent="center"
-          gap={1}
           sx={{
-            height: 160, border: 1, borderStyle: 'dashed', borderColor: 'divider', borderRadius: 1,
-            bgcolor: 'background.paper', color: 'text.secondary',
-            ...(exit && { height: '100%' }),
+            gridColumn: 1,
+            alignSelf: 'start',
+            contain: 'inline-size',
+            ...(pinned && {
+              position: 'sticky',
+              // Leave room for the mobile navigation bar.
+              top: { xs: 64, sm: 72, lg: 8 },
+              zIndex: 2,
+              borderRadius: 1,
+              bgcolor: 'background.paper',
+              boxShadow: 2,
+            }),
           }}
         >
-          <FullscreenIcon fontSize="large" />
-          <code>element</code>
-          {exitControl}
+          <Box
+            sx={{
+              contain: 'size',
+              width: '100%',
+              aspectRatio: '16 / 9',
+              '& > *': { width: '100%', height: '100%', borderRadius: 1 },
+            }}
+          >
+            {name === 'element' ? (
+              <Stack
+                ref={setElement}
+                role="region"
+                aria-label="Fullscreen test element"
+                alignItems="center"
+                justifyContent="center"
+                gap={1}
+                sx={{
+                  border: 1, borderStyle: 'dashed', borderColor: 'divider',
+                  bgcolor: 'background.paper', color: 'text.secondary',
+                }}
+              >
+                <FullscreenIcon fontSize="large" />
+                <code>element</code>
+                {exitControl}
+              </Stack>
+            ) : (
+              <Box
+                component="video"
+                ref={setVideo}
+                aria-label="Fullscreen test video"
+                src={sampleVideoUrl}
+                controls
+                muted
+                playsInline
+                loop
+                preload="metadata"
+                sx={{ display: 'block', bgcolor: 'black' }}
+              />
+            )}
+          </Box>
+          {name === 'video' && (
+            <FormControlLabel
+              label="Sticky video"
+              control={<Checkbox size="small" checked={stickyVideo} onChange={(_, checked) => setStickyVideo(checked)} />}
+              sx={{ m: 0, '& .MuiFormControlLabel-label': { typography: 'body2' } }}
+            />
+          )}
         </Stack>
       )}
-      {name === 'video' && (
-        <Box
-          component="video"
-          ref={setVideo}
-          aria-label="Fullscreen test video"
-          src={sampleVideoUrl}
-          controls
-          muted
-          playsInline
-          loop
-          preload="metadata"
-          sx={{ display: 'block', width: '100%', maxWidth: 320, bgcolor: 'black', borderRadius: 1 }}
-        />
-      )}
-      {(name === 'document.documentElement' || name === 'document.body') && exitControl}
-      {target && (
-        <PanelGroup>
-          <Panel heading="Properties" collapsible open>
-            <FullscreenProperties name={name} target={target} properties={properties} />
-          </Panel>
-          <Panel heading="Methods" collapsible open>
-            <FullscreenMethods key={name} name={name} target={target} request={request} />
-          </Panel>
-        </PanelGroup>
-      )}
-      {last ? (
-        <ObjectViewerPanel
-          id={id + '#event'}
-          name="event"
-          heading={(
-            <CallHeading receiver={last.receiver} method="addEventListener">
-              <CallArgument value={last.event.type} />, onFullscreen
-            </CallHeading>
-          )}
-          result={{ value: last.event }}
-          defaultIsExpanded={(_, path) => path.length === 0}
-          collapsible
-          deferContentUntilOpen
-        />
-      ) : <StatusAlert>Waiting for a fullscreen change or error event.</StatusAlert>}
-    </>
+      <Stack
+        gap={2}
+        minWidth={0}
+        sx={{
+          gridColumn: pinned ? { xs: '1 / -1', md: '2' } : '1 / -1',
+          pl: pinned ? { md: 2 } : 0,
+        }}
+      >
+        {(name === 'document.documentElement' || name === 'document.body') && exitControl}
+        {target && (
+          <PanelGroup>
+            <Panel heading="Properties" collapsible open>
+              <FullscreenProperties name={name} target={target} groups={properties} />
+            </Panel>
+            <Panel heading="Event Listeners" collapsible open>
+              <FullscreenProperties name={name} target={target} groups={eventListeners} />
+            </Panel>
+            <Panel heading="Methods" collapsible open>
+              <FullscreenMethods key={name} name={name} target={target} request={request} />
+            </Panel>
+          </PanelGroup>
+        )}
+        {last ? (
+          <ObjectViewerPanel
+            id={id + '#event'}
+            name="event"
+            heading={(
+              <CallHeading receiver={last.receiver} method="addEventListener">
+                <CallArgument value={last.event.type} />, onFullscreen
+              </CallHeading>
+            )}
+            result={{ value: last.event }}
+            defaultIsExpanded={(_, path) => path.length === 0}
+            collapsible
+            deferContentUntilOpen
+          />
+        ) : <StatusAlert>Waiting for a fullscreen change or error event.</StatusAlert>}
+      </Stack>
+    </Box>
   );
 };
