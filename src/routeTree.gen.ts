@@ -81,6 +81,7 @@ import { Route as IntlRouteImport } from './routes/Intl'
 import { Route as ImageRouteImport } from './routes/Image()'
 import { Route as IdleDetectorRouteImport } from './routes/IdleDetector()'
 import { Route as HTMLVideoElementDotrequestPictureInPictureRouteImport } from './routes/HTMLVideoElement[.]requestPictureInPicture()'
+import { Route as HTMLInputElementRouteImport } from './routes/HTMLInputElement'
 import { Route as EyeDropperRouteImport } from './routes/EyeDropper()'
 import { Route as ElementDotrequestPointerLockRouteImport } from './routes/Element[.]requestPointerLock()'
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
@@ -470,6 +471,11 @@ const HTMLVideoElementDotrequestPictureInPictureRoute =
     path: '/HTMLVideoElement.requestPictureInPicture()',
     getParentRoute: () => rootRouteImport,
   } as any)
+const HTMLInputElementRoute = HTMLInputElementRouteImport.update({
+  id: '/HTMLInputElement',
+  path: '/HTMLInputElement',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EyeDropperRoute = EyeDropperRouteImport.update({
   id: '/EyeDropper()',
   path: '/EyeDropper()',
@@ -527,6 +533,7 @@ export interface FileRoutesByFullPath {
   '/DataTransfer()': typeof DataTransferRoute
   '/Element.requestPointerLock()': typeof ElementDotrequestPointerLockRoute
   '/EyeDropper()': typeof EyeDropperRoute
+  '/HTMLInputElement': typeof HTMLInputElementRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/IdleDetector()': typeof IdleDetectorRoute
   '/Image()': typeof ImageRoute
@@ -610,6 +617,7 @@ export interface FileRoutesByTo {
   '/DataTransfer()': typeof DataTransferRoute
   '/Element.requestPointerLock()': typeof ElementDotrequestPointerLockRoute
   '/EyeDropper()': typeof EyeDropperRoute
+  '/HTMLInputElement': typeof HTMLInputElementRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/IdleDetector()': typeof IdleDetectorRoute
   '/Image()': typeof ImageRoute
@@ -694,6 +702,7 @@ export interface FileRoutesById {
   '/DataTransfer()': typeof DataTransferRoute
   '/Element.requestPointerLock()': typeof ElementDotrequestPointerLockRoute
   '/EyeDropper()': typeof EyeDropperRoute
+  '/HTMLInputElement': typeof HTMLInputElementRoute
   '/HTMLVideoElement.requestPictureInPicture()': typeof HTMLVideoElementDotrequestPictureInPictureRoute
   '/IdleDetector()': typeof IdleDetectorRoute
   '/Image()': typeof ImageRoute
@@ -779,6 +788,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/Element.requestPointerLock()'
     | '/EyeDropper()'
+    | '/HTMLInputElement'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/IdleDetector()'
     | '/Image()'
@@ -862,6 +872,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/Element.requestPointerLock()'
     | '/EyeDropper()'
+    | '/HTMLInputElement'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/IdleDetector()'
     | '/Image()'
@@ -945,6 +956,7 @@ export interface FileRouteTypes {
     | '/DataTransfer()'
     | '/Element.requestPointerLock()'
     | '/EyeDropper()'
+    | '/HTMLInputElement'
     | '/HTMLVideoElement.requestPictureInPicture()'
     | '/IdleDetector()'
     | '/Image()'
@@ -1029,6 +1041,7 @@ export interface RootRouteChildren {
   DataTransferRoute: typeof DataTransferRoute
   ElementDotrequestPointerLockRoute: typeof ElementDotrequestPointerLockRoute
   EyeDropperRoute: typeof EyeDropperRoute
+  HTMLInputElementRoute: typeof HTMLInputElementRoute
   HTMLVideoElementDotrequestPictureInPictureRoute: typeof HTMLVideoElementDotrequestPictureInPictureRoute
   IdleDetectorRoute: typeof IdleDetectorRoute
   ImageRoute: typeof ImageRoute
@@ -1609,6 +1622,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HTMLVideoElementDotrequestPictureInPictureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/HTMLInputElement': {
+      id: '/HTMLInputElement'
+      path: '/HTMLInputElement'
+      fullPath: '/HTMLInputElement'
+      preLoaderRoute: typeof HTMLInputElementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/EyeDropper()': {
       id: '/EyeDropper()'
       path: '/EyeDropper()'
@@ -1685,6 +1705,7 @@ const rootRouteChildren: RootRouteChildren = {
   DataTransferRoute: DataTransferRoute,
   ElementDotrequestPointerLockRoute: ElementDotrequestPointerLockRoute,
   EyeDropperRoute: EyeDropperRoute,
+  HTMLInputElementRoute: HTMLInputElementRoute,
   HTMLVideoElementDotrequestPictureInPictureRoute:
     HTMLVideoElementDotrequestPictureInPictureRoute,
   IdleDetectorRoute: IdleDetectorRoute,
