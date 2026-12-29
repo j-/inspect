@@ -87,7 +87,7 @@ import { Route as ElementDotrequestPointerLockRouteImport } from './routes/Eleme
 import { Route as DataTransferRouteImport } from './routes/DataTransfer()'
 import { Route as CompressionStreamRouteImport } from './routes/CompressionStream()'
 import { Route as CloseWatcherRouteImport } from './routes/CloseWatcher()'
-import { Route as ClipboardItemRouteImport } from './routes/ClipboardItem'
+import { Route as ClipboardItemRouteImport } from './routes/ClipboardItem()'
 import { Route as BroadcastChannelRouteImport } from './routes/BroadcastChannel()'
 import { Route as BarcodeDetectorRouteImport } from './routes/BarcodeDetector()'
 import { Route as IndexRouteImport } from './routes/index'
@@ -503,8 +503,8 @@ const CloseWatcherRoute = CloseWatcherRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClipboardItemRoute = ClipboardItemRouteImport.update({
-  id: '/ClipboardItem',
-  path: '/ClipboardItem',
+  id: '/ClipboardItem()',
+  path: '/ClipboardItem()',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BroadcastChannelRoute = BroadcastChannelRouteImport.update({
@@ -527,7 +527,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
-  '/ClipboardItem': typeof ClipboardItemRoute
+  '/ClipboardItem()': typeof ClipboardItemRoute
   '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
@@ -611,7 +611,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
-  '/ClipboardItem': typeof ClipboardItemRoute
+  '/ClipboardItem()': typeof ClipboardItemRoute
   '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
@@ -696,7 +696,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/BarcodeDetector()': typeof BarcodeDetectorRoute
   '/BroadcastChannel()': typeof BroadcastChannelRoute
-  '/ClipboardItem': typeof ClipboardItemRoute
+  '/ClipboardItem()': typeof ClipboardItemRoute
   '/CloseWatcher()': typeof CloseWatcherRoute
   '/CompressionStream()': typeof CompressionStreamRoute
   '/DataTransfer()': typeof DataTransferRoute
@@ -782,7 +782,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
-    | '/ClipboardItem'
+    | '/ClipboardItem()'
     | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
@@ -866,7 +866,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
-    | '/ClipboardItem'
+    | '/ClipboardItem()'
     | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
@@ -950,7 +950,7 @@ export interface FileRouteTypes {
     | '/'
     | '/BarcodeDetector()'
     | '/BroadcastChannel()'
-    | '/ClipboardItem'
+    | '/ClipboardItem()'
     | '/CloseWatcher()'
     | '/CompressionStream()'
     | '/DataTransfer()'
@@ -1664,10 +1664,10 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CloseWatcherRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ClipboardItem': {
-      id: '/ClipboardItem'
-      path: '/ClipboardItem'
-      fullPath: '/ClipboardItem'
+    '/ClipboardItem()': {
+      id: '/ClipboardItem()'
+      path: '/ClipboardItem()'
+      fullPath: '/ClipboardItem()'
       preLoaderRoute: typeof ClipboardItemRouteImport
       parentRoute: typeof rootRouteImport
     }

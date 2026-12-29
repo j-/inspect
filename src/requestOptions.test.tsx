@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createOptionSelect } from '#/components/RequestOptionField';
+import { Route as ClipboardItemRoute } from '#/routes/ClipboardItem()';
 import { Route as ContactsRoute } from '#/routes/navigator[.]contacts';
 import { Route as GeolocationRoute } from '#/routes/navigator[.]geolocation';
 import { Route as LocksRoute } from '#/routes/navigator[.]locks';
@@ -16,6 +17,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useLocation: () => ({ pathname: '/test' }),
 }));
 
+const ClipboardItemInspector = ClipboardItemRoute.options.component!;
 const Contacts = ContactsRoute.options.component!;
 const Crypto = CryptoRoute.options.component!;
 const Geolocation = GeolocationRoute.options.component!;
@@ -48,6 +50,77 @@ const click = async (name: string) => {
 const heading = (method: string) => (
   screen.getAllByRole('heading').find((element) => element.textContent?.startsWith(method))?.textContent
 );
+
+it('constructs the displayed ClipboardItem with the selected data type and optional presentation style', async () => {
+  const construct = vi.fn();
+  vi.stubGlobal('ClipboardItem', class {
+    static supports() { return true; }
+    constructor(...args: ConstructorParameters<typeof ClipboardItem>) { construct(...args); }
+  });
+  await act(async () => { render(<ClipboardItemInspector />); });
+  const data = () => construct.mock.lastCall![0]['text/plain'];
+  const constructorHeading = () => heading('const ');
+  const select = async (name: string, choice: string) => {
+    selectOption(name, choice);
+    await act(async () => {});
+  };
+
+  expect(construct).toHaveBeenCalledExactlyOnceWith({ 'text/plain': 'Hello' });
+  expect(constructorHeading()).not.toContain('presentationStyle');
+  await select('items', 'Blob');
+  expect(data()).toBeInstanceOf(Blob);
+  expect(data().type).toBe('text/plain');
+  expect(constructorHeading()).toBe([
+    'const blob = new Blob(["Hello"], { type: "text/plain" })',
+    'const clipboardItem = new ClipboardItem({',
+    '  [blob.type]: blob,',
+    '})',
+  ].join('\n'));
+
+  await select('items', 'PromiseLike<string>');
+  await expect(data()).resolves.toBe('Hello');
+  expect(constructorHeading()).toContain('"text/plain": Promise.resolve("Hello")');
+  expect(constructorHeading()).not.toContain('const blob');
+  await select('items', 'PromiseLike<Blob>');
+  await expect(data()).resolves.toBeInstanceOf(Blob);
+  expect(constructorHeading()).toContain('const blob = new Blob(');
+  expect(constructorHeading()).toContain('[blob.type]: Promise.resolve(blob)');
+
+  for (const presentationStyle of ['unspecified', 'inline', 'attachment']) {
+    await select('presentationStyle', JSON.stringify(presentationStyle));
+    expect(construct.mock.lastCall![1]).toEqual({ presentationStyle });
+    expect(constructorHeading()).toContain('presentationStyle: "' + presentationStyle + '"');
+  }
+  await select('presentationStyle', 'undefined');
+  expect(construct.mock.lastCall).toHaveLength(1);
+  expect(constructorHeading()).not.toContain('presentationStyle');
+});
+
+it('writes only the current ClipboardItem on click and displays the native promise outcome', async () => {
+  const instances: object[] = [];
+  vi.stubGlobal('ClipboardItem', class {
+    static supports() { return true; }
+    constructor() { instances.push(this); }
+  });
+  const write = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('Write denied'));
+  vi.stubGlobal('navigator', { clipboard: { write } });
+  await act(async () => { render(<ClipboardItemInspector />); });
+  const action = 'navigator.clipboard.write([clipboardItem])';
+  expect(write).not.toHaveBeenCalled();
+  await click(action);
+  expect(write).toHaveBeenCalledExactlyOnceWith([instances[0]]);
+  expect(write.mock.calls[0][0][0]).toBe(instances[0]);
+  expect(screen.getByText('Promise(fulfilled):')).toBeTruthy();
+
+  selectOption('items', 'Blob');
+  await act(async () => {});
+  expect(write).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Promise(fulfilled):')).toBeNull();
+  await click(action);
+  expect(write.mock.calls[1][0][0]).toBe(instances[1]);
+  expect(screen.getByText('Promise(rejected):')).toBeTruthy();
+  expect(screen.getByText(/Write denied/)).toBeTruthy();
+});
 
 it('keeps empty strings and the literal "undefined" distinct from an omitted option', () => {
   const Choice = createOptionSelect(['', 'undefined']);
