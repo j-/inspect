@@ -10,27 +10,13 @@ import { PanelGroup } from './PanelGroup';
 import { PanelResult } from './PanelResult';
 import { StatusAlert, WaitingForEventAlert } from './StatusAlert';
 import { useResourceEvaluation } from './useResourceEvaluation';
-import { eager, lazy, listen, type ResourceUpdates } from '#/resource';
+import { eager, lazy, listen } from '#/resource';
+import { watchRegistration } from '#/serviceWorker';
 import { onPromiseSettled } from '#/viewer/observePromise';
 
 // The script's directory is its default scope. It contains no app pages.
 const scope = import.meta.env.BASE_URL + 'notifications/';
 const script = scope + 'worker.js';
-const watchRegistration = (registration: ServiceWorkerRegistration, { refresh }: ResourceUpdates) => {
-  const removers = new Map<ServiceWorker, () => void>();
-  const update = () => {
-    for (const worker of [registration.installing, registration.waiting, registration.active]) {
-      if (worker && !removers.has(worker)) removers.set(worker, listen(worker, update, 'statechange'));
-    }
-    refresh();
-  };
-  const unsubscribe = listen(registration, update, 'updatefound');
-  update();
-  return () => {
-    unsubscribe();
-    for (const remove of removers.values()) remove();
-  };
-};
 
 type InspectorProps = {
   id: string;
