@@ -4,6 +4,7 @@ import { ArgumentCheckbox, ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ActionButton, ControlRow } from '#/components/ControlButton';
+import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { JsonArgumentField, parseJson } from '#/components/JsonArgumentField';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
@@ -84,6 +85,8 @@ function RouteComponent() {
 
   return (
     <InspectorPage>
+      <FeaturePolicyPanel id={pathname + '#policy'} name="payment" />
+
       <PanelGroup>
         <ObjectViewerPanel
           id={pathname}

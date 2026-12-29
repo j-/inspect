@@ -1,6 +1,8 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { CallHeading } from '#/components/CallHeading';
+import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { eager, listen } from '#/resource';
 import type { PathCommentFunction } from '#/viewer/types';
 
@@ -63,11 +65,15 @@ function RouteComponent() {
   const { pathname } = useLocation();
 
   return (
-    <ObjectViewerPanel
-      id={pathname}
-      heading={<CallHeading code="navigator.getGamepads()" />}
-      getComment={getComment}
-      resource={gamepadResource}
-    />
+    <PanelGroup>
+      <FeaturePolicyPanel id={pathname + '#policy'} name="gamepad" />
+
+      <ObjectViewerPanel
+        id={pathname}
+        heading={<CallHeading code="navigator.getGamepads()" />}
+        getComment={getComment}
+        resource={gamepadResource}
+      />
+    </PanelGroup>
   );
 }

@@ -2,6 +2,7 @@ import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { type FC } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
+import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PanelGroup } from '#/components/PanelGroup';
 import { eager, listen } from '#/resource';
@@ -15,6 +16,12 @@ const RouteComponent: FC = () => {
 
   return (
     <PanelGroup>
+      <PanelGroup compact>
+        <FeaturePolicyPanel id={pathname + '#camera-policy'} name="camera" />
+        <FeaturePolicyPanel id={pathname + '#microphone-policy'} name="microphone" />
+        <FeaturePolicyPanel id={pathname + '#speaker-selection-policy'} name="speaker-selection" />
+      </PanelGroup>
+
       <ObjectViewerPanel
         id={pathname}
         heading={<CallHeading code="navigator.mediaDevices.enumerateDevices()" />}

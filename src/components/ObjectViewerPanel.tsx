@@ -17,6 +17,8 @@ type ContentProps = Omit<ViewerProps, 'object'> & {
   result?: PanelInput;
   controls?: ReactNode;
   actions?: PanelActionsProps['actions'];
+  /** Re-evaluate a result supplied by the parent instead of a panel-owned resource. */
+  onEvaluate?: () => void;
   onClear?: () => void;
 };
 
@@ -30,7 +32,6 @@ export type ObjectViewerPanelProps = Omit<PanelProps, 'resource' | 'children'> &
 
 type PanelContentProps = ContentProps & {
   viewerKey?: number;
-  onEvaluate?: () => void;
   label?: string;
 };
 
@@ -82,9 +83,11 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   result,
   actions,
   onClear,
+  onEvaluate,
   defaultIsExpanded,
   filterKeys,
   getComment,
+  getRootComment,
   useGetThisObject,
   deferContentUntilOpen = false,
   onToggle,
@@ -92,7 +95,10 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
 }) => {
   const [opened, setOpened] = useState(false);
   const deferred = deferContentUntilOpen && !!panelProps.collapsible && !!panelProps.heading && !opened;
-  const content = { id, name, result, controls, actions, onClear, defaultIsExpanded, filterKeys, getComment, useGetThisObject };
+  const content = {
+    id, name, result, controls, actions, onClear, onEvaluate,
+    defaultIsExpanded, filterKeys, getComment, getRootComment, useGetThisObject,
+  };
   return (
     <Panel
       {...panelProps}

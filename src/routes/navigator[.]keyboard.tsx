@@ -34,7 +34,7 @@ function RouteComponent() {
 
   return (
     <InspectorPage>
-      <PermissionPanel id={pathname + '#keyboard-lock'} name="keyboard-lock" />
+      <PermissionPanel id={pathname + '#keyboard-lock'} name="keyboard-lock" policyFeature="keyboard-map" />
 
       <ObjectViewerPanel
         id={pathname}

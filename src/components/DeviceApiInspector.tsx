@@ -2,6 +2,7 @@ import { useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
+import { FeaturePolicyPanel } from './FeaturePolicyPanel';
 import { JsonArgumentField, parseJsonObject } from './JsonArgumentField';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { InspectorPage, PanelGroup } from './PanelGroup';
@@ -76,7 +77,9 @@ export const DeviceApiInspector: FC<DeviceApiInspectorProps> = ({ api }) => {
 
   return (
     <InspectorPage>
-      {api !== 'hid' && <PermissionPanel id={`${pathname}#permission`} name={api} />}
+      {api === 'hid'
+        ? <FeaturePolicyPanel id={pathname + '#policy'} name="hid" />
+        : <PermissionPanel id={pathname + '#permission'} name={api} />}
       <PanelGroup>
         <ObjectViewerPanel id={pathname} heading={<CodeHeading>{name}</CodeHeading>} name={name} resource={resources.target} />
         {api === 'bluetooth' && (

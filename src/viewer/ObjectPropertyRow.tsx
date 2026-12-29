@@ -1,5 +1,5 @@
-import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
+import { ObjectComment } from './ObjectComment';
 import { ObjectProperty } from './ObjectProperty';
 import { ObjectPropertyValue } from './ObjectPropertyValue';
 import { ObjectSymbol } from './ObjectSymbol';
@@ -7,7 +7,6 @@ import { useViewerContext } from './providers';
 import type { PropertyRead } from './readProperty';
 import type { RenderValueFunction } from './types';
 import { isFunction, isPrimaryKey, type KeyDescriptor, renderFullPath } from './utils';
-import { codeTypography } from '#/theme';
 
 type ObjectPropertyRowProps = {
   descriptor: KeyDescriptor;
@@ -51,11 +50,7 @@ export const ObjectPropertyRow: FC<ObjectPropertyRowProps> = ({
         <ObjectPropertyValue name={key} result={result} renderValue={renderValue} />
         {!last && <ObjectSymbol>,</ObjectSymbol>}
       </li>
-      {comment ? (
-        <Typography component="span" color="hsl(150, 40%, 40%)" style={codeTypography}>
-          {' // '}{comment}
-        </Typography>
-      ) : null}
+      {comment ? <ObjectComment>{comment}</ObjectComment> : null}
       {!last && <br />}
     </>
   );

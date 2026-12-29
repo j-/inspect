@@ -3,9 +3,11 @@ import { useEffect, useRef, useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { ActionButton } from '#/components/ControlButton';
+import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { parseJsonObject } from '#/components/JsonArgumentField';
 import { MediaConstraintsBuilder, type MediaOption } from '#/components/MediaConstraintsBuilder';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { createArgumentSelect } from '#/components/RequestOptionField';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { lazy, listen, poll, type Resource } from '#/resource';
@@ -38,37 +40,44 @@ const RouteComponent: FC = () => {
   const { resource, stopCapture, canStop } = useMediaRequest(options, evaluationKey);
 
   return (
-    <ObjectViewerPanel
-      id={pathname}
-      evaluationKey={evaluationKey}
-      heading={<MediaRequestHeading options={options} />}
-      fields={(
-        <>
-          <ArgumentFields>
-            <MediaOptionSelect {...audio} />
-            <MediaOptionSelect {...video} />
-          </ArgumentFields>
-          {audio.value === 'custom' && (
-            <MediaConstraintsBuilder track="audio" json={audioJson} constraints={audioConstraints} onChange={setAudioJson} />
-          )}
-          {video.value === 'custom' && (
-            <MediaConstraintsBuilder track="video" json={videoJson} constraints={videoConstraints} onChange={setVideoJson} />
-          )}
-        </>
-      )}
-      controls={(
-        <ActionButton disabled={!canStop} onClick={stopCapture}>
-          <CallHeading code="result.getTracks().forEach(track => track.stop())" />
-        </ActionButton>
-      )}
-      resource={resource}
-      actions={options ? Object.entries(trackMethods).map(([method, getTracks]) => ({
-        label: <CallHeading receiver="result" method={method} />,
-        resource: (result: unknown) => lazy(() => getTracks(result as MediaStream), {
-          subscribe: ({ reevaluate }) => poll(reevaluate, 1000),
-        }),
-      })) : undefined}
-    />
+    <PanelGroup>
+      <PanelGroup compact>
+        <FeaturePolicyPanel id={pathname + '#camera-policy'} name="camera" />
+        <FeaturePolicyPanel id={pathname + '#microphone-policy'} name="microphone" />
+      </PanelGroup>
+
+      <ObjectViewerPanel
+        id={pathname}
+        evaluationKey={evaluationKey}
+        heading={<MediaRequestHeading options={options} />}
+        fields={(
+          <>
+            <ArgumentFields>
+              <MediaOptionSelect {...audio} />
+              <MediaOptionSelect {...video} />
+            </ArgumentFields>
+            {audio.value === 'custom' && (
+              <MediaConstraintsBuilder track="audio" json={audioJson} constraints={audioConstraints} onChange={setAudioJson} />
+            )}
+            {video.value === 'custom' && (
+              <MediaConstraintsBuilder track="video" json={videoJson} constraints={videoConstraints} onChange={setVideoJson} />
+            )}
+          </>
+        )}
+        controls={(
+          <ActionButton disabled={!canStop} onClick={stopCapture}>
+            <CallHeading code="result.getTracks().forEach(track => track.stop())" />
+          </ActionButton>
+        )}
+        resource={resource}
+        actions={options ? Object.entries(trackMethods).map(([method, getTracks]) => ({
+          label: <CallHeading receiver="result" method={method} />,
+          resource: (result: unknown) => lazy(() => getTracks(result as MediaStream), {
+            subscribe: ({ reevaluate }) => poll(reevaluate, 1000),
+          }),
+        })) : undefined}
+      />
+    </PanelGroup>
   );
 };
 

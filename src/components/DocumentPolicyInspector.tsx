@@ -3,6 +3,7 @@ import { useId, useMemo, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from './ArgumentField';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
+import { featurePolicyComment, FeaturePolicyPanel } from './FeaturePolicyPanel';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { InspectorPage, PanelGroup } from './PanelGroup';
 import { eager } from '#/resource';
@@ -34,6 +35,7 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
   const receiver = ['document.', [api, 'property']] as const;
   const featureListId = useId();
   const [features, setFeatures] = useState<string[]>([]);
+  const [allowedFeatures, setAllowedFeatures] = useState<string[]>();
   const [feature, setFeature] = useState('geolocation');
   const [origin, setOrigin] = useState('');
 
@@ -44,7 +46,11 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
       setFeatures(result ?? []);
       return result;
     }),
-    allowedFeatures: eager(policy.allowedFeatures),
+    allowedFeatures: eager(() => {
+      const result = policy.allowedFeatures();
+      setAllowedFeatures(result);
+      return result;
+    }),
   }), [api, policy]);
 
   const allowsFeature = useMemo(() => eager(() => origin
@@ -52,6 +58,7 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
     : policy.allowsFeature(feature)), [policy, feature, origin]);
 
   const allowlist = useMemo(() => eager(() => policy.getAllowlistForFeature(feature)), [policy, feature]);
+  const blocked = allowedFeatures ? features.filter((item) => !allowedFeatures.includes(item)) : [];
 
   return (
     <InspectorPage>
@@ -61,6 +68,12 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
         name={name}
         resource={resources.policy}
       />
+
+      <PanelGroup compact>
+        {blocked.map((item) => (
+          <FeaturePolicyPanel key={item} id={pathname + '#' + item} name={item} api={api} />
+        ))}
+      </PanelGroup>
 
       <PanelGroup>
         <ArgumentFields>
@@ -88,6 +101,7 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
             />
           )}
           resource={allowsFeature}
+          getRootComment={!origin && features.includes(feature) ? featurePolicyComment : undefined}
         />
 
         <ObjectViewerPanel

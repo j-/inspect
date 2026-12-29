@@ -1,12 +1,9 @@
-import CancelIcon from '@mui/icons-material/Cancel';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import PendingOutlinedIcon from '@mui/icons-material/PendingOutlined';
-import Box from '@mui/material/Box';
 import { useMemo, useState, type Dispatch, type FC, type SetStateAction } from 'react';
+import { AccessHeading } from './AccessHeading';
 import { CallArgument, CallHeading } from './CallHeading';
+import { FeaturePolicyPanel } from './FeaturePolicyPanel';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
+import { PanelGroup } from './PanelGroup';
 import { permissionDescriptor, queryPermission } from '#/permissions';
 import { eager, listen } from '#/resource';
 import { onPromiseSettled } from '#/viewer/observePromise';
@@ -16,6 +13,7 @@ export type PermissionAttempt = { query: Promise<PermissionStatus> } | { error: 
 type PermissionPanelProps = {
   id: string;
   name: string;
+  policyFeature?: string;
   initialQuery?: PermissionAttempt;
   onChange?: () => void;
 };
@@ -23,14 +21,6 @@ type PermissionPanelProps = {
 type QueryState =
   | { state: 'pending'; query?: Promise<PermissionStatus> }
   | { state: PermissionState | 'error' };
-
-const permissionIcons = {
-  granted: { Icon: CheckCircleIcon, color: 'success.main' },
-  prompt: { Icon: HelpOutlineIcon, color: 'action.active' },
-  denied: { Icon: CancelIcon, color: 'error.main' },
-  pending: { Icon: PendingOutlinedIcon, color: 'action.active' },
-  error: { Icon: ErrorOutlineIcon, color: 'error.main' },
-} as const;
 
 const permissionResource = (
   name: string,
@@ -69,29 +59,26 @@ const permissionResource = (
   });
 };
 
-export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name, initialQuery, onChange }) => {
+export const PermissionPanel: FC<PermissionPanelProps> = ({ id, name, policyFeature = name, initialQuery, onChange }) => {
   const [{ state }, setQueryState] = useState<QueryState>({ state: 'pending' });
   const resource = useMemo(() => permissionResource(name, initialQuery, setQueryState, onChange), [name, initialQuery, onChange]);
 
-  const { Icon, color } = permissionIcons[state];
   return (
-    <ObjectViewerPanel
-      id={id}
-      collapsible
-      deferContentUntilOpen
-      heading={(
-        <Box component="span" sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, minWidth: 0 }}>
-          <Icon
-            fontSize="inherit"
-            titleAccess={state === 'error' ? 'Permission query failed' : `Permission ${state}`}
-            sx={{ color, width: '1lh', height: '1lh', flexShrink: 0 }}
-          />
-          <CallHeading receiver="navigator.permissions" method="query">
-            <CallArgument value={permissionDescriptor(name)} inlineSingleEntry />
-          </CallHeading>
-        </Box>
-      )}
-      resource={resource}
-    />
+    <PanelGroup compact>
+      <ObjectViewerPanel
+        id={id}
+        collapsible
+        deferContentUntilOpen
+        heading={(
+          <AccessHeading status={state} title={state === 'error' ? 'Permission query failed' : `Permission ${state}`}>
+            <CallHeading receiver="navigator.permissions" method="query">
+              <CallArgument value={permissionDescriptor(name)} inlineSingleEntry />
+            </CallHeading>
+          </AccessHeading>
+        )}
+        resource={resource}
+      />
+      <FeaturePolicyPanel id={id + '-policy'} name={policyFeature} />
+    </PanelGroup>
   );
 };

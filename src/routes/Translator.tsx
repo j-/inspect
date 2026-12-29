@@ -2,6 +2,7 @@ import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useId, useState } from 'react';
 import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
 import { CodeHeading } from '#/components/CodeHeading';
+import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { LanguageModelInspector } from '#/components/LanguageModelInspector';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
@@ -21,6 +22,8 @@ function RouteComponent() {
 
   return (
     <InspectorPage>
+      <FeaturePolicyPanel id={pathname + '#policy'} name="translator" />
+
       <ObjectViewerPanel
         id={pathname}
         heading={<CodeHeading code="window.Translator" />}

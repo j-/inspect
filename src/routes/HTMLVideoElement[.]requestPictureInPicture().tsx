@@ -5,6 +5,7 @@ import sampleVideoUrl from '#/assets/picture-in-picture.mp4?url';
 import { ArgumentCheckbox } from '#/components/ArgumentField';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
+import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PanelGroup } from '#/components/PanelGroup';
 import { eager, lazy, listen } from '#/resource';
@@ -26,6 +27,8 @@ function RouteComponent() {
 
   return (
     <PanelGroup>
+      <FeaturePolicyPanel id={pathname + '#policy'} name="picture-in-picture" />
+
       <PanelGroup compact>
         <Box
           component="video"

@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import { type FC } from 'react';
 import { ObjectCollapseToggleButton } from './ObjectCollapseToggleButton';
+import { ObjectComment } from './ObjectComment';
 import { ObjectLabel } from './ObjectLabel';
 import { ObjectPropertyValue } from './ObjectPropertyValue';
 import { ObjectSymbol } from './ObjectSymbol';
@@ -9,7 +9,6 @@ import { useCanCollapse, useIsCollapsed, useViewerContext } from './providers';
 import { readProperty } from './readProperty';
 import type { RenderValueFunction } from './types';
 import { getName } from './utils';
-import { codeTypography } from '#/theme';
 
 export type ObjectViewArrayProps = {
   value: unknown[];
@@ -51,11 +50,7 @@ export const ArrayContents: FC<ArrayContentsProps> = ({ name, length, items, onT
       const comment = !('error' in item) && getComment?.(path, i, item.value);
       rows.push(
         <li key={i} value={i} style={{ display: 'inline', listStyle: 'none' }}>
-          {comment ? (
-            <Typography component="div" color="hsl(150, 40%, 40%)" style={codeTypography}>
-              {'// '}{comment}
-            </Typography>
-          ) : null}
+          {comment ? <ObjectComment block>{comment}</ObjectComment> : null}
           <ObjectLabel>{String(i)}</ObjectLabel>
           <ObjectSymbol noSelect>{': '}</ObjectSymbol>
           <ObjectPropertyValue name={i} result={item} renderValue={renderValue} />

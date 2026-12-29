@@ -28,8 +28,6 @@ export const Route = createFileRoute('/PressureObserver()')({
 
 const pressureObserver = eager(() => window.PressureObserver);
 const pressureRecord = eager(() => window.PressureRecord);
-const featurePolicy = eager(() => document.featurePolicy!.allowsFeature('compute-pressure'));
-const permissionsPolicy = eager(() => document.permissionsPolicy!.allowsFeature('compute-pressure'));
 
 function RouteComponent() {
   const { pathname } = useLocation();
@@ -42,6 +40,8 @@ function RouteComponent() {
 
   return (
     <InspectorPage>
+      <PermissionPanel id={pathname + '#permission'} name="compute-pressure" />
+
       <PanelGroup>
         <ObjectViewerPanel
           id={pathname}
@@ -64,20 +64,6 @@ function RouteComponent() {
         name="window.PressureRecord"
         resource={pressureRecord}
       />
-
-      <PanelGroup compact heading="Permissions and policy">
-        <PermissionPanel id={pathname + '#permission'} name="compute-pressure" />
-        <ObjectViewerPanel
-          id={pathname + '#featurePolicy'}
-          heading={<CallHeading code={'document.featurePolicy.allowsFeature("compute-pressure")'} />}
-          resource={featurePolicy}
-        />
-        <ObjectViewerPanel
-          id={pathname + '#permissionsPolicy'}
-          heading={<CallHeading code={'document.permissionsPolicy.allowsFeature("compute-pressure")'} />}
-          resource={permissionsPolicy}
-        />
-      </PanelGroup>
     </InspectorPage>
   );
 }

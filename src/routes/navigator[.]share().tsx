@@ -6,6 +6,7 @@ import type { FC } from 'react';
 import { ArgumentCheckbox, ArgumentFields, OptionalTextField, type FieldProps } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { ClearButton, ControlRow, FileButton, UtilityButton } from '#/components/ControlButton';
+import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { PanelGroup } from '#/components/PanelGroup';
 import { useRequestOptions } from '#/components/useRequestOptions';
@@ -36,6 +37,8 @@ const RouteComponent: FC = () => {
 
   return (
     <PanelGroup>
+      <FeaturePolicyPanel id={pathname + '#policy'} name="web-share" />
+
       <ArgumentFields>
         {textFields.map((name) => (
           <OptionalTextField

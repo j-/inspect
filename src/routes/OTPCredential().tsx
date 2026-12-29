@@ -5,6 +5,7 @@ import { useEffect, useRef, type FC } from 'react';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ActionButton } from '#/components/ControlButton';
+import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
@@ -27,6 +28,8 @@ function RouteComponent() {
   const { pathname } = useLocation();
   return (
     <InspectorPage>
+      <FeaturePolicyPanel id={pathname + '#policy'} name="otp-credentials" />
+
       <PanelGroup>
         <ObjectViewerPanel
           id={pathname}
