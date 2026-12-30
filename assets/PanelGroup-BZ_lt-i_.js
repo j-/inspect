@@ -1,2 +1,0 @@
-import{j as o}from"./react-runtime-DoOa9iL8.js";import{f as a,E as n}from"./main-BTsoFWwA.js";const p=({children:t,sx:s})=>o.jsx(a,{gap:4,minWidth:0,sx:s,children:t}),e=({children:t,heading:s,compact:r})=>o.jsxs(a,{gap:r?1:2,minWidth:0,sx:{"&:empty":{display:"none"}},children:[s&&o.jsx(n,{component:"h2",variant:"subtitle2",color:"text.secondary",children:s}),t]});export{p as I,e as P};
-//# sourceMappingURL=PanelGroup-BZ_lt-i_.js.map
