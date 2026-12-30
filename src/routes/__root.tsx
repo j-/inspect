@@ -13,8 +13,21 @@ import { StatusAlert } from '#/components/StatusAlert';
 import { registerOfflineWorker } from '#/offlineRegistration';
 import { theme } from '#/theme';
 
+const pageNames: Record<string, string> = {
+  '/': 'Kitchen sink',
+  '/fullscreen': 'Fullscreen',
+  '/globals': 'Globals',
+  '/listeners': 'Event listeners',
+  '/offline': 'Offline',
+  '/prototype': 'Constructor prototypes',
+  '/sensors': 'Sensors',
+};
+
+// Use the matched route so API spelling survives base paths, query strings and hashes.
+const pageTitle = (path: string) => `${pageNames[path] ?? path.slice(1)} – Inspect`;
+
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches, match }) => ({
     meta: [
       {
         charSet: 'utf-8',
@@ -24,7 +37,7 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Inspect',
+        title: match.globalNotFound ? 'Not found – Inspect' : pageTitle(matches.at(-1)?.fullPath ?? '/'),
       },
     ],
     links: [
