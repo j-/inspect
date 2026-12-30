@@ -1,20 +1,16 @@
-import { canRenderUnquotedPropertyKey, renderFullPath } from './viewer/utils';
+import { constructorPrototypes } from './prototypes';
 
 export type ListenerMap = Map<string, object[]>;
 
 // Keep one name per prototype. Prefer HTMLImageElement over aliases such as Image.
 const eventTargetPrototypes = (scope: object) => {
   const names = new Map<object, string>();
-  for (const key of Reflect.ownKeys(scope)) {
-    const constructor = Object.getOwnPropertyDescriptor(scope, key)?.value;
-    if (typeof constructor !== 'function') continue;
-    const prototype = Object.getOwnPropertyDescriptor(constructor, 'prototype')?.value;
+  for (const { key, name, constructor, prototype } of constructorPrototypes(scope)) {
     if (prototype !== EventTarget.prototype && !(prototype instanceof EventTarget)) continue;
     if (names.has(prototype)) {
       if (Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value !== constructor) continue;
       if (Object.getOwnPropertyDescriptor(constructor, 'name')?.value !== key) continue;
     }
-    const name = typeof key === 'string' && canRenderUnquotedPropertyKey(key) ? key : renderFullPath(['window', key]);
     names.set(prototype, name);
   }
   return names;

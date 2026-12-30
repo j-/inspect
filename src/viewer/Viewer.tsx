@@ -8,6 +8,8 @@ export type ViewerProps = {
   id: string;
   object: unknown;
   name?: string;
+  /** Inspect the root's own members, showing accessor functions without invoking them. */
+  viewAsPrototype?: boolean;
   defaultIsExpanded?: IsExpandedFunction;
   filterKeys?: FilterKeysPredicate;
   getComment?: PathCommentFunction;
@@ -19,6 +21,7 @@ export const Viewer: FC<ViewerProps> = ({
   id,
   object,
   name,
+  viewAsPrototype,
   defaultIsExpanded,
   filterKeys,
   getComment,
@@ -36,7 +39,7 @@ export const Viewer: FC<ViewerProps> = ({
       getComment={getComment}
       useGetThisObject={useGetThisObject}
     >
-      <ObjectView />
+      <ObjectView viewAsPrototype={viewAsPrototype} />
       {comment ? <ObjectComment>{comment}</ObjectComment> : null}
     </RootViewerProvider>
   );

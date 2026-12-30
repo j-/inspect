@@ -48,10 +48,17 @@ const renderChild = (type: ViewerPathStepType): RenderValueFunction => (value, k
   </PartViewerProvider>
 );
 
-export const ObjectView: FC = () => {
+type ObjectViewProps = { viewAsPrototype?: boolean };
+
+export const ObjectView: FC<ObjectViewProps> = ({ viewAsPrototype }) => {
   const context = useViewerContext();
   const { thisPath, useGetThisObject } = context;
   const value = useGetThisObject();
+
+  // Array.prototype and Function.prototype need the same inspection as other prototypes.
+  if (viewAsPrototype && (isObject(value) || isFunction(value))) {
+    return <ObjectViewObject value={value} viewAsPrototype renderValue={renderChild('object')} />;
+  }
 
   if (isNull(value)) {
     return <ObjectViewNull />;

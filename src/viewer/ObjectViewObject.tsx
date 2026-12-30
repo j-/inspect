@@ -13,14 +13,15 @@ type ObjectViewObjectProps = {
   value: object;
   label?: ReactNode;
   keys?: KeyDescriptor[];
+  viewAsPrototype?: boolean;
   renderValue: RenderValueFunction;
 };
 
-export const ObjectViewObject: FC<ObjectViewObjectProps> = ({ value, label, keys, renderValue }) => {
+export const ObjectViewObject: FC<ObjectViewObjectProps> = ({ value, label, keys, viewAsPrototype, renderValue }) => {
   const { thisPath, filterKeys } = useViewerContext();
   const [isCollapsed, setIsCollapsed] = useIsCollapsed();
   const canCollapse = useCanCollapse();
-  const inspection = inspectObject(value, { path: thisPath, filterKeys, keys });
+  const inspection = inspectObject(value, { path: thisPath, filterKeys, keys, viewAsPrototype });
   const { name, length, keys: visibleKeys } = inspection;
 
   if (!visibleKeys.length) return <ObjectSymbol>{'{}'}</ObjectSymbol>;
@@ -28,7 +29,7 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({ value, label, keys
   const path = thisPath.map(({ key }) => key);
   return (
     <>
-      {label != null ? <>{label}{' '}</> : (
+      {label != null ? <>{label}{' '}</> : !viewAsPrototype && (
         <ObjectLabel>
           {length === undefined ? name : `${name}(${length})`}{' '}
         </ObjectLabel>

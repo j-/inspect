@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
 
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inspectListeners } from './listeners';
 import { Route } from './routes/listeners';
 
-const Inspector = Route.options.component!;
+const renderInspector = async () => {
+  const router = createRouter({
+    routeTree: createRootRoute({ component: Route.options.component }),
+    history: createMemoryHistory(),
+  });
+  await act(async () => { render(<RouterProvider router={router} />); });
+};
 
 afterEach(() => {
   cleanup();
@@ -83,7 +90,7 @@ it('keeps accepting keystrokes as the filter narrows rows with native accessors'
   Object.defineProperty(OtherTarget.prototype, 'onabort', handler);
   vi.stubGlobal('OneTarget', OneTarget);
   vi.stubGlobal('OtherTarget', OtherTarget);
-  await act(async () => { render(<Inspector />); });
+  await renderInspector();
 
   const input = screen.getByLabelText<HTMLInputElement>('Filter');
   act(() => input.focus());
@@ -108,12 +115,13 @@ it('filters the live map, logs prototype references and copies readable target n
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   vi.stubGlobal('DemoTarget', DemoTarget);
   vi.stubGlobal('ChildTarget', ChildTarget);
-  await act(async () => { render(<Inspector />); });
+  await renderInspector();
   const filter = screen.getByLabelText('Filter');
   fireEvent.change(filter, { target: { value: 'ONDEMO' } });
   expect(screen.getByRole('definition').textContent).toBe('DemoTarget');
   await act(async () => { fireEvent.click(screen.getByLabelText('Include inherited handlers')); });
   expect(screen.getByRole('definition').textContent).toBe('ChildTarget, DemoTarget');
+  expect(screen.getByRole('link', { name: 'ChildTarget' }).getAttribute('href')).toBe('/prototype?input=ChildTarget');
   fireEvent.change(filter, { target: { value: 'window.ChildTarget.prototype' } });
   fireEvent.click(screen.getByLabelText('Log to console', { selector: 'button' }));
   const [handlers] = log.mock.lastCall!;

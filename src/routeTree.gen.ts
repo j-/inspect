@@ -27,6 +27,7 @@ import { Route as UseRouterStateRouteImport } from './routes/useRouterState()'
 import { Route as UseRouterRouteImport } from './routes/useRouter()'
 import { Route as UseLocationRouteImport } from './routes/useLocation()'
 import { Route as SensorsRouteImport } from './routes/sensors'
+import { Route as PrototypeRouteImport } from './routes/prototype'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as NavigatorDotwakeLockRouteImport } from './routes/navigator[.]wakeLock'
 import { Route as NavigatorDotvibrateRouteImport } from './routes/navigator[.]vibrate()'
@@ -190,6 +191,11 @@ const UseLocationRoute = UseLocationRouteImport.update({
 const SensorsRoute = SensorsRouteImport.update({
   id: '/sensors',
   path: '/sensors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrototypeRoute = PrototypeRouteImport.update({
+  id: '/prototype',
+  path: '/prototype',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfflineRoute = OfflineRouteImport.update({
@@ -616,6 +622,7 @@ export interface FileRoutesByFullPath {
   '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/offline': typeof OfflineRoute
+  '/prototype': typeof PrototypeRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
   '/useRouter()': typeof UseRouterRoute
@@ -704,6 +711,7 @@ export interface FileRoutesByTo {
   '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/offline': typeof OfflineRoute
+  '/prototype': typeof PrototypeRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
   '/useRouter()': typeof UseRouterRoute
@@ -793,6 +801,7 @@ export interface FileRoutesById {
   '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
   '/offline': typeof OfflineRoute
+  '/prototype': typeof PrototypeRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
   '/useRouter()': typeof UseRouterRoute
@@ -883,6 +892,7 @@ export interface FileRouteTypes {
     | '/navigator.vibrate()'
     | '/navigator.wakeLock'
     | '/offline'
+    | '/prototype'
     | '/sensors'
     | '/useLocation()'
     | '/useRouter()'
@@ -971,6 +981,7 @@ export interface FileRouteTypes {
     | '/navigator.vibrate()'
     | '/navigator.wakeLock'
     | '/offline'
+    | '/prototype'
     | '/sensors'
     | '/useLocation()'
     | '/useRouter()'
@@ -1059,6 +1070,7 @@ export interface FileRouteTypes {
     | '/navigator.vibrate()'
     | '/navigator.wakeLock'
     | '/offline'
+    | '/prototype'
     | '/sensors'
     | '/useLocation()'
     | '/useRouter()'
@@ -1148,6 +1160,7 @@ export interface RootRouteChildren {
   NavigatorDotvibrateRoute: typeof NavigatorDotvibrateRoute
   NavigatorDotwakeLockRoute: typeof NavigatorDotwakeLockRoute
   OfflineRoute: typeof OfflineRoute
+  PrototypeRoute: typeof PrototypeRoute
   SensorsRoute: typeof SensorsRoute
   UseLocationRoute: typeof UseLocationRoute
   UseRouterRoute: typeof UseRouterRoute
@@ -1294,6 +1307,13 @@ declare module '@tanstack/react-router' {
       path: '/sensors'
       fullPath: '/sensors'
       preLoaderRoute: typeof SensorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prototype': {
+      id: '/prototype'
+      path: '/prototype'
+      fullPath: '/prototype'
+      preLoaderRoute: typeof PrototypeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offline': {
@@ -1850,6 +1870,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotvibrateRoute: NavigatorDotvibrateRoute,
   NavigatorDotwakeLockRoute: NavigatorDotwakeLockRoute,
   OfflineRoute: OfflineRoute,
+  PrototypeRoute: PrototypeRoute,
   SensorsRoute: SensorsRoute,
   UseLocationRoute: UseLocationRoute,
   UseRouterRoute: UseRouterRoute,

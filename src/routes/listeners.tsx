@@ -1,7 +1,8 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { ClientOnly, createFileRoute } from '@tanstack/react-router';
-import { useMemo, useState, type FC } from 'react';
+import { Fragment, useMemo, useState, type FC } from 'react';
+import { AppLink } from '#/components/AppLink';
 import { ArgumentCheckbox, ArgumentField, ArgumentFields } from '#/components/ArgumentField';
 import { CodeHeading, syntaxColors } from '#/components/CodeHeading';
 import { Panel } from '#/components/Panel';
@@ -114,7 +115,12 @@ const Targets: FC<TargetsProps> = ({ targets }) => {
   const visible = expanded ? targets : targets.slice(0, previewSize);
   return (
     <>
-      {visible.join(', ')}
+      {visible.map((name, index) => (
+        <Fragment key={name}>
+          {index > 0 && ', '}
+          <AppLink to="/prototype" search={{ input: name }} variant="inherit" underline="hover">{name}</AppLink>
+        </Fragment>
+      ))}
       {targets.length > previewSize && (
         <Button size="small" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} sx={{ py: 0, ml: 0.5 }}>
           {expanded ? 'Show less' : `+${targets.length - previewSize} more`}

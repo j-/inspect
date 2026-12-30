@@ -84,6 +84,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   actions,
   onClear,
   onEvaluate,
+  viewAsPrototype,
   defaultIsExpanded,
   filterKeys,
   getComment,
@@ -97,7 +98,7 @@ export const ObjectViewerPanel: FC<ObjectViewerPanelProps> = ({
   const deferred = deferContentUntilOpen && !!panelProps.collapsible && !!panelProps.heading && !opened;
   const content = {
     id, name, result, controls, actions, onClear, onEvaluate,
-    defaultIsExpanded, filterKeys, getComment, getRootComment, useGetThisObject,
+    viewAsPrototype, defaultIsExpanded, filterKeys, getComment, getRootComment, useGetThisObject,
   };
   return (
     <Panel

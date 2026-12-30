@@ -1,13 +1,14 @@
 import { ObjectSnapshot } from './ObjectSnapshot';
 import { type PropertyRead, readProperty } from './readProperty';
 import type { FilterKeysPredicate, ViewerPathStep } from './types';
-import { getName, type KeyDescriptor, orderedKeys } from './utils';
+import { describeKey, getName, type KeyDescriptor, orderedKeys } from './utils';
 import { getPictureInPictureWindowKeys } from '#/pictureInPicture';
 
 type InspectionOptions = {
   path?: ViewerPathStep[];
   filterKeys?: FilterKeysPredicate;
   keys?: KeyDescriptor[];
+  viewAsPrototype?: boolean;
 };
 
 type ObjectInspection = {
@@ -21,11 +22,13 @@ type ObjectInspection = {
 // Discover visible keys without invoking getters. Only expanded views read values.
 export const inspectObject = (
   object: object,
-  { path = [], filterKeys, keys }: InspectionOptions = {},
+  { path = [], filterKeys, keys, viewAsPrototype }: InspectionOptions = {},
 ): ObjectInspection => {
   const snapshot = ObjectSnapshot.is(object) ? object : undefined;
   const allowedKeys = getPictureInPictureWindowKeys(object);
-  const descriptors = keys ?? snapshot?.keys ?? orderedKeys(object);
+  const descriptors = viewAsPrototype
+    ? Reflect.ownKeys(object).flatMap((key) => describeKey(object, key))
+    : keys ?? snapshot?.keys ?? orderedKeys(object);
   const length: unknown = snapshot
     ? snapshot.read('length')?.value
     : Object.getOwnPropertyDescriptor(object, 'length')?.value;
@@ -37,6 +40,7 @@ export const inspectObject = (
       (!allowedKeys || allowedKeys.has(key)) && (!filterKeys || filterKeys(object, path, key))
     )),
     read: ({ key, kind }) => {
+      if (viewAsPrototype) return { value: Object.getOwnPropertyDescriptor(object, key)?.[kind] };
       if (kind === 'set') return undefined;
       return snapshot ? snapshot.read(key) : readProperty(object, key);
     },
