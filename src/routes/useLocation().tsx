@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/useLocation()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['TanStack Router location'] },
 });
 
 function RouteComponent() {

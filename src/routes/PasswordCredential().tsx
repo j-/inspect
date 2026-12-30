@@ -16,6 +16,12 @@ import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/PasswordCredential()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Credential Management', 'navigator.credentials.create()', 'navigator.credentials.store()',
+      'password manager',
+    ],
+  },
 });
 
 const passwordCredential = eager(() => window.PasswordCredential);

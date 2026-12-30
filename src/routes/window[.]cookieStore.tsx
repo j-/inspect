@@ -11,6 +11,11 @@ import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/window.cookieStore')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'cookies', 'window.cookieStore.get()', 'window.cookieStore.getAll()', 'CookieChangeEvent',
+    ],
+  },
 });
 
 const getCookieStore = () => window.cookieStore;

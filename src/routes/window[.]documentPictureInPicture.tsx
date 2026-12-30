@@ -23,6 +23,11 @@ import { onPromiseSettled } from '#/viewer/observePromise';
 
 export const Route = createFileRoute('/window.documentPictureInPicture')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'DocumentPictureInPicture', 'document PiP', 'window.documentPictureInPicture.requestWindow()',
+    ],
+  },
 });
 
 function usePictureInPicture() {

@@ -17,6 +17,7 @@ import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/CloseWatcher()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['new CloseWatcher()', 'close request', 'requestClose()', 'Escape key'] },
 });
 
 const closeWatcher = eager(() => window.CloseWatcher);

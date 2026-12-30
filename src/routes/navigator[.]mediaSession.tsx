@@ -23,6 +23,14 @@ import { eager, lazy, poll } from '#/resource';
 
 export const Route = createFileRoute('/navigator.mediaSession')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'media controls', 'new MediaMetadata()', 'playbackState',
+      'navigator.mediaSession.setActionHandler()', 'navigator.mediaSession.setPositionState()',
+      'navigator.mediaSession.setMicrophoneActive()', 'navigator.mediaSession.setCameraActive()',
+      'navigator.mediaSession.setScreenshareActive()',
+    ],
+  },
 });
 
 const mediaSession = eager(() => navigator.mediaSession, {

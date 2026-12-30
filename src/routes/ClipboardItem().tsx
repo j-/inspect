@@ -10,6 +10,12 @@ import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/ClipboardItem()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new ClipboardItem()', 'ClipboardItem.supports()', 'navigator.clipboard.write()',
+      'copy to clipboard',
+    ],
+  },
 });
 
 const clipboardItemResource = eager(() => window.ClipboardItem);

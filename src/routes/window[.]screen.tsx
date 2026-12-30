@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/window.screen')({
   component: RouteComponent,
+  staticData: { searchAliases: ['Screen', 'ScreenOrientation', 'screen resolution', 'colorDepth'] },
 });
 
 function RouteComponent() {

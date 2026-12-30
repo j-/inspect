@@ -10,6 +10,12 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/LanguageDetector')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'language detection', 'LanguageDetector.availability()', 'LanguageDetector.create()',
+      'LanguageDetector.detect()', 'LanguageDetector.measureInputUsage()', 'built-in AI', 'AI',
+    ],
+  },
 });
 
 const detector = eager(() => window.LanguageDetector);

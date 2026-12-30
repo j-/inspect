@@ -45,6 +45,12 @@ const RouteComponent: FC = () => {
 
 export const Route = createFileRoute('/navigator.locks')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Lock', 'Web Locks', 'LockManager', 'navigator.locks.query()', 'navigator.locks.request()',
+      'shared lock', 'exclusive lock',
+    ],
+  },
 });
 
 type LockRequest = {

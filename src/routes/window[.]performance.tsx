@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/window.performance')({
   component: RouteComponent,
+  staticData: { searchAliases: ['PerformanceTiming', 'window.performance.now()', 'timeOrigin'] },
 });
 
 function RouteComponent() {

@@ -14,7 +14,12 @@ import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/HTMLInputElement')({
   component: RouteComponent,
-  staticData: { searchAliases: ['<input>', 'inputmode', 'autocomplete', 'autocapitalize', 'spellcheck'] },
+  staticData: {
+    searchAliases: [
+      '<input>', 'inputmode', 'autocomplete', 'autocapitalize', 'spellcheck', 'input attributes',
+      'enterkeyhint',
+    ],
+  },
 });
 
 function RouteComponent() {

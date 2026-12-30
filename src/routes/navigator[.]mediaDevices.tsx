@@ -7,6 +7,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/navigator.mediaDevices')({
   component: RouteComponent,
+  staticData: { searchAliases: ['camera permission', 'microphone permission', 'display capture'] },
 });
 
 function RouteComponent() {

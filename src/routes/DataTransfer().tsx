@@ -11,6 +11,12 @@ import { observeDataTransfers, type TransferInspection } from '#/dataTransfer';
 
 export const Route = createFileRoute('/DataTransfer()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'drag and drop', 'DragEvent', 'paste', 'ClipboardEvent.clipboardData', 'DataTransferItem',
+      'getAsFileSystemHandle()', 'webkitGetAsEntry()', 'getAsFile()',
+    ],
+  },
 });
 
 type TransferCallsProps = {

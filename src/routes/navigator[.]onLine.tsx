@@ -5,6 +5,7 @@ import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.onLine')({
   component: RouteComponent,
+  staticData: { searchAliases: ['network status', 'offline event'] },
 });
 
 function RouteComponent() {

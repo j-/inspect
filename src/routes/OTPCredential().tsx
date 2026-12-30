@@ -18,7 +18,11 @@ import { onPromiseSettled } from '#/viewer/observePromise';
 
 export const Route = createFileRoute('/OTPCredential()')({
   component: RouteComponent,
-  staticData: { searchAliases: ['WebOTP', 'SMS', 'one-time password', 'navigator.credentials.get()'] },
+  staticData: {
+    searchAliases: [
+      'WebOTP', 'SMS', 'one-time password', 'navigator.credentials.get()', 'Credential Management',
+    ],
+  },
 });
 
 const otpCredential = eager(() => window.OTPCredential);

@@ -19,6 +19,13 @@ import { readProperty } from '#/viewer/readProperty';
 
 export const Route = createFileRoute('/fullscreen')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Element.requestFullscreen()', 'document.exitFullscreen()', 'document.fullscreenElement',
+      'document.fullscreenEnabled', 'fullscreenchange', 'webkitEnterFullscreen()',
+      'webkitSetPresentationMode()', 'webkitSupportsPresentationMode()',
+    ],
+  },
 });
 
 const targets = ['document', 'document.documentElement', 'document.body', 'element', 'video'] as const;

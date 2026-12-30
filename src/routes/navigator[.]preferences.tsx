@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/navigator.preferences')({
   component: RouteComponent,
+  staticData: { searchAliases: ['Web Preferences', 'PreferenceManager'] },
 });
 
 function RouteComponent() {

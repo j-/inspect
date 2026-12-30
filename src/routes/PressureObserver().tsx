@@ -24,6 +24,7 @@ import { onPromiseSettled } from '#/viewer/observePromise';
 
 export const Route = createFileRoute('/PressureObserver()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['new PressureObserver()', 'Compute Pressure', 'CPU pressure', 'PressureRecord'] },
 });
 
 const pressureObserver = eager(() => window.PressureObserver);

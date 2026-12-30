@@ -11,6 +11,13 @@ import type { PathCommentFunction } from '#/viewer/types';
 
 export const Route = createFileRoute('/navigator.storage')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'StorageManager', 'navigator.storage.estimate()', 'navigator.storage.persist()',
+      'navigator.storage.persisted()', 'navigator.storage.getDirectory()', 'quota', 'persistent storage',
+      'origin private file system', 'OPFS', 'FileSystemDirectoryHandle', 'storage usage',
+    ],
+  },
 });
 
 const byteUnits = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];

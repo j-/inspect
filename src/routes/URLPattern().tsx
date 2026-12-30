@@ -16,6 +16,11 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/URLPattern()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new URLPattern()', 'URLPatternInit', 'URLPattern.test()', 'URLPattern.exec()', 'URL matching',
+    ],
+  },
 });
 
 const urlPattern = eager(() => window.URLPattern);

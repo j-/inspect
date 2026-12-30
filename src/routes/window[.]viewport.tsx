@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/window.viewport')({
   component: RouteComponent,
+  staticData: { searchAliases: ['viewport segments', 'foldable'] },
 });
 
 function RouteComponent() {

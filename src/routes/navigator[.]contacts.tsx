@@ -98,4 +98,10 @@ const RouteComponent: FC = () => {
 
 export const Route = createFileRoute('/navigator.contacts')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Contact Picker', 'ContactsManager', 'navigator.contacts.getProperties()',
+      'navigator.contacts.select()',
+    ],
+  },
 });

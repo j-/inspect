@@ -10,6 +10,7 @@ import { eager, listen, type Resource } from '#/resource';
 
 export const Route = createFileRoute('/navigator.clipboard.onclipboardchange')({
   component: RouteComponent,
+  staticData: { searchAliases: ['ClipboardChangeEvent'] },
 });
 
 type ClipboardChangeEntry = {

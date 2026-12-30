@@ -9,6 +9,12 @@ import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.keyboard')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'KeyboardLayoutMap', 'navigator.keyboard.getLayoutMap()', 'navigator.keyboard.lock()',
+      'navigator.keyboard.unlock()',
+    ],
+  },
 });
 
 function RouteComponent() {

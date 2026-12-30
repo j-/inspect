@@ -10,6 +10,11 @@ import { eager, listen, type Resource } from '#/resource';
 
 export const Route = createFileRoute('/navigator.wakeLock')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Screen Wake Lock', 'WakeLockSentinel', 'navigator.wakeLock.request()', 'keep screen awake',
+    ],
+  },
 });
 
 function RouteComponent() {

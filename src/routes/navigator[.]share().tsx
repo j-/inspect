@@ -66,6 +66,7 @@ const RouteComponent: FC = () => {
 
 export const Route = createFileRoute('/navigator.share()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['share()', 'Web Share', 'navigator.canShare()', 'share files'] },
 });
 
 const ShareFilesField: FC<FieldProps<File[] | undefined>> = ({ id, label, value: files, onChange }) => (

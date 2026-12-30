@@ -7,7 +7,7 @@ export const Route = createFileRoute('/Intl')({
     searchAliases: [
       'Intl.getCanonicalLocales', 'Intl.supportedValuesOf', 'Intl.Collator', 'Intl.DateTimeFormat',
       'Intl.DisplayNames', 'Intl.DurationFormat', 'Intl.ListFormat', 'Intl.Locale', 'Intl.NumberFormat',
-      'Intl.PluralRules', 'Intl.RelativeTimeFormat', 'Intl.Segmenter',
+      'Intl.PluralRules', 'Intl.RelativeTimeFormat', 'Intl.Segmenter', 'internationalization', 'i18n',
     ],
   },
 });

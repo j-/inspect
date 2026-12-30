@@ -20,6 +20,12 @@ import { readProperty } from '#/viewer/readProperty';
 
 export const Route = createFileRoute('/IdleDetector()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new IdleDetector()', 'Idle Detection', 'IdleDetector.requestPermission()', 'userState',
+      'screenState',
+    ],
+  },
 });
 
 const idleDetector = eager(() => window.IdleDetector);

@@ -21,6 +21,7 @@ import { codeTypography } from '#/theme';
 
 export const Route = createFileRoute('/sensors')({
   component: RouteComponent,
+  staticData: { searchAliases: ['Generic Sensor', ...sensorNames] },
 });
 
 const SensorField = createArgumentSelect(sensorNames, (name) => <code>{name}</code>);

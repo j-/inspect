@@ -5,6 +5,7 @@ import { eager, poll } from '#/resource';
 
 export const Route = createFileRoute('/navigator.userActivation')({
   component: RouteComponent,
+  staticData: { searchAliases: ['user gesture', 'transient activation', 'sticky activation', 'hasBeenActive'] },
 });
 
 function RouteComponent() {

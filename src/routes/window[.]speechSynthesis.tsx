@@ -206,4 +206,10 @@ const RouteComponent: FC = () => {
 
 export const Route = createFileRoute('/window.speechSynthesis')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'text to speech', 'TTS', 'new SpeechSynthesisUtterance()', 'SpeechSynthesisVoice',
+      'window.speechSynthesis.getVoices()', 'window.speechSynthesis.speak()', 'voiceschanged',
+    ],
+  },
 });

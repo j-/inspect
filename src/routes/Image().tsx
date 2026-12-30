@@ -18,6 +18,7 @@ import { onPromiseSettled } from '#/viewer/observePromise';
 
 export const Route = createFileRoute('/Image()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['new Image()', 'HTMLImageElement', 'image.decode()', '<img>'] },
 });
 
 const sampleSrc = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAn8B9pXrHAAAAABJRU5ErkJggg==';

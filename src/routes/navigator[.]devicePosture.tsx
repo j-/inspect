@@ -7,6 +7,7 @@ import { useChangeEvent } from '#/components/useChangeEvent';
 
 export const Route = createFileRoute('/navigator.devicePosture')({
   component: RouteComponent,
+  staticData: { searchAliases: ['foldable', 'posture change'] },
 });
 
 type DevicePostureNavigator = Navigator & { readonly devicePosture?: EventTarget };

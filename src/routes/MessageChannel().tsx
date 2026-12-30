@@ -15,6 +15,12 @@ import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/MessageChannel()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new MessageChannel()', 'Channel Messaging', 'MessagePort', 'MessagePort.postMessage()',
+      'MessageEvent',
+    ],
+  },
 });
 
 const messageChannel = eager(() => window.MessageChannel);

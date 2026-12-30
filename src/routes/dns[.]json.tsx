@@ -4,6 +4,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/dns.json')({
   component: RouteComponent,
+  staticData: { searchAliases: ['IANA', 'RDAP', 'domain names'] },
 });
 
 const fetcher = async () => {

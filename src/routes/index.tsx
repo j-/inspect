@@ -101,5 +101,6 @@ const App: FC = () => {
 
 export const Route = createFileRoute('/')({
   component: App,
+  staticData: { searchAliases: ['Kitchen sink', 'Object viewer', 'Circular reference'] },
   notFoundComponent: () => <StatusAlert severity="warning">Not found</StatusAlert>,
 });

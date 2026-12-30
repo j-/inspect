@@ -16,12 +16,18 @@ import { StatusAlert } from '#/components/StatusAlert';
 import { useResourceEvaluation } from '#/components/useResourceEvaluation';
 import { eager, lazy } from '#/resource';
 
-export const Route = createFileRoute('/CompressionStream()')({
-  component: RouteComponent,
-});
-
 // https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream/CompressionStream
 const formats = ['gzip', 'deflate', 'deflate-raw', 'brotli', 'zstd'] as const;
+
+export const Route = createFileRoute('/CompressionStream()')({
+  component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new CompressionStream()', 'Compression Streams', 'new DecompressionStream()', ...formats,
+    ],
+  },
+});
+
 type Format = typeof formats[number];
 const FormatField = createArgumentSelect(formats);
 const compression = eager(() => window.CompressionStream);

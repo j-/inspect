@@ -8,6 +8,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/URL()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['new URL()', 'URLSearchParams', 'query string', 'search parameters'] },
 });
 
 function RouteComponent() {

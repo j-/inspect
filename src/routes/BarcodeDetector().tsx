@@ -18,6 +18,12 @@ import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/BarcodeDetector()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new BarcodeDetector()', 'Barcode Detection', 'QR code', 'BarcodeDetector.getSupportedFormats()',
+      'BarcodeDetector.detect()',
+    ],
+  },
 });
 
 const barcodeDetector = eager(() => window.BarcodeDetector);

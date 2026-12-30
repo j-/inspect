@@ -7,6 +7,11 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/EyeDropper()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new EyeDropper()', 'color picker', 'colour picker', 'EyeDropper.open()', 'sRGBHex',
+    ],
+  },
 });
 
 function RouteComponent() {

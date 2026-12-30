@@ -9,6 +9,7 @@ type WindowWithScreenDetails = Window & { getScreenDetails?: () => Promise<Event
 
 export const Route = createFileRoute('/window.getScreenDetails()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['Window Management', 'multi-screen', 'monitors', 'ScreenDetailed'] },
 });
 
 function RouteComponent() {

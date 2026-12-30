@@ -7,6 +7,13 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/Temporal')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Temporal.Now', 'Temporal.Duration', 'Temporal.Instant', 'Temporal.PlainDate', 'Temporal.PlainTime',
+      'Temporal.PlainDateTime', 'Temporal.PlainMonthDay', 'Temporal.PlainYearMonth',
+      'Temporal.ZonedDateTime', 'time zone',
+    ],
+  },
 });
 
 function RouteComponent() {

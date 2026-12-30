@@ -18,7 +18,12 @@ import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/RTCPeerConnection()')({
   component: RouteComponent,
-  staticData: { searchAliases: ['WebRTC', 'RTCDataChannel'] },
+  staticData: {
+    searchAliases: [
+      'WebRTC', 'RTCDataChannel', 'new RTCPeerConnection()', 'createDataChannel()', 'createOffer()',
+      'createAnswer()', 'SDP', 'ICE gathering',
+    ],
+  },
 });
 
 const peerConnection = eager(() => window.RTCPeerConnection);

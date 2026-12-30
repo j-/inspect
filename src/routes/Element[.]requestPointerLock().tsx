@@ -20,6 +20,11 @@ import { readProperty } from '#/viewer/readProperty';
 
 export const Route = createFileRoute('/Element.requestPointerLock()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'mouse lock', 'document.exitPointerLock()', 'document.pointerLockElement', 'pointerlockchange',
+    ],
+  },
 });
 
 const lockEvents = ['pointerlockchange', 'pointerlockerror'];

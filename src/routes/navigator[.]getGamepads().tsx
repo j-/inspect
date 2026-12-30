@@ -59,6 +59,7 @@ const gamepadResource = eager(() => navigator.getGamepads(), {
 
 export const Route = createFileRoute('/navigator.getGamepads()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['game controller', 'joystick', 'GamepadButton'] },
 });
 
 function RouteComponent() {

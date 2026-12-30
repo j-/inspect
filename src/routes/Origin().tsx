@@ -15,6 +15,11 @@ import { eager, type Resource } from '#/resource';
 
 export const Route = createFileRoute('/Origin()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new Origin()', 'Origin.from()', 'isSameOrigin()', 'isSameSite()', 'opaque origin',
+    ],
+  },
 });
 
 // https://html.spec.whatwg.org/multipage/browsers.html#the-origin-interface

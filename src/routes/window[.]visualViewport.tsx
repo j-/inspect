@@ -10,6 +10,7 @@ const visualViewportResource = eager(getVisualViewport, {
 
 export const Route = createFileRoute('/window.visualViewport')({
   component: RouteComponent,
+  staticData: { searchAliases: ['pinch zoom', 'visualViewport.scale'] },
 });
 
 function RouteComponent() {

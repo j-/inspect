@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/window')({
   component: RouteComponent,
+  staticData: { searchAliases: ['globalThis', 'devicePixelRatio', 'innerWidth', 'innerHeight'] },
 });
 
 function RouteComponent() {

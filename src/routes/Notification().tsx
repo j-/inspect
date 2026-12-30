@@ -21,6 +21,12 @@ import { onPromiseSettled } from '#/viewer/observePromise';
 
 export const Route = createFileRoute('/Notification()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new Notification()', 'notifications', 'Notification.permission',
+      'Notification.requestPermission()', 'ServiceWorkerRegistration.showNotification()',
+    ],
+  },
 });
 
 const notificationClass = eager(() => window.Notification);

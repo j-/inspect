@@ -9,14 +9,21 @@ import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { createArgumentSelect } from '#/components/RequestOptionField';
 import { eager, lazy } from '#/resource';
 
+const algorithms = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'] as const;
+
 export const Route = createFileRoute('/window.crypto')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Web Crypto', 'window.crypto.randomUUID()', 'window.crypto.getRandomValues()', 'SubtleCrypto',
+      'window.crypto.subtle.digest()', 'hash', ...algorithms,
+    ],
+  },
 });
 
 const cryptoResource = eager(() => window.crypto);
 const randomUUIDResource = lazy(() => window.crypto.randomUUID(), { label: 'randomUUID()' });
 const byteLengths = [8, 16, 32, 64] as const;
-const algorithms = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'] as const;
 const LengthField = createArgumentSelect(byteLengths);
 const AlgorithmField = createArgumentSelect(algorithms);
 const randomValuesActions: ActionSectionProps[] = [

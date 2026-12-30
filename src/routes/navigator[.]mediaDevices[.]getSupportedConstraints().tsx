@@ -7,6 +7,7 @@ export const Route = createFileRoute(
   '/navigator.mediaDevices.getSupportedConstraints()',
 )({
   component: RouteComponent,
+  staticData: { searchAliases: ['MediaTrackSupportedConstraints'] },
 });
 
 function RouteComponent() {

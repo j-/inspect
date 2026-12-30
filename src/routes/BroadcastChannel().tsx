@@ -17,6 +17,11 @@ import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/BroadcastChannel()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new BroadcastChannel()', 'BroadcastChannel.postMessage()', 'cross-tab messaging', 'MessageEvent',
+    ],
+  },
 });
 
 const broadcastChannel = eager(() => window.BroadcastChannel);

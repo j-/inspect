@@ -14,6 +14,13 @@ import type { PathCommentFunction } from '#/viewer/types';
 
 export const Route = createFileRoute('/navigator.geolocation')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'GPS', 'latitude', 'longitude', 'GeolocationPosition', 'GeolocationCoordinates',
+      'navigator.geolocation.getCurrentPosition()', 'navigator.geolocation.watchPosition()',
+      'navigator.geolocation.clearWatch()',
+    ],
+  },
 });
 
 function RouteComponent() {

@@ -83,6 +83,13 @@ const RouteComponent: FC = () => {
 
 export const Route = createFileRoute('/navigator.mediaDevices.getUserMedia()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'camera', 'webcam', 'microphone', 'audio', 'video', 'MediaStream', 'MediaStreamTrack',
+      'MediaTrackConstraints', 'getAudioTracks()', 'getVideoTracks()', 'getTracks()',
+      'MediaStreamConstraints',
+    ],
+  },
 });
 
 const trackMethods = {

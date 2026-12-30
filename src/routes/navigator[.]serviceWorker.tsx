@@ -11,7 +11,14 @@ import { watchRegistration } from '#/serviceWorker';
 
 export const Route = createFileRoute('/navigator.serviceWorker')({
   component: RouteComponent,
-  staticData: { searchAliases: ['ServiceWorkerContainer', 'ServiceWorkerRegistration'] },
+  staticData: {
+    searchAliases: [
+      'ServiceWorkerContainer', 'ServiceWorkerRegistration', 'ServiceWorker',
+      'navigator.serviceWorker.register()', 'navigator.serviceWorker.getRegistration()',
+      'navigator.serviceWorker.getRegistrations()', 'navigator.serviceWorker.startMessages()',
+      'registration.unregister()', 'ServiceWorker.postMessage()',
+    ],
+  },
 });
 
 const events = ['controllerchange', 'message', 'messageerror'] as const;

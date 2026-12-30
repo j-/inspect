@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/navigation')({
   component: RouteComponent,
+  staticData: { searchAliases: ['window.navigation', 'NavigationHistoryEntry', 'navigation.currentEntry'] },
 });
 
 function RouteComponent() {

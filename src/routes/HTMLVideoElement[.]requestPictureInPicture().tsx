@@ -12,6 +12,13 @@ import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/HTMLVideoElement.requestPictureInPicture()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'video PiP', 'PictureInPictureWindow', 'document.exitPictureInPicture()',
+      'document.pictureInPictureElement', 'document.pictureInPictureEnabled',
+      'video.requestPictureInPicture()',
+    ],
+  },
 });
 
 // These properties are absent from some versions of lib.dom.d.ts.

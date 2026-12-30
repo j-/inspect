@@ -5,6 +5,7 @@ import { eager, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.connection')({
   component: RouteComponent,
+  staticData: { searchAliases: ['Network Information', 'effectiveType', 'downlink', 'saveData', 'connection'] },
 });
 
 function RouteComponent() {

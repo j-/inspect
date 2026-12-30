@@ -16,6 +16,7 @@ import { eager, lazy, listen } from '#/resource';
 
 export const Route = createFileRoute('/navigator.vibrate()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['vibration', 'haptic feedback'] },
 });
 
 const vibrate = eager(() => navigator.vibrate);

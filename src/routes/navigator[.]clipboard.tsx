@@ -9,6 +9,12 @@ import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/navigator.clipboard')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Clipboard', 'Async Clipboard', 'navigator.clipboard.read()', 'navigator.clipboard.readText()',
+      'ClipboardItem.getType()', 'paste',
+    ],
+  },
 });
 
 const blobActions: ActionSectionProps[] = [

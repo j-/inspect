@@ -16,6 +16,12 @@ import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/Sanitizer()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'new Sanitizer()', 'HTML Sanitizer', 'Element.setHTML()', 'Element.setHTMLUnsafe()',
+      'Document.parseHTML()', 'Document.parseHTMLUnsafe()',
+    ],
+  },
 });
 
 const sanitizerClass = eager(() => window.Sanitizer);

@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/window.getComputedStyle()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['CSSOM', 'CSSStyleDeclaration', 'CSSStyleProperties', 'computed CSS'] },
 });
 
 function RouteComponent() {

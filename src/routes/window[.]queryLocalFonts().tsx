@@ -7,6 +7,7 @@ import { lazy } from '#/resource';
 
 export const Route = createFileRoute('/window.queryLocalFonts()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['Local Font Access', 'installed fonts', 'FontData'] },
 });
 
 function RouteComponent() {

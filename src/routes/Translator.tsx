@@ -10,6 +10,12 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/Translator')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'translation', 'Translator.availability()', 'Translator.create()',
+      'Translator.translateStreaming()', 'Translator.measureInputUsage()', 'built-in AI', 'AI',
+    ],
+  },
 });
 
 const translator = eager(() => window.Translator);

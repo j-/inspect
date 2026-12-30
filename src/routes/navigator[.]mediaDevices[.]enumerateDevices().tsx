@@ -53,4 +53,10 @@ export const Route = createFileRoute(
   '/navigator.mediaDevices.enumerateDevices()',
 )({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'MediaDeviceInfo', 'InputDeviceInfo.getCapabilities()', 'cameras', 'microphones',
+      'speaker selection', 'torch', 'devicechange', 'videoinput', 'audioinput', 'audiooutput',
+    ],
+  },
 });

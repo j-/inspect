@@ -5,6 +5,7 @@ import { lazy } from '#/resource';
 
 export const Route = createFileRoute('/window.showOpenFilePicker()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['File System Access', 'FileSystemFileHandle', 'open file'] },
 });
 
 function RouteComponent() {

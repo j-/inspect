@@ -10,7 +10,11 @@ import { eager, lazy } from '#/resource';
 
 export const Route = createFileRoute('/navigator.registerProtocolHandler()')({
   component: RouteComponent,
-  staticData: { searchAliases: ['navigator.unregisterProtocolHandler()'] },
+  staticData: {
+    searchAliases: [
+      'navigator.unregisterProtocolHandler()', 'custom protocol', 'URL scheme', 'mailto',
+    ],
+  },
 });
 
 // https://html.spec.whatwg.org/multipage/system-state.html#safelisted-scheme

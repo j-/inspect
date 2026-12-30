@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/Math.random()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['random number', 'PRNG'] },
 });
 
 function RouteComponent() {

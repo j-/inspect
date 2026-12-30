@@ -20,7 +20,13 @@ import { onPromiseSettled } from '#/viewer/observePromise';
 
 export const Route = createFileRoute('/PaymentRequest()')({
   component: RouteComponent,
-  staticData: { searchAliases: ['PaymentResponse'] },
+  staticData: {
+    searchAliases: [
+      'PaymentResponse', 'new PaymentRequest()', 'Secure Payment Confirmation', 'SPC', 'canMakePayment()',
+      'PaymentRequest.getSecurePaymentConfirmationCapabilities()',
+      'PaymentRequest.securePaymentConfirmationAvailability()',
+    ],
+  },
 });
 
 // Static methods missing from lib.dom.d.ts. https://w3c.github.io/secure-payment-confirmation/

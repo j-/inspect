@@ -94,4 +94,9 @@ const RouteComponent: FC = () => {
 
 export const Route = createFileRoute('/navigator.permissions')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'Permissions', 'navigator.permissions.query()', 'PermissionStatus', 'PermissionDescriptor',
+    ],
+  },
 });

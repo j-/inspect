@@ -10,6 +10,12 @@ import { mediaQueries } from '#/mediaQueries';
 
 export const Route = createFileRoute('/window.matchMedia()')({
   component: RouteComponent,
+  staticData: {
+    searchAliases: [
+      'CSS media query', 'CSS media queries', 'MediaQueryListEvent', 'display-mode',
+      'prefers-color-scheme', 'dark mode', 'prefers-reduced-motion',
+    ],
+  },
 });
 
 function RouteComponent() {

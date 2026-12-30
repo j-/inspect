@@ -10,6 +10,7 @@ import { eager, listen, type Resource } from '#/resource';
 
 export const Route = createFileRoute('/navigator.getBattery()')({
   component: RouteComponent,
+  staticData: { searchAliases: ['Battery Status', 'BatteryManager', 'charging'] },
 });
 
 const batteryEvents = ['chargingchange', 'levelchange', 'chargingtimechange', 'dischargingtimechange'];

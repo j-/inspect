@@ -5,6 +5,7 @@ import { eager } from '#/resource';
 
 export const Route = createFileRoute('/document')({
   component: RouteComponent,
+  staticData: { searchAliases: ['DOM', 'HTMLDocument'] },
 });
 
 function RouteComponent() {
