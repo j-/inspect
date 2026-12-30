@@ -58,6 +58,7 @@ import { Route as NavigatorDotclipboardRouteImport } from './routes/navigator[.]
 import { Route as NavigatorDotbluetoothRouteImport } from './routes/navigator[.]bluetooth'
 import { Route as NavigatorRouteImport } from './routes/navigator'
 import { Route as NavigationRouteImport } from './routes/navigation'
+import { Route as HistoryRouteImport } from './routes/history'
 import { Route as GlobalsRouteImport } from './routes/globals'
 import { Route as FullscreenRouteImport } from './routes/fullscreen'
 import { Route as DocumentDotpermissionsPolicyRouteImport } from './routes/document[.]permissionsPolicy'
@@ -355,6 +356,11 @@ const NavigationRoute = NavigationRouteImport.update({
   path: '/navigation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GlobalsRoute = GlobalsRouteImport.update({
   id: '/globals',
   path: '/globals',
@@ -571,6 +577,7 @@ export interface FileRoutesByFullPath {
   '/document.permissionsPolicy': typeof DocumentDotpermissionsPolicyRoute
   '/fullscreen': typeof FullscreenRoute
   '/globals': typeof GlobalsRoute
+  '/history': typeof HistoryRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -657,6 +664,7 @@ export interface FileRoutesByTo {
   '/document.permissionsPolicy': typeof DocumentDotpermissionsPolicyRoute
   '/fullscreen': typeof FullscreenRoute
   '/globals': typeof GlobalsRoute
+  '/history': typeof HistoryRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -744,6 +752,7 @@ export interface FileRoutesById {
   '/document.permissionsPolicy': typeof DocumentDotpermissionsPolicyRoute
   '/fullscreen': typeof FullscreenRoute
   '/globals': typeof GlobalsRoute
+  '/history': typeof HistoryRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -832,6 +841,7 @@ export interface FileRouteTypes {
     | '/document.permissionsPolicy'
     | '/fullscreen'
     | '/globals'
+    | '/history'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -918,6 +928,7 @@ export interface FileRouteTypes {
     | '/document.permissionsPolicy'
     | '/fullscreen'
     | '/globals'
+    | '/history'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -1004,6 +1015,7 @@ export interface FileRouteTypes {
     | '/document.permissionsPolicy'
     | '/fullscreen'
     | '/globals'
+    | '/history'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -1091,6 +1103,7 @@ export interface RootRouteChildren {
   DocumentDotpermissionsPolicyRoute: typeof DocumentDotpermissionsPolicyRoute
   FullscreenRoute: typeof FullscreenRoute
   GlobalsRoute: typeof GlobalsRoute
+  HistoryRoute: typeof HistoryRoute
   NavigationRoute: typeof NavigationRoute
   NavigatorRoute: typeof NavigatorRoute
   NavigatorDotbluetoothRoute: typeof NavigatorDotbluetoothRoute
@@ -1487,6 +1500,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NavigationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/globals': {
       id: '/globals'
       path: '/globals'
@@ -1772,6 +1792,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocumentDotpermissionsPolicyRoute: DocumentDotpermissionsPolicyRoute,
   FullscreenRoute: FullscreenRoute,
   GlobalsRoute: GlobalsRoute,
+  HistoryRoute: HistoryRoute,
   NavigationRoute: NavigationRoute,
   NavigatorRoute: NavigatorRoute,
   NavigatorDotbluetoothRoute: NavigatorDotbluetoothRoute,
