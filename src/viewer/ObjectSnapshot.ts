@@ -14,10 +14,15 @@ export class ObjectSnapshot {
     return Object.getOwnPropertyDescriptor(object, snapshotBrand)?.value === true;
   }
 
-  constructor(object: object, captureValue?: (value: unknown, key: PropertyKey) => unknown) {
+  constructor(
+    object: object,
+    captureValue?: (value: unknown, key: PropertyKey) => unknown,
+    includeKey?: (key: PropertyKey) => boolean,
+  ) {
     Object.defineProperty(this, snapshotBrand, { value: true });
     this.name = getName(object);
-    this.keys = orderedKeys(object);
+    const keys = orderedKeys(object);
+    this.keys = includeKey ? keys.filter(({ key }) => includeKey(key)) : keys;
 
     for (const { key, kind } of this.keys) {
       if (kind === 'set') continue;
