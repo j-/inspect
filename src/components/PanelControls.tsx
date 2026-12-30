@@ -14,6 +14,7 @@ type PanelControlsProps = {
   onEvaluate?: () => void;
   label?: string;
   onClear?: () => void;
+  getCopyValue?: () => unknown;
 };
 
 type CopyFailure = {
@@ -25,7 +26,7 @@ type CopyFailure = {
   noJSON: true;
 };
 
-export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label, onClear, children }) => {
+export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label, onClear, children, getCopyValue }) => {
   const [failure, setFailure] = useState<CopyFailure>();
   const attempt = useRef(0);
   if (!onEvaluate && !onClear && !children) return null;
@@ -37,7 +38,7 @@ export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label
 
     let json: string | undefined;
     try {
-      json = JSON.stringify(state.value, null, 2);
+      json = JSON.stringify(getCopyValue ? getCopyValue() : state.value, null, 2);
     } catch (error) {
       setFailure({ state, operation: 'JSON.stringify()', error });
       return;

@@ -58,6 +58,7 @@ import { Route as NavigatorDotclipboardRouteImport } from './routes/navigator[.]
 import { Route as NavigatorDotbluetoothRouteImport } from './routes/navigator[.]bluetooth'
 import { Route as NavigatorRouteImport } from './routes/navigator'
 import { Route as NavigationRouteImport } from './routes/navigation'
+import { Route as ListenersRouteImport } from './routes/listeners'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as GlobalsRouteImport } from './routes/globals'
 import { Route as FullscreenRouteImport } from './routes/fullscreen'
@@ -356,6 +357,11 @@ const NavigationRoute = NavigationRouteImport.update({
   path: '/navigation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListenersRoute = ListenersRouteImport.update({
+  id: '/listeners',
+  path: '/listeners',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -578,6 +584,7 @@ export interface FileRoutesByFullPath {
   '/fullscreen': typeof FullscreenRoute
   '/globals': typeof GlobalsRoute
   '/history': typeof HistoryRoute
+  '/listeners': typeof ListenersRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -665,6 +672,7 @@ export interface FileRoutesByTo {
   '/fullscreen': typeof FullscreenRoute
   '/globals': typeof GlobalsRoute
   '/history': typeof HistoryRoute
+  '/listeners': typeof ListenersRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -753,6 +761,7 @@ export interface FileRoutesById {
   '/fullscreen': typeof FullscreenRoute
   '/globals': typeof GlobalsRoute
   '/history': typeof HistoryRoute
+  '/listeners': typeof ListenersRoute
   '/navigation': typeof NavigationRoute
   '/navigator': typeof NavigatorRoute
   '/navigator.bluetooth': typeof NavigatorDotbluetoothRoute
@@ -842,6 +851,7 @@ export interface FileRouteTypes {
     | '/fullscreen'
     | '/globals'
     | '/history'
+    | '/listeners'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -929,6 +939,7 @@ export interface FileRouteTypes {
     | '/fullscreen'
     | '/globals'
     | '/history'
+    | '/listeners'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -1016,6 +1027,7 @@ export interface FileRouteTypes {
     | '/fullscreen'
     | '/globals'
     | '/history'
+    | '/listeners'
     | '/navigation'
     | '/navigator'
     | '/navigator.bluetooth'
@@ -1104,6 +1116,7 @@ export interface RootRouteChildren {
   FullscreenRoute: typeof FullscreenRoute
   GlobalsRoute: typeof GlobalsRoute
   HistoryRoute: typeof HistoryRoute
+  ListenersRoute: typeof ListenersRoute
   NavigationRoute: typeof NavigationRoute
   NavigatorRoute: typeof NavigatorRoute
   NavigatorDotbluetoothRoute: typeof NavigatorDotbluetoothRoute
@@ -1500,6 +1513,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NavigationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/listeners': {
+      id: '/listeners'
+      path: '/listeners'
+      fullPath: '/listeners'
+      preLoaderRoute: typeof ListenersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/history': {
       id: '/history'
       path: '/history'
@@ -1793,6 +1813,7 @@ const rootRouteChildren: RootRouteChildren = {
   FullscreenRoute: FullscreenRoute,
   GlobalsRoute: GlobalsRoute,
   HistoryRoute: HistoryRoute,
+  ListenersRoute: ListenersRoute,
   NavigationRoute: NavigationRoute,
   NavigatorRoute: NavigatorRoute,
   NavigatorDotbluetoothRoute: NavigatorDotbluetoothRoute,
