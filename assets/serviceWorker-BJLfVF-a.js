@@ -1,1 +1,0 @@
-import{l as r}from"./resource-BwstnnVi.js";const u=(s,{refresh:a})=>{const o=new Map,n=()=>{const t=[s.installing,s.waiting,s.active];for(const[e,f]of o)t.includes(e)||(f(),o.delete(e));for(const e of t)e&&!o.has(e)&&o.set(e,r(e,n,"statechange"));a()},c=r(s,n,"updatefound");return n(),()=>{c();for(const t of o.values())t()}};export{u as w};
