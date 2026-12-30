@@ -3,7 +3,7 @@ import { eager, listen } from '#/resource';
 
 // Subscribe to the value the panel actually read. A missing or throwing
 // property belongs in the panel and must not leave a waiting message behind.
-export const useChangeEvent = (read: () => EventTarget | undefined) => {
+export const useChangeEvent = (read: () => EventTarget | undefined, eventType = 'change') => {
   const [listening, setListening] = useState(false);
   const [change, setChange] = useState<Event>();
   const resource = useMemo(() => eager(read, {
@@ -12,7 +12,7 @@ export const useChangeEvent = (read: () => EventTarget | undefined) => {
       const unsubscribe = listen(target, (event) => {
         setChange(event);
         refresh();
-      }, 'change');
+      }, eventType);
       setListening(true);
       return () => {
         setListening(false);
@@ -20,7 +20,7 @@ export const useChangeEvent = (read: () => EventTarget | undefined) => {
         unsubscribe();
       };
     },
-  }), [read]);
+  }), [read, eventType]);
 
   const changeResource = useMemo(() => change && eager(() => change), [change]);
   return { resource, change, changeResource, listening };

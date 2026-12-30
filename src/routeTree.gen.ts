@@ -45,6 +45,7 @@ import { Route as NavigatorDotmediaDevicesDotgetUserMediaRouteImport } from './r
 import { Route as NavigatorDotmediaDevicesDotgetSupportedConstraintsRouteImport } from './routes/navigator[.]mediaDevices[.]getSupportedConstraints()'
 import { Route as NavigatorDotmediaDevicesDotenumerateDevicesRouteImport } from './routes/navigator[.]mediaDevices[.]enumerateDevices()'
 import { Route as NavigatorDotmediaDevicesRouteImport } from './routes/navigator[.]mediaDevices'
+import { Route as NavigatorDotmanagedRouteImport } from './routes/navigator[.]managed'
 import { Route as NavigatorDotlocksRouteImport } from './routes/navigator[.]locks'
 import { Route as NavigatorDotkeyboardRouteImport } from './routes/navigator[.]keyboard'
 import { Route as NavigatorDothidRouteImport } from './routes/navigator[.]hid'
@@ -291,6 +292,11 @@ const NavigatorDotmediaDevicesRoute =
     path: '/navigator.mediaDevices',
     getParentRoute: () => rootRouteImport,
   } as any)
+const NavigatorDotmanagedRoute = NavigatorDotmanagedRouteImport.update({
+  id: '/navigator.managed',
+  path: '/navigator.managed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NavigatorDotlocksRoute = NavigatorDotlocksRouteImport.update({
   id: '/navigator.locks',
   path: '/navigator.locks',
@@ -605,6 +611,7 @@ export interface FileRoutesByFullPath {
   '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
+  '/navigator.managed': typeof NavigatorDotmanagedRoute
   '/navigator.mediaDevices': typeof NavigatorDotmediaDevicesRoute
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
   '/navigator.mediaDevices.getSupportedConstraints()': typeof NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute
@@ -694,6 +701,7 @@ export interface FileRoutesByTo {
   '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
+  '/navigator.managed': typeof NavigatorDotmanagedRoute
   '/navigator.mediaDevices': typeof NavigatorDotmediaDevicesRoute
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
   '/navigator.mediaDevices.getSupportedConstraints()': typeof NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute
@@ -784,6 +792,7 @@ export interface FileRoutesById {
   '/navigator.hid': typeof NavigatorDothidRoute
   '/navigator.keyboard': typeof NavigatorDotkeyboardRoute
   '/navigator.locks': typeof NavigatorDotlocksRoute
+  '/navigator.managed': typeof NavigatorDotmanagedRoute
   '/navigator.mediaDevices': typeof NavigatorDotmediaDevicesRoute
   '/navigator.mediaDevices.enumerateDevices()': typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
   '/navigator.mediaDevices.getSupportedConstraints()': typeof NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute
@@ -875,6 +884,7 @@ export interface FileRouteTypes {
     | '/navigator.hid'
     | '/navigator.keyboard'
     | '/navigator.locks'
+    | '/navigator.managed'
     | '/navigator.mediaDevices'
     | '/navigator.mediaDevices.enumerateDevices()'
     | '/navigator.mediaDevices.getSupportedConstraints()'
@@ -964,6 +974,7 @@ export interface FileRouteTypes {
     | '/navigator.hid'
     | '/navigator.keyboard'
     | '/navigator.locks'
+    | '/navigator.managed'
     | '/navigator.mediaDevices'
     | '/navigator.mediaDevices.enumerateDevices()'
     | '/navigator.mediaDevices.getSupportedConstraints()'
@@ -1053,6 +1064,7 @@ export interface FileRouteTypes {
     | '/navigator.hid'
     | '/navigator.keyboard'
     | '/navigator.locks'
+    | '/navigator.managed'
     | '/navigator.mediaDevices'
     | '/navigator.mediaDevices.enumerateDevices()'
     | '/navigator.mediaDevices.getSupportedConstraints()'
@@ -1143,6 +1155,7 @@ export interface RootRouteChildren {
   NavigatorDothidRoute: typeof NavigatorDothidRoute
   NavigatorDotkeyboardRoute: typeof NavigatorDotkeyboardRoute
   NavigatorDotlocksRoute: typeof NavigatorDotlocksRoute
+  NavigatorDotmanagedRoute: typeof NavigatorDotmanagedRoute
   NavigatorDotmediaDevicesRoute: typeof NavigatorDotmediaDevicesRoute
   NavigatorDotmediaDevicesDotenumerateDevicesRoute: typeof NavigatorDotmediaDevicesDotenumerateDevicesRoute
   NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute: typeof NavigatorDotmediaDevicesDotgetSupportedConstraintsRoute
@@ -1433,6 +1446,13 @@ declare module '@tanstack/react-router' {
       path: '/navigator.mediaDevices'
       fullPath: '/navigator.mediaDevices'
       preLoaderRoute: typeof NavigatorDotmediaDevicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navigator.managed': {
+      id: '/navigator.managed'
+      path: '/navigator.managed'
+      fullPath: '/navigator.managed'
+      preLoaderRoute: typeof NavigatorDotmanagedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.locks': {
@@ -1849,6 +1869,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDothidRoute: NavigatorDothidRoute,
   NavigatorDotkeyboardRoute: NavigatorDotkeyboardRoute,
   NavigatorDotlocksRoute: NavigatorDotlocksRoute,
+  NavigatorDotmanagedRoute: NavigatorDotmanagedRoute,
   NavigatorDotmediaDevicesRoute: NavigatorDotmediaDevicesRoute,
   NavigatorDotmediaDevicesDotenumerateDevicesRoute:
     NavigatorDotmediaDevicesDotenumerateDevicesRoute,

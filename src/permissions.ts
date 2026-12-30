@@ -1,5 +1,6 @@
 // Permission name candidates and descriptor requirements
 // - W3C Permissions Registry: https://w3c.github.io/permissions-registry/
+// - Device Attributes API: https://wicg.github.io/WebApiDevice/device_attributes/
 // - Chromium ParsePermissionDescriptor: https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/modules/permissions/permission_utils.cc
 // - Gecko Permissions WebIDL: https://github.com/mozilla/gecko-dev/blob/master/dom/webidl/Permissions.webidl
 // - WebKit PermissionName WebIDL: https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/permissions/PermissionName.idl
@@ -17,6 +18,7 @@ export const knownPermissionNames = [
   'clipboard-read',
   'clipboard-write',
   'compute-pressure',
+  'device-attributes',
   'display-capture',
   'fullscreen',
   'geolocation',
