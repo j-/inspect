@@ -40,7 +40,7 @@ export const ObjectPropertyRow: FC<ObjectPropertyRowProps> = ({
           opacity: isPrimaryKey(descriptor) ? 1 : 0.6,
         }}
       >
-        {showAnchor && <a id={fullPath} />}
+        {showAnchor && <a id={fullPath} data-viewer-anchor="" />}
         <ObjectProperty
           name={key}
           kind={kind}

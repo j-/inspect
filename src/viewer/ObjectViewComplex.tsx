@@ -1,5 +1,6 @@
 import Typography from '@mui/material/Typography';
 import { memo } from 'react';
+import { isCrossOriginWindow } from './builtins';
 import { ObjectSymbol } from './ObjectSymbol';
 import { getName } from './utils';
 import { codeTypography } from '#/theme';
@@ -17,7 +18,7 @@ export const ObjectViewComplex = memo<ObjectViewComplexProps>(({ value }) => (
       style={codeTypography}
       color="secondary"
     >
-      {getName(value)}
+      {isCrossOriginWindow(value) ? 'Window' : getName(value)}
     </Typography>
 
     {']'}

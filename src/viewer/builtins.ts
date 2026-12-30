@@ -50,6 +50,18 @@ const nodeType = getter(globalThis.Node?.prototype, 'nodeType');
 const collectionLength = getter(globalThis.HTMLCollection?.prototype, 'length');
 const nodeListLength = getter(globalThis.NodeList?.prototype, 'length');
 const ownerRule = getter(globalThis.CSSStyleSheet?.prototype, 'ownerRule');
+const windowGetter = getter(globalThis, 'window');
+
+// A cross-origin WindowProxy hides its prototype. The native window getter is
+// still accessible and checks its receiver without reading frame contents.
+export const isCrossOriginWindow = (value: unknown) => {
+  if (!windowGetter || !isObject(value) || Object.getPrototypeOf(value) !== null) return false;
+  try {
+    return windowGetter.call(value) === value;
+  } catch {
+    return false;
+  }
+};
 
 // A frame has its own DOM constructors. Keep nested DOM values compact across frames.
 export const isDOMReference = (value: unknown) => {
@@ -69,7 +81,8 @@ export const isDOMReference = (value: unknown) => {
 
   // Window.window is a non-configurable own accessor, unlike most Web IDL attributes.
   const windowProperty = Object.getOwnPropertyDescriptor(value, 'window');
-  if (!windowProperty?.get || windowProperty.configurable) return false;
+  if (!windowProperty?.get) return false;
+  if (windowProperty.configurable) return isCrossOriginWindow(value);
   const prototype = Object.getPrototypeOf(value);
   return prototype !== null && Object.getOwnPropertyDescriptor(prototype, Symbol.toStringTag)?.value === 'Window';
 };
