@@ -45,6 +45,9 @@ export const RegistrationInspector: FC<InspectorProps> = ({ id, changes }) => {
     <>
       <PanelGroup compact>
         <StatusAlert>
+          {import.meta.env.PROD && (
+            <>Inspect registers its offline worker under <code>{import.meta.env.BASE_URL}</code>. </>
+          )}
           The <Link href={exampleScript} target="_blank" rel="noopener noreferrer">example worker</Link> echoes
           messages and stays registered under <code>{exampleScope}</code> until you call <code>unregister()</code>.
           If <code>ready</code> stays pending, <Link href={exampleScope}>open the page within that scope</Link>.

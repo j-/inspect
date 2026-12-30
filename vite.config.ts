@@ -6,9 +6,12 @@ import { transformWithEsbuild } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 import highlightCodeHeadings, { highlightRouteNames } from './highlightCodeHeadings';
+import { offlineBuild } from './offline/build';
 
 const config = defineConfig({
   base: '/inspect/',
+  // Vite's CSS URL transform also reads this shared option when mapping the main chunk.
+  build: { sourcemap: true },
   // Native exceptions can include local names from the inspected expression.
   esbuild: { minifyIdentifiers: false },
   ssr: {
@@ -63,6 +66,7 @@ const config = defineConfig({
     }),
     highlightRouteNames(),
     viteReact({ babel: { plugins: [highlightCodeHeadings] } }),
+    offlineBuild(),
   ],
 });
 

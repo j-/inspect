@@ -27,6 +27,7 @@ import { Route as UseRouterStateRouteImport } from './routes/useRouterState()'
 import { Route as UseRouterRouteImport } from './routes/useRouter()'
 import { Route as UseLocationRouteImport } from './routes/useLocation()'
 import { Route as SensorsRouteImport } from './routes/sensors'
+import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as NavigatorDotwakeLockRouteImport } from './routes/navigator[.]wakeLock'
 import { Route as NavigatorDotvibrateRouteImport } from './routes/navigator[.]vibrate()'
 import { Route as NavigatorDotuserActivationRouteImport } from './routes/navigator[.]userActivation'
@@ -186,6 +187,11 @@ const UseLocationRoute = UseLocationRouteImport.update({
 const SensorsRoute = SensorsRouteImport.update({
   id: '/sensors',
   path: '/sensors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfflineRoute = OfflineRouteImport.update({
+  id: '/offline',
+  path: '/offline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NavigatorDotwakeLockRoute = NavigatorDotwakeLockRouteImport.update({
@@ -588,6 +594,7 @@ export interface FileRoutesByFullPath {
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
+  '/offline': typeof OfflineRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
   '/useRouter()': typeof UseRouterRoute
@@ -672,6 +679,7 @@ export interface FileRoutesByTo {
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
+  '/offline': typeof OfflineRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
   '/useRouter()': typeof UseRouterRoute
@@ -757,6 +765,7 @@ export interface FileRoutesById {
   '/navigator.userActivation': typeof NavigatorDotuserActivationRoute
   '/navigator.vibrate()': typeof NavigatorDotvibrateRoute
   '/navigator.wakeLock': typeof NavigatorDotwakeLockRoute
+  '/offline': typeof OfflineRoute
   '/sensors': typeof SensorsRoute
   '/useLocation()': typeof UseLocationRoute
   '/useRouter()': typeof UseRouterRoute
@@ -843,6 +852,7 @@ export interface FileRouteTypes {
     | '/navigator.userActivation'
     | '/navigator.vibrate()'
     | '/navigator.wakeLock'
+    | '/offline'
     | '/sensors'
     | '/useLocation()'
     | '/useRouter()'
@@ -927,6 +937,7 @@ export interface FileRouteTypes {
     | '/navigator.userActivation'
     | '/navigator.vibrate()'
     | '/navigator.wakeLock'
+    | '/offline'
     | '/sensors'
     | '/useLocation()'
     | '/useRouter()'
@@ -1011,6 +1022,7 @@ export interface FileRouteTypes {
     | '/navigator.userActivation'
     | '/navigator.vibrate()'
     | '/navigator.wakeLock'
+    | '/offline'
     | '/sensors'
     | '/useLocation()'
     | '/useRouter()'
@@ -1096,6 +1108,7 @@ export interface RootRouteChildren {
   NavigatorDotuserActivationRoute: typeof NavigatorDotuserActivationRoute
   NavigatorDotvibrateRoute: typeof NavigatorDotvibrateRoute
   NavigatorDotwakeLockRoute: typeof NavigatorDotwakeLockRoute
+  OfflineRoute: typeof OfflineRoute
   SensorsRoute: typeof SensorsRoute
   UseLocationRoute: typeof UseLocationRoute
   UseRouterRoute: typeof UseRouterRoute
@@ -1242,6 +1255,13 @@ declare module '@tanstack/react-router' {
       path: '/sensors'
       fullPath: '/sensors'
       preLoaderRoute: typeof SensorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offline': {
+      id: '/offline'
+      path: '/offline'
+      fullPath: '/offline'
+      preLoaderRoute: typeof OfflineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navigator.wakeLock': {
@@ -1766,6 +1786,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavigatorDotuserActivationRoute: NavigatorDotuserActivationRoute,
   NavigatorDotvibrateRoute: NavigatorDotvibrateRoute,
   NavigatorDotwakeLockRoute: NavigatorDotwakeLockRoute,
+  OfflineRoute: OfflineRoute,
   SensorsRoute: SensorsRoute,
   UseLocationRoute: UseLocationRoute,
   UseRouterRoute: UseRouterRoute,
