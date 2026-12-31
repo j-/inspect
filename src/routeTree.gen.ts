@@ -15,6 +15,7 @@ import { Route as WindowDotspeechSynthesisRouteImport } from './routes/window[.]
 import { Route as WindowDotshowOpenFilePickerRouteImport } from './routes/window[.]showOpenFilePicker()'
 import { Route as WindowDotscreenRouteImport } from './routes/window[.]screen'
 import { Route as WindowDotqueryLocalFontsRouteImport } from './routes/window[.]queryLocalFonts()'
+import { Route as WindowDotpostMessageRouteImport } from './routes/window[.]postMessage()'
 import { Route as WindowDotperformanceRouteImport } from './routes/window[.]performance'
 import { Route as WindowDotmatchMediaRouteImport } from './routes/window[.]matchMedia()'
 import { Route as WindowDotgetScreenDetailsRouteImport } from './routes/window[.]getScreenDetails()'
@@ -131,6 +132,11 @@ const WindowDotqueryLocalFontsRoute =
     path: '/window.queryLocalFonts()',
     getParentRoute: () => rootRouteImport,
   } as any)
+const WindowDotpostMessageRoute = WindowDotpostMessageRouteImport.update({
+  id: '/window.postMessage()',
+  path: '/window.postMessage()',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WindowDotperformanceRoute = WindowDotperformanceRouteImport.update({
   id: '/window.performance',
   path: '/window.performance',
@@ -642,6 +648,7 @@ export interface FileRoutesByFullPath {
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
   '/window.matchMedia()': typeof WindowDotmatchMediaRoute
   '/window.performance': typeof WindowDotperformanceRoute
+  '/window.postMessage()': typeof WindowDotpostMessageRoute
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
   '/window.showOpenFilePicker()': typeof WindowDotshowOpenFilePickerRoute
@@ -732,6 +739,7 @@ export interface FileRoutesByTo {
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
   '/window.matchMedia()': typeof WindowDotmatchMediaRoute
   '/window.performance': typeof WindowDotperformanceRoute
+  '/window.postMessage()': typeof WindowDotpostMessageRoute
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
   '/window.showOpenFilePicker()': typeof WindowDotshowOpenFilePickerRoute
@@ -823,6 +831,7 @@ export interface FileRoutesById {
   '/window.getScreenDetails()': typeof WindowDotgetScreenDetailsRoute
   '/window.matchMedia()': typeof WindowDotmatchMediaRoute
   '/window.performance': typeof WindowDotperformanceRoute
+  '/window.postMessage()': typeof WindowDotpostMessageRoute
   '/window.queryLocalFonts()': typeof WindowDotqueryLocalFontsRoute
   '/window.screen': typeof WindowDotscreenRoute
   '/window.showOpenFilePicker()': typeof WindowDotshowOpenFilePickerRoute
@@ -915,6 +924,7 @@ export interface FileRouteTypes {
     | '/window.getScreenDetails()'
     | '/window.matchMedia()'
     | '/window.performance'
+    | '/window.postMessage()'
     | '/window.queryLocalFonts()'
     | '/window.screen'
     | '/window.showOpenFilePicker()'
@@ -1005,6 +1015,7 @@ export interface FileRouteTypes {
     | '/window.getScreenDetails()'
     | '/window.matchMedia()'
     | '/window.performance'
+    | '/window.postMessage()'
     | '/window.queryLocalFonts()'
     | '/window.screen'
     | '/window.showOpenFilePicker()'
@@ -1095,6 +1106,7 @@ export interface FileRouteTypes {
     | '/window.getScreenDetails()'
     | '/window.matchMedia()'
     | '/window.performance'
+    | '/window.postMessage()'
     | '/window.queryLocalFonts()'
     | '/window.screen'
     | '/window.showOpenFilePicker()'
@@ -1186,6 +1198,7 @@ export interface RootRouteChildren {
   WindowDotgetScreenDetailsRoute: typeof WindowDotgetScreenDetailsRoute
   WindowDotmatchMediaRoute: typeof WindowDotmatchMediaRoute
   WindowDotperformanceRoute: typeof WindowDotperformanceRoute
+  WindowDotpostMessageRoute: typeof WindowDotpostMessageRoute
   WindowDotqueryLocalFontsRoute: typeof WindowDotqueryLocalFontsRoute
   WindowDotscreenRoute: typeof WindowDotscreenRoute
   WindowDotshowOpenFilePickerRoute: typeof WindowDotshowOpenFilePickerRoute
@@ -1236,6 +1249,13 @@ declare module '@tanstack/react-router' {
       path: '/window.queryLocalFonts()'
       fullPath: '/window.queryLocalFonts()'
       preLoaderRoute: typeof WindowDotqueryLocalFontsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/window.postMessage()': {
+      id: '/window.postMessage()'
+      path: '/window.postMessage()'
+      fullPath: '/window.postMessage()'
+      preLoaderRoute: typeof WindowDotpostMessageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/window.performance': {
@@ -1905,6 +1925,7 @@ const rootRouteChildren: RootRouteChildren = {
   WindowDotgetScreenDetailsRoute: WindowDotgetScreenDetailsRoute,
   WindowDotmatchMediaRoute: WindowDotmatchMediaRoute,
   WindowDotperformanceRoute: WindowDotperformanceRoute,
+  WindowDotpostMessageRoute: WindowDotpostMessageRoute,
   WindowDotqueryLocalFontsRoute: WindowDotqueryLocalFontsRoute,
   WindowDotscreenRoute: WindowDotscreenRoute,
   WindowDotshowOpenFilePickerRoute: WindowDotshowOpenFilePickerRoute,
