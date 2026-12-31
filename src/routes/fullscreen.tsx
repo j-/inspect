@@ -169,9 +169,12 @@ const FullscreenInspector: FC<InspectorProps> = ({ id, name, targetField }) => {
             contain: 'inline-size',
             ...(pinned && {
               position: 'sticky',
-              // Leave room for the mobile navigation bar.
-              top: { xs: 64, sm: 72, lg: 8 },
-              zIndex: 2,
+              // In the single-column layout, leave a line for the pinned panel heading.
+              top: {
+                xs: 'calc(var(--app-bar-height, 0px) + 44px + 8px)',
+                md: 'calc(var(--app-bar-height, 0px) + 8px)',
+              },
+              zIndex: 3,
               boxShadow: 2,
             }),
           }}

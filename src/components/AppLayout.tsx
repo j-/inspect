@@ -55,7 +55,17 @@ export const AppLayout: FC<AppLayoutProps> = ({ children }) => {
         </Suspense>
       )}
 
-      <Box component="main" sx={{ ml: { lg: `${desktopDrawerWidth}px` }, p: { xs: 2, sm: 3, lg: 4 }, minWidth: 0 }}>
+      <Box
+        component="main"
+        sx={{
+          ml: { lg: `${desktopDrawerWidth}px` },
+          p: { xs: 2, sm: 3, lg: 4 },
+          minWidth: 0,
+          // Match the regular MUI Toolbar until the permanent sidebar replaces it.
+          '--app-bar-height': { xs: '56px', sm: '64px', lg: '0px' },
+          [`${theme.breakpoints.down('sm')} and (orientation: landscape)`]: { '--app-bar-height': '48px' },
+        }}
+      >
         {children}
       </Box>
     </>

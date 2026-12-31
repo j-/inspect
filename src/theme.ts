@@ -37,7 +37,8 @@ export const theme = createTheme({
         root: {
           backdropFilter: 'blur(10px)',
           color: '#333',
-          backgroundColor: '#4444',
+          // Keep scrolling code from showing through when backdrop blur isn't rendered.
+          backgroundColor: '#c3c7c9f2',
         },
       },
     },
