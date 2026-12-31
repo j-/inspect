@@ -1,2 +1,0 @@
-import{j as jsxRuntimeExports}from"./react-runtime-DoOa9iL8.js";import{u as useLocation}from"./useLocation-DSi5i_2P.js";import{O as ObjectViewerPanel,e as eager,C as CodeHeading}from"./main-D8EfEOH1.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CodeHeading,{code:["window.",["viewport","property"]]}),name:"window.viewport",resource:eager(()=>window.viewport)})}export{RouteComponent as component};
-//# sourceMappingURL=window_._viewport-dKE2SWak.js.map
