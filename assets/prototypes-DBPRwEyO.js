@@ -1,2 +1,0 @@
-import{aL as n,aM as s,aq as i,K as a}from"./main-CB47OyHB.js";function*p(r){for(const t of Reflect.ownKeys(r)){const e=Object.getOwnPropertyDescriptor(r,t)?.value;if(!n(e))continue;let o;try{if(o=Object.getOwnPropertyDescriptor(e,"prototype")?.value,!s(o)&&!n(o))continue;Reflect.construct(Object,[],e)}catch{continue}const c=typeof t=="string"&&i(t)?t:a(["window",t]);yield{key:t,name:c,constructor:e,prototype:o}}}export{p as c};
-//# sourceMappingURL=prototypes-DBPRwEyO.js.map
