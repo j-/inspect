@@ -2,6 +2,7 @@ import Link from '@mui/material/Link';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useId, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
@@ -45,27 +46,29 @@ const ProtocolHandlerInspector: FC = () => {
   return (
     <InspectorPage>
       <PanelGroup>
-        <ArgumentFields>
-          <ArgumentField
-            label="scheme"
-            list={list}
-            value={scheme}
-            onChange={setScheme}
-            characters={16}
-            helperText="No trailing colon."
-          />
-          <datalist id={list}>
-            {schemes.map((item) => <option key={item} value={item} />)}
-          </datalist>
-          <ArgumentField
-            label="url"
-            value={url}
-            onChange={setUrl}
-            multiline
-            maxRows={3}
-            helperText="Use a same-origin URL with %s where the browser should insert the escaped link."
-          />
-        </ArgumentFields>
+        <ArgumentPanel>
+          <ArgumentFields>
+            <ArgumentField
+              label="scheme"
+              list={list}
+              value={scheme}
+              onChange={setScheme}
+              characters={16}
+              helperText="No trailing colon."
+            />
+            <datalist id={list}>
+              {schemes.map((item) => <option key={item} value={item} />)}
+            </datalist>
+            <ArgumentField
+              label="url"
+              value={url}
+              onChange={setUrl}
+              multiline
+              maxRows={3}
+              helperText="Use a same-origin URL with %s where the browser should insert the escaped link."
+            />
+          </ArgumentFields>
+        </ArgumentPanel>
 
         {Object.entries(methods).map(([method, call]) => (
           <ObjectViewerPanel

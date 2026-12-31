@@ -1,12 +1,11 @@
 import Box from '@mui/material/Box';
-import Checkbox from '@mui/material/Checkbox';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
-import { memo, useCallback, useId, useMemo, useState, type FC } from 'react';
-import { ArgumentField } from '#/components/ArgumentField';
+import { memo, useCallback, useMemo, useState, type FC } from 'react';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { OptionalTextRow } from '#/components/OptionalArgumentRow';
 import { Panel } from '#/components/Panel';
 import { InspectorPage, PanelGroup } from '#/components/PanelGroup';
 import { inputAttributeGroups, type InputAttribute } from '#/inputAttributes';
@@ -126,34 +125,12 @@ type AttributeRowProps = {
   update: (name: string, value: string | null) => void;
 };
 
-const AttributeRow: FC<AttributeRowProps> = memo(({ attribute: { name, values }, value, update }) => {
-  const list = useId();
-  const [draft, setDraft] = useState(values[0]);
-
-  return (
-    <Stack direction="row" alignItems="center" gap={1} sx={{ '& .MuiTextField-root': { maxWidth: '24rem', minWidth: 0 } }}>
-      <Checkbox
-        size="small"
-        checked={value !== null}
-        slotProps={{ input: { 'aria-label': 'Include ' + name } }}
-        onChange={() => {
-          if (value !== null) setDraft(value);
-          update(name, value === null ? draft : null);
-        }}
-      />
-      <ArgumentField
-        label={name}
-        autoComplete="off"
-        clearable
-        list={list}
-        disabled={value === null}
-        value={value ?? draft}
-        placeholder='""'
-        onChange={(next) => update(name, next)}
-      />
-      <datalist id={list}>
-        {values.map((option) => <option key={option} value={option} />)}
-      </datalist>
-    </Stack>
-  );
-});
+const AttributeRow: FC<AttributeRowProps> = memo(({ attribute: { name, values }, value, update }) => (
+  <OptionalTextRow
+    label={name}
+    initialValue={values[0]}
+    suggestions={values}
+    value={value ?? undefined}
+    onChange={(next) => update(name, next ?? null)}
+  />
+));

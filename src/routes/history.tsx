@@ -1,6 +1,7 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { JsonArgumentField, parseJson } from '#/components/JsonArgumentField';
@@ -67,18 +68,20 @@ const StateMethods: FC<StateMethodsProps> = ({ id, onChange }) => {
 
   return (
     <PanelGroup>
-      <ArgumentFields>
-        <JsonArgumentField label="state (JSON)" value={input} onChange={setInput} valid={state !== undefined} />
-        <ArgumentField label="unused" value={unused} onChange={setUnused} characters={10} />
-        <ArgumentField
-          label="url"
-          value={url}
-          onChange={setUrl}
-          placeholder="#step-1"
-          helperText="Leave blank to omit the URL."
-          isUnset={!url}
-        />
-      </ArgumentFields>
+      <ArgumentPanel>
+        <ArgumentFields>
+          <JsonArgumentField label="state (JSON)" value={input} onChange={setInput} valid={state !== undefined} />
+          <ArgumentField label="unused" value={unused} onChange={setUnused} characters={10} />
+          <ArgumentField
+            label="url"
+            value={url}
+            onChange={setUrl}
+            placeholder="#step-1"
+            helperText="Leave blank to omit the URL."
+            isUnset={!url}
+          />
+        </ArgumentFields>
+      </ArgumentPanel>
       {Object.entries(methods).map(([method, call]) => (
         <ObjectViewerPanel
           key={method}

@@ -6,6 +6,7 @@ import Stack from '@mui/material/Stack';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect, useReducer, useRef, useState, type FC, type ReactNode } from 'react';
 import sampleVideoUrl from '#/assets/picture-in-picture.mp4?url';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { FullscreenMethod, FullscreenMethods, FullscreenProperties } from '#/components/FullscreenInspector';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -84,7 +85,11 @@ const activeExit = (element: Element) => {
 function RouteComponent() {
   const { pathname } = useLocation();
   const [name, setName] = useState<TargetName>('document');
-  const targetField = <TargetField label="target" value={name} onChange={setName} />;
+  const targetField = (
+    <ArgumentPanel>
+      <TargetField label="target" value={name} onChange={setName} />
+    </ArgumentPanel>
+  );
 
   return (
     <PanelGroup>
@@ -98,6 +103,8 @@ function RouteComponent() {
 
 type FullscreenEvent = { receiver: 'document' | 'video'; event: Event };
 type InspectorProps = { id: string; name: TargetName; targetField: ReactNode };
+
+const preview = { contain: 'size', width: '100%', aspectRatio: '16 / 9', borderRadius: 1 };
 
 const FullscreenInspector: FC<InspectorProps> = ({ id, name, targetField }) => {
   const [last, setLast] = useState<FullscreenEvent>();
@@ -155,7 +162,7 @@ const FullscreenInspector: FC<InspectorProps> = ({ id, name, targetField }) => {
     >
       {targetField}
       {(name === 'element' || name === 'video') && (
-        <Stack
+        <ArgumentPanel
           sx={{
             gridColumn: 1,
             alignSelf: 'start',
@@ -165,52 +172,42 @@ const FullscreenInspector: FC<InspectorProps> = ({ id, name, targetField }) => {
               // Leave room for the mobile navigation bar.
               top: { xs: 64, sm: 72, lg: 8 },
               zIndex: 2,
-              borderRadius: 1,
-              bgcolor: 'background.paper',
               boxShadow: 2,
             }),
           }}
         >
-          <Box
-            sx={{
-              contain: 'size',
-              width: '100%',
-              aspectRatio: '16 / 9',
-              '& > *': { width: '100%', height: '100%', borderRadius: 1 },
-            }}
-          >
-            {name === 'element' ? (
-              <Stack
-                ref={setElement}
-                role="region"
-                aria-label="Fullscreen test element"
-                alignItems="center"
-                justifyContent="center"
-                gap={1}
-                sx={{
-                  border: 1, borderStyle: 'dashed', borderColor: 'divider',
-                  bgcolor: 'background.paper', color: 'text.secondary',
-                }}
-              >
-                <FullscreenIcon fontSize="large" />
-                <code>element</code>
-                {exitControl}
-              </Stack>
-            ) : (
-              <Box
-                component="video"
-                ref={setVideo}
-                aria-label="Fullscreen test video"
-                src={sampleVideoUrl}
-                controls
-                muted
-                playsInline
-                loop
-                preload="metadata"
-                sx={{ display: 'block', bgcolor: 'black' }}
-              />
-            )}
-          </Box>
+          {name === 'element' ? (
+            <Stack
+              ref={setElement}
+              role="region"
+              aria-label="Fullscreen test element"
+              alignItems="center"
+              justifyContent="center"
+              gap={1}
+              sx={{
+                ...preview,
+                border: 1, borderStyle: 'dashed', borderColor: 'divider',
+                bgcolor: 'background.paper', color: 'text.secondary',
+              }}
+            >
+              <FullscreenIcon fontSize="large" />
+              <code>element</code>
+              {exitControl}
+            </Stack>
+          ) : (
+            <Box
+              component="video"
+              ref={setVideo}
+              aria-label="Fullscreen test video"
+              src={sampleVideoUrl}
+              controls
+              muted
+              playsInline
+              loop
+              preload="metadata"
+              sx={{ ...preview, display: 'block', bgcolor: 'black' }}
+            />
+          )}
           {name === 'video' && (
             <FormControlLabel
               label="Sticky video"
@@ -218,7 +215,7 @@ const FullscreenInspector: FC<InspectorProps> = ({ id, name, targetField }) => {
               sx={{ m: 0, '& .MuiFormControlLabel-label': { typography: 'body2' } }}
             />
           )}
-        </Stack>
+        </ArgumentPanel>
       )}
       <Stack
         gap={2}

@@ -1,6 +1,7 @@
 import { useLocation } from '@tanstack/react-router';
 import { useId, useMemo, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from './ArgumentField';
+import { ArgumentPanel } from './ArgumentPanel';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeHeading } from './CodeHeading';
 import { featurePolicyComment, FeaturePolicyPanel } from './FeaturePolicyPanel';
@@ -76,12 +77,14 @@ export const DocumentPolicyInspector: FC<DocumentPolicyInspectorProps> = ({ api 
       </PanelGroup>
 
       <PanelGroup>
-        <ArgumentFields>
-          <ArgumentField label="feature" value={feature} onChange={setFeature} list={featureListId} />
-          <datalist id={featureListId}>
-            {features.map((item) => <option key={item} value={item} />)}
-          </datalist>
-        </ArgumentFields>
+        <ArgumentPanel>
+          <ArgumentFields>
+            <ArgumentField label="feature" value={feature} onChange={setFeature} list={featureListId} />
+            <datalist id={featureListId}>
+              {features.map((item) => <option key={item} value={item} />)}
+            </datalist>
+          </ArgumentFields>
+        </ArgumentPanel>
 
         <ObjectViewerPanel
           id={pathname + '#allowsFeature'}

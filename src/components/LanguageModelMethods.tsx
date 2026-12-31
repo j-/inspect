@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from './ArgumentField';
+import { ArgumentPanel } from './ArgumentPanel';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeFragment, CodeHeading } from './CodeHeading';
 import { ActionButton } from './ControlButton';
@@ -40,10 +41,12 @@ export const LanguageModelMethods: FC<LanguageModelMethodsProps> = ({ id, receiv
           This instance has been destroyed. Call <code>create()</code> again for a new instance.
         </StatusAlert>
       )}
-      <ArgumentFields>
-        <ArgumentField label="input" multiline minRows={2} value={input} onChange={setInput} />
-        <SignalField {...field('signal')} />
-      </ArgumentFields>
+      <ArgumentPanel>
+        <ArgumentFields>
+          <ArgumentField label="input" multiline minRows={2} value={input} onChange={setInput} />
+          <SignalField {...field('signal')} />
+        </ArgumentFields>
+      </ArgumentPanel>
       <PanelGroup key={JSON.stringify([input, props.withSignal])}>
         {receiver === 'translator' ? (
           <>

@@ -1,5 +1,6 @@
 import { useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from '../ArgumentField';
+import { ArgumentPanel } from '../ArgumentPanel';
 import { JsonArgumentField, parseJson } from '../JsonArgumentField';
 import { PanelGroup } from '../PanelGroup';
 import { NumberOptionField } from '../RequestOptionField';
@@ -115,7 +116,9 @@ export const ListFormatInspector: FC<InspectorProps> = (props) => {
     <>
       {panel}
       <PanelGroup>
-        <JsonArgumentField label="list" value={input} onChange={setInput} valid={list !== undefined} />
+        <ArgumentPanel>
+          <JsonArgumentField label="list" value={input} onChange={setInput} valid={list !== undefined} />
+        </ArgumentPanel>
         {formatter && list !== undefined && (
           <>
             <Method {...method} method="format" read={() => formatter.format(list)} />
@@ -150,10 +153,12 @@ export const RelativeTimeFormatInspector: FC<InspectorProps> = (props) => {
     <>
       {panel}
       <PanelGroup>
-        <ArgumentFields>
-          <NumberOptionField required label="value" value={value} onChange={setValue} />
-          <SuggestedField label="unit" value={unit} suggestions={units} onChange={setUnit} characters={12} />
-        </ArgumentFields>
+        <ArgumentPanel>
+          <ArgumentFields>
+            <NumberOptionField required label="value" value={value} onChange={setValue} />
+            <SuggestedField label="unit" value={unit} suggestions={units} onChange={setUnit} characters={12} />
+          </ArgumentFields>
+        </ArgumentPanel>
         {formatter && (
           <>
             <Method {...method} method="format" read={() => formatter.format(...args)} />

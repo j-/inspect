@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import { useMemo, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from './ArgumentField';
+import { ArgumentPanel } from './ArgumentPanel';
 import { CallArgument, CallHeading } from './CallHeading';
 import { CodeFragment, CodeHeading } from './CodeHeading';
 import { JsonArgumentField, parseJsonObject } from './JsonArgumentField';
@@ -47,16 +48,18 @@ export const HTMLSanitizerInspector: FC<HTMLSanitizerInspectorProps> = ({ id, sa
       <StatusAlert>
         Each call uses a detached document. The resulting markup is displayed as text.
       </StatusAlert>
-      <ArgumentFields>
-        <TargetField label="target" value={target} onChange={setTarget} />
-        {sanitizer
-          ? <SanitizerField label="sanitizer" value={choice} onChange={setChoice} />
-          : <ConfigurationField label="sanitizer" value={configuration} onChange={setChoice} />}
-        {selected === 'custom' && (
-          <JsonArgumentField label="sanitizer JSON" objectOnly value={json} valid={config !== null} onChange={setJson} />
-        )}
-      </ArgumentFields>
-      <ArgumentField label="html" value={html} onChange={setHTML} multiline minRows={3} maxRows={10} />
+      <ArgumentPanel>
+        <ArgumentFields>
+          <TargetField label="target" value={target} onChange={setTarget} />
+          {sanitizer
+            ? <SanitizerField label="sanitizer" value={choice} onChange={setChoice} />
+            : <ConfigurationField label="sanitizer" value={configuration} onChange={setChoice} />}
+          {selected === 'custom' && (
+            <JsonArgumentField label="sanitizer JSON" objectOnly value={json} valid={config !== null} onChange={setJson} />
+          )}
+        </ArgumentFields>
+        <ArgumentField label="html" value={html} onChange={setHTML} multiline minRows={3} maxRows={10} />
+      </ArgumentPanel>
       <Box key={key} sx={{
         display: 'grid',
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },

@@ -3,6 +3,7 @@ import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import sampleVideoUrl from '#/assets/picture-in-picture.mp4?url';
 import { ArgumentCheckbox } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
@@ -36,7 +37,7 @@ function RouteComponent() {
     <PanelGroup>
       <FeaturePolicyPanel id={pathname + '#policy'} name="picture-in-picture" />
 
-      <PanelGroup compact>
+      <ArgumentPanel>
         <Box
           component="video"
           ref={setVideo}
@@ -51,7 +52,7 @@ function RouteComponent() {
           sx={{ display: 'block', maxWidth: '100%', width: 320 }}
         />
         <ArgumentCheckbox label="video.disablePictureInPicture" value={disabled} onChange={setDisabled} />
-      </PanelGroup>
+      </ArgumentPanel>
 
       <ObjectViewerPanel
         id={`${pathname}#requestPictureInPicture`}

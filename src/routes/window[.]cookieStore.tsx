@@ -1,6 +1,7 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { ArgumentField } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -46,7 +47,9 @@ function RouteComponent() {
       </PanelGroup>
       <ObjectViewerPanel id={`${pathname}#all`} heading={<CookieStoreHeading method="getAll" />} resource={cookiesResource} />
       <PanelGroup>
-        <ArgumentField id={`${pathname}/name`} label="name" value={name} onChange={setName} characters={30} />
+        <ArgumentPanel>
+          <ArgumentField id={`${pathname}/name`} label="name" value={name} onChange={setName} characters={30} />
+        </ArgumentPanel>
         {queryMethods.map((method) => (
           <ObjectViewerPanel
             key={method}

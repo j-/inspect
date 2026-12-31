@@ -1,5 +1,6 @@
 import { useMemo, useState, type FC } from 'react';
 import { ArgumentField } from '../ArgumentField';
+import { ArgumentPanel } from '../ArgumentPanel';
 import { CallArgument, CallHeading } from '../CallHeading';
 import { ObjectViewerPanel } from '../ObjectViewerPanel';
 import { Panel } from '../Panel';
@@ -69,7 +70,9 @@ export const SegmenterInspector: FC<InspectorProps> = (props) => {
     <>
       {panel}
       <PanelGroup>
-        <ArgumentField label="input" value={input} onChange={setInput} />
+        <ArgumentPanel>
+          <ArgumentField label="input" value={input} onChange={setInput} />
+        </ArgumentPanel>
         {segmenter && <Segments id={props.id} segmenter={segmenter} input={input} />}
       </PanelGroup>
       {details}

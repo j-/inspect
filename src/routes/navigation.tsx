@@ -1,6 +1,7 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { Fragment, useId, useState, type FC, type ReactNode } from 'react';
 import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
 import { JsonArgumentField, parseJson } from '#/components/JsonArgumentField';
@@ -163,10 +164,12 @@ const NavigationMethods: FC<NavigationMethodsProps> = ({ id, keyList }) => {
         These calls navigate this tab. Use a fragment like <code>#step-1</code> to stay on this page.
         Leave JSON fields blank to omit them. Only <code>navigate()</code> and <code>reload()</code> use <code>state</code>.
       </StatusAlert>
-      <ArgumentFields>
-        <JsonArgumentField label="info (JSON)" value={infoInput} onChange={setInfo} valid={validInfo} />
-        <JsonArgumentField label="state (optional JSON)" value={stateInput} onChange={setState} valid={validState} />
-      </ArgumentFields>
+      <ArgumentPanel>
+        <ArgumentFields>
+          <JsonArgumentField label="info (JSON)" value={infoInput} onChange={setInfo} valid={validInfo} />
+          <JsonArgumentField label="state (optional JSON)" value={stateInput} onChange={setState} valid={validState} />
+        </ArgumentFields>
+      </ArgumentPanel>
       <NavigationAction
         id={id}
         method="navigate"

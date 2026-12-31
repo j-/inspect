@@ -2,6 +2,7 @@ import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useReducer, useRef, useState, type FC, type ReactNode } from 'react';
 import { ArgumentCheckbox, ArgumentField, ArgumentFields, OptionalTextField } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { JsonArgumentField, parseJson } from '#/components/JsonArgumentField';
@@ -115,14 +116,16 @@ const NotificationInspector: FC<InspectorProps> = ({ id }) => {
 
   return (
     <InspectorPage>
-      <PanelGroup heading="Notification arguments">
-        <ArgumentField label="title" value={title} onChange={setTitle} />
-        <ArgumentFields>
-          <OptionalTextField {...field('body')} initialValue="Hello, world!" multiline />
-          <OptionalTextField {...field('tag')} initialValue="inspect" />
-          <BooleanOptionField {...field('silent')} />
-          <BooleanOptionField {...field('requireInteraction')} />
-        </ArgumentFields>
+      <PanelGroup heading="Notification arguments" compact>
+        <ArgumentPanel>
+          <ArgumentField label="title" value={title} onChange={setTitle} />
+          <ArgumentFields>
+            <OptionalTextField {...field('body')} initialValue="Hello, world!" multiline />
+            <OptionalTextField {...field('tag')} initialValue="inspect" />
+            <BooleanOptionField {...field('silent')} />
+            <BooleanOptionField {...field('requireInteraction')} />
+          </ArgumentFields>
+        </ArgumentPanel>
         <Panel heading="More options" collapsible>
           <ArgumentFields>
             <DirectionField {...field('dir')} />

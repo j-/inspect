@@ -3,6 +3,7 @@ import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { PanelActions, type ActionSectionProps } from '#/components/ActionSection';
 import { ArgumentField } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ClearButton, ControlRow, FileButton } from '#/components/ControlButton';
@@ -229,7 +230,7 @@ const DecompressionPanel: FC<DecompressionPanelProps> = ({ id, compressed, forma
         />
       ) : (
         <PanelGroup compact>
-          {fileControls}
+          <ArgumentPanel>{fileControls}</ArgumentPanel>
           <StatusAlert>Compress text above or choose a compressed file to try decompression.</StatusAlert>
         </PanelGroup>
       )}

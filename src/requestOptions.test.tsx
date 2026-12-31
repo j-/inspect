@@ -318,6 +318,28 @@ it('matches the Picture-in-Picture arguments and removes stale rejections when i
   expect(matchMedia).not.toHaveBeenCalled();
 });
 
+it('keeps share fields visible and restores edits when included again', async () => {
+  render(<Share />);
+  for (const name of ['title', 'text', 'url']) {
+    const field = screen.getByRole<HTMLInputElement | HTMLTextAreaElement>('textbox', { name });
+    const include = screen.getByRole('checkbox', { name: 'Include ' + name });
+    expect(field.disabled).toBe(true);
+    fireEvent.click(include);
+    expect(field.disabled).toBe(false);
+    fireEvent.change(field, { target: { value: 'updated' } });
+    fireEvent.click(include);
+    expect(field.disabled).toBe(true);
+    expect(field.value).toBe('updated');
+    expect(heading('navigator.share')).toBe('navigator.share()');
+    fireEvent.click(include);
+    expect(heading('navigator.canShare')).toContain(name + ': "updated"');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear ' + name }));
+    expect(field.value).toBe('');
+    expect(heading('navigator.share')).toContain(name + ': ""');
+    fireEvent.click(include);
+  }
+});
+
 it('distinguishes omitted share data from empty text and file arrays in both calls', async () => {
   const canShare = vi.fn().mockReturnValue(true);
   const share = vi.fn().mockResolvedValue(undefined);
@@ -326,7 +348,7 @@ it('distinguishes omitted share data from empty text and file arrays in both cal
 
   await click('canShare()');
   expect(canShare).toHaveBeenCalledExactlyOnceWith();
-  const toggle = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name }));
+  const toggle = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name: 'Include ' + name }));
   toggle('text');
   const text = screen.getByRole('textbox', { name: 'text' });
   expect((text as HTMLTextAreaElement).value).toBe('Share data text');
@@ -352,7 +374,9 @@ it('passes selected files through unchanged and supports clearing and choosing a
   const canShare = vi.fn().mockReturnValue(true);
   vi.stubGlobal('navigator', { canShare });
   render(<Share />);
-  fireEvent.click(screen.getByRole('checkbox', { name: 'files' }));
+  const include = screen.getByRole('checkbox', { name: 'Include files' });
+  expect(button('Choose files').matches(':disabled')).toBe(true);
+  fireEvent.click(include);
 
   const input = document.querySelector<HTMLInputElement>('input[type=file]')!;
   const open = vi.spyOn(input, 'click');
@@ -361,6 +385,9 @@ it('passes selected files through unchanged and supports clearing and choosing a
   expect(input.multiple).toBe(true);
   const files = [new File(['one'], 'one.txt'), new File(['two'], 'two.txt')];
   fireEvent.change(input, { target: { files } });
+  fireEvent.click(include);
+  expect(heading('navigator.canShare')).toBe('navigator.canShare()');
+  fireEvent.click(include);
   await click('canShare()');
   expect(canShare.mock.calls[0][0].files[0]).toBe(files[0]);
   expect(canShare.mock.calls[0][0].files[1]).toBe(files[1]);

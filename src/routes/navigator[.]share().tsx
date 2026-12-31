@@ -3,11 +3,13 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import type { FC } from 'react';
-import { ArgumentCheckbox, ArgumentFields, OptionalTextField, type FieldProps } from '#/components/ArgumentField';
+import type { FieldProps } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { ClearButton, ControlRow, FileButton, UtilityButton } from '#/components/ControlButton';
 import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
+import { OptionalArgumentRow, OptionalTextRow, useOptionalArgument } from '#/components/OptionalArgumentRow';
 import { PanelGroup } from '#/components/PanelGroup';
 import { useRequestOptions } from '#/components/useRequestOptions';
 import { lazy } from '#/resource';
@@ -39,17 +41,19 @@ const RouteComponent: FC = () => {
     <PanelGroup>
       <FeaturePolicyPanel id={pathname + '#policy'} name="web-share" />
 
-      <ArgumentFields>
-        {textFields.map((name) => (
-          <OptionalTextField
-            key={name}
-            {...field(name)}
-            initialValue={textExamples[name]}
-            multiline={name === 'text'}
-          />
-        ))}
-        <ShareFilesField {...field('files')} />
-      </ArgumentFields>
+      <ArgumentPanel>
+        <Stack gap={1.5}>
+          {textFields.map((name) => (
+            <OptionalTextRow
+              key={name}
+              {...field(name)}
+              initialValue={textExamples[name]}
+              multiline={name === 'text'}
+            />
+          ))}
+          <ShareFilesField {...field('files')} />
+        </Stack>
+      </ArgumentPanel>
 
       {shareMethods.map((method) => (
         <ObjectViewerPanel
@@ -69,16 +73,28 @@ export const Route = createFileRoute('/navigator.share()')({
   staticData: { searchAliases: ['share()', 'Web Share', 'navigator.canShare()', 'share files'] },
 });
 
-const ShareFilesField: FC<FieldProps<File[] | undefined>> = ({ id, label, value: files, onChange }) => (
-  <Stack gap={0.5} sx={{ flex: '1 1 24ch', minWidth: 0 }}>
-    <ArgumentCheckbox
-      id={id}
-      label={label}
-      value={files !== undefined}
-      onChange={(checked) => onChange(checked ? [] : undefined)}
-    />
-    {files && (
-      <>
+const ShareFilesField: FC<FieldProps<File[] | undefined>> = (field) => {
+  const { id, label, onChange } = field;
+  const { value: files, included, toggle } = useOptionalArgument(field, []);
+
+  return (
+    <OptionalArgumentRow id={id} label={label} included={included} onToggle={toggle}>
+      <Box
+        component="label"
+        htmlFor={id}
+        sx={{
+          flexShrink: 0, alignSelf: 'start', mt: 1,
+          typography: 'body2', color: included ? 'text.primary' : 'text.secondary',
+        }}
+      >
+        <code>{label}</code>
+      </Box>
+      <Stack
+        component="fieldset"
+        disabled={!included}
+        gap={0.5}
+        sx={{ minWidth: 0, m: 0, p: 0, border: 0, '&:disabled': { opacity: 0.5 } }}
+      >
         <ControlRow>
           <FileButton label="Choose files" multiple onSelect={(selected) => onChange([...files, ...selected])} />
           <UtilityButton
@@ -98,10 +114,10 @@ const ShareFilesField: FC<FieldProps<File[] | undefined>> = ({ id, label, value:
             ))}
           </Box>
         )}
-      </>
-    )}
-  </Stack>
-);
+      </Stack>
+    </OptionalArgumentRow>
+  );
+};
 
 type ShareHeadingProps = {
   method: ShareMethod;

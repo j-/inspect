@@ -1,6 +1,7 @@
 import { useLocation } from '@tanstack/react-router';
 import { useMemo, useState, type FC } from 'react';
 import { ArgumentFields } from '../ArgumentField';
+import { ArgumentPanel } from '../ArgumentPanel';
 import { CodeHeading } from '../CodeHeading';
 import { ObjectViewerPanel } from '../ObjectViewerPanel';
 import { InspectorPage, PanelGroup } from '../PanelGroup';
@@ -91,17 +92,19 @@ export const IntlInspector: FC = () => {
   const Selected = inspectors[name];
   return (
     <InspectorPage>
-      <ArgumentFields>
-        <InspectorField label="API" value={name} onChange={setName} />
-        <SuggestedField
-          label={single ? 'tag' : 'locales'}
-          value={single ? tag : input}
-          onChange={changeLocale}
-          placeholder={single ? undefined : 'undefined'}
-          suggestions={suggestions}
-          helperText={single ? 'A single language tag' : 'Separate fallback locales with commas.'}
-        />
-      </ArgumentFields>
+      <ArgumentPanel>
+        <ArgumentFields>
+          <InspectorField label="API" value={name} onChange={setName} />
+          <SuggestedField
+            label={single ? 'tag' : 'locales'}
+            value={single ? tag : input}
+            onChange={changeLocale}
+            placeholder={single ? undefined : 'undefined'}
+            suggestions={suggestions}
+            helperText={single ? 'A single language tag' : 'Separate fallback locales with commas.'}
+          />
+        </ArgumentFields>
+      </ArgumentPanel>
       <Selected id={pathname + '/' + name} locales={single ? tag : locales} />
     </InspectorPage>
   );

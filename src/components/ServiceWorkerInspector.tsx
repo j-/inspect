@@ -1,6 +1,7 @@
 import Link from '@mui/material/Link';
 import { useId, useMemo, useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields, OptionalTextField } from './ArgumentField';
+import { ArgumentPanel } from './ArgumentPanel';
 import { CallArgument, CallHeading } from './CallHeading';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { Panel } from './Panel';
@@ -63,18 +64,20 @@ export const RegistrationInspector: FC<InspectorProps> = ({ id, changes }) => {
           deferContentUntilOpen
           defaultIsExpanded={(_, path) => path.length <= 1}
         />
-        <ArgumentField
-          label="clientURL"
-          value={clientURL}
-          list={list}
-          onChange={setClientURL}
-          isUnset={!clientURL}
-          placeholder="undefined"
-          helperText="Clear to look up the current page, or choose a registered scope."
-        />
-        <datalist id={list}>
-          {scopes.map((scope) => <option key={scope} value={scope} />)}
-        </datalist>
+        <ArgumentPanel>
+          <ArgumentField
+            label="clientURL"
+            value={clientURL}
+            list={list}
+            onChange={setClientURL}
+            isUnset={!clientURL}
+            placeholder="undefined"
+            helperText="Clear to look up the current page, or choose a registered scope."
+          />
+          <datalist id={list}>
+            {scopes.map((scope) => <option key={scope} value={scope} />)}
+          </datalist>
+        </ArgumentPanel>
         <RegistrationLookup key={clientURL} id={id} changes={changes} clientURL={clientURL} onChange={refresh} />
       </PanelGroup>
     </>

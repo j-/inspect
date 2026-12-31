@@ -1,5 +1,6 @@
 import { useState, type FC } from 'react';
 import { ArgumentFields } from '../ArgumentField';
+import { ArgumentPanel } from '../ArgumentPanel';
 import { PanelGroup } from '../PanelGroup';
 import { NumberOptionField } from '../RequestOptionField';
 import { choices, digitOptions, lengthStyle, localeMatcher, numberingSystem, textOption } from './Options';
@@ -37,10 +38,12 @@ export const NumberFormatInspector: FC<InspectorProps> = (props) => {
     <>
       {panel}
       <PanelGroup>
-        <ArgumentFields>
-          <NumberOptionField required label="value" value={value} onChange={setValue} />
-          <NumberOptionField required label="end" value={end} onChange={setEnd} />
-        </ArgumentFields>
+        <ArgumentPanel>
+          <ArgumentFields>
+            <NumberOptionField required label="value" value={value} onChange={setValue} />
+            <NumberOptionField required label="end" value={end} onChange={setEnd} />
+          </ArgumentFields>
+        </ArgumentPanel>
         {formatter && (
           <>
             <Method {...method} method="format" args={[value]} read={() => formatter.format(value)} />
@@ -73,10 +76,12 @@ export const PluralRulesInspector: FC<InspectorProps> = (props) => {
     <>
       {panel}
       <PanelGroup>
-        <ArgumentFields>
-          <NumberOptionField required label="value" value={value} onChange={setValue} />
-          <NumberOptionField required label="end" value={end} onChange={setEnd} />
-        </ArgumentFields>
+        <ArgumentPanel>
+          <ArgumentFields>
+            <NumberOptionField required label="value" value={value} onChange={setValue} />
+            <NumberOptionField required label="end" value={end} onChange={setEnd} />
+          </ArgumentFields>
+        </ArgumentPanel>
         {rules && (
           <>
             <Method {...method} method="select" args={[value]} read={() => rules.select(value)} />

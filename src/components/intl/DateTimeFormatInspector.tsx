@@ -1,5 +1,6 @@
 import { useState, type FC } from 'react';
 import { ArgumentField, ArgumentFields } from '../ArgumentField';
+import { ArgumentPanel } from '../ArgumentPanel';
 import { CallArgument } from '../CallHeading';
 import { CodeFragment } from '../CodeHeading';
 import { PanelGroup } from '../PanelGroup';
@@ -51,10 +52,12 @@ export const DateTimeFormatInspector: FC<InspectorProps> = (props) => {
     <>
       {panel}
       <PanelGroup>
-        <ArgumentFields>
-          <ArgumentField label="date" value={date} onChange={setDate} />
-          <ArgumentField label="endDate" value={endDate} onChange={setEndDate} />
-        </ArgumentFields>
+        <ArgumentPanel>
+          <ArgumentFields>
+            <ArgumentField label="date" value={date} onChange={setDate} />
+            <ArgumentField label="endDate" value={endDate} onChange={setEndDate} />
+          </ArgumentFields>
+        </ArgumentPanel>
         {formatter && (
           <>
             <Method {...method} method="format" args={[start]} read={() => formatter.format(new Date(date))} />

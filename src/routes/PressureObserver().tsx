@@ -5,6 +5,7 @@ import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useId, useImperativeHandle, useMemo, useRef, useState, type FC, type Ref } from 'react';
 import { PanelActions, type ActionSectionProps } from '#/components/ActionSection';
 import { ArgumentField, ArgumentFields } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { UtilityButton } from '#/components/ControlButton';
@@ -151,12 +152,14 @@ const ObserverMethods: FC<ObserverMethodsProps> = ({ id, sources, observer, rece
 
   return (
     <PanelGroup>
-      <ArgumentFields>
-        <ArgumentField label="source" value={source} onChange={setSource} list={list} characters={16} />
-        <datalist id={list}>
-          {[...new Set([...sources, 'cpu', 'thermals'])].map((name) => <option key={name} value={name} />)}
-        </datalist>
-      </ArgumentFields>
+      <ArgumentPanel>
+        <ArgumentFields>
+          <ArgumentField label="source" value={source} onChange={setSource} list={list} characters={16} />
+          <datalist id={list}>
+            {[...new Set([...sources, 'cpu', 'thermals'])].map((name) => <option key={name} value={name} />)}
+          </datalist>
+        </ArgumentFields>
+      </ArgumentPanel>
       <PanelGroup compact>
         <ObjectViewerPanel
           id={id + '/observe'}

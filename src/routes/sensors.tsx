@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState, type FC } from 'react';
 import { ArgumentFields } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CallArgument } from '#/components/CallHeading';
 import { CodeFragment, CodeHeading, syntaxColors } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
@@ -32,7 +33,9 @@ function RouteComponent() {
 
   return (
     <InspectorPage>
-      <SensorField id="sensor-type" label="Sensor" value={name} onChange={setName} />
+      <ArgumentPanel>
+        <SensorField id="sensor-type" label="Sensor" value={name} onChange={setName} />
+      </ArgumentPanel>
 
       <PanelGroup compact>
         {sensors[name].permissions.map((permission) => (

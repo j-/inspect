@@ -1,6 +1,7 @@
 import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ArgumentField } from '#/components/ArgumentField';
+import { ArgumentPanel } from '#/components/ArgumentPanel';
 import { CodeHeading } from '#/components/CodeHeading';
 import { FeaturePolicyPanel } from '#/components/FeaturePolicyPanel';
 import { LanguageModelInspector } from '#/components/LanguageModelInspector';
@@ -38,15 +39,17 @@ function RouteComponent() {
       />
 
       <PanelGroup>
-        <ArgumentField
-          label="expectedInputLanguages"
-          placeholder="undefined"
-          helperText="Optional comma-separated language tags, e.g. en-US, ja, fr"
-          isUnset={!options}
-          value={languages}
-          onChange={setLanguages}
-          characters={50}
-        />
+        <ArgumentPanel>
+          <ArgumentField
+            label="expectedInputLanguages"
+            placeholder="undefined"
+            helperText="Optional comma-separated language tags, e.g. en-US, ja, fr"
+            isUnset={!options}
+            value={languages}
+            onChange={setLanguages}
+            characters={50}
+          />
+        </ArgumentPanel>
         <LanguageModelInspector id={pathname} api="LanguageDetector" options={options} />
       </PanelGroup>
     </InspectorPage>

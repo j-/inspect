@@ -1,4 +1,5 @@
 import { useState, type FC } from 'react';
+import { ArgumentPanel } from '../ArgumentPanel';
 import { JsonArgumentField, parseJson } from '../JsonArgumentField';
 import { PanelGroup } from '../PanelGroup';
 import { choices, lengthStyle, localeMatcher, numberingSystem, numeric, type Controls } from './Options';
@@ -37,7 +38,9 @@ export const DurationFormatInspector: FC<InspectorProps> = (props) => {
     <>
       {panel}
       <PanelGroup>
-        <JsonArgumentField label="duration" value={input} onChange={setInput} valid={duration !== undefined} />
+        <ArgumentPanel>
+          <JsonArgumentField label="duration" value={input} onChange={setInput} valid={duration !== undefined} />
+        </ArgumentPanel>
         {formatter && duration !== undefined && (
           <>
             <Method {...method} method="format" read={() => formatter.format(duration)} />
