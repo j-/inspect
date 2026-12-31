@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest';
 import { ObjectViewerPanel } from './ObjectViewerPanel';
 import { eager, lazy, listen } from '#/resource';
+import { selectResultAction } from '#/test/selectResultAction';
 
 afterEach(() => {
   cleanup();
@@ -158,19 +159,37 @@ it('can defer inspection until first expansion while keeping the same live resul
   expect(evaluate).toHaveBeenCalledTimes(1);
 });
 
-it('reports serialization errors locally without writing or replacing the inspected result', () => {
+it('dismisses the result menu with Escape and returns focus to the trigger', () => {
+  const evaluate = vi.fn(() => 42);
+  render(<ObjectViewerPanel id="menu" resource={lazy(evaluate)} />);
+  expect(screen.queryByRole('button', { name: 'Result actions' })).toBeNull();
+  click('Evaluate');
+  const trigger = screen.getByRole('button', { name: 'Result actions' });
+  trigger.focus();
+  fireEvent.click(trigger);
+  const menu = screen.getByRole('menu', { name: 'Result actions' });
+  expect(trigger.getAttribute('aria-controls')).toBe(menu.id);
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.keyDown(menu, { key: 'Escape' });
+  expect(screen.queryByRole('menu')).toBeNull();
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  expect(document.activeElement).toBe(trigger);
+  expect(evaluate).toHaveBeenCalledTimes(1);
+});
+
+it('reports serialization errors locally without writing or replacing the inspected result', async () => {
   const writeText = vi.fn();
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   const evaluate = vi.fn().mockReturnValueOnce(1n).mockReturnValueOnce(undefined).mockReturnValueOnce(42);
   render(<ObjectViewerPanel id="json" resource={lazy(evaluate)} />);
   click('Evaluate');
-  click('Copy to clipboard');
+  await selectResultAction('Copy to clipboard');
   expect(screen.getByRole('alert').textContent).toContain('JSON.stringify()');
   expect(screen.getByRole('alert').textContent).toContain('TypeError');
   expect(screen.getByText('1n')).toBeTruthy();
   click('Re-evaluate');
   expect(screen.queryByRole('alert')).toBeNull();
-  click('Copy to clipboard');
+  await selectResultAction('Copy to clipboard');
   expect(screen.getByRole('alert').textContent).toContain('undefined');
   expect(writeText).not.toHaveBeenCalled();
   click('Re-evaluate');
@@ -188,13 +207,13 @@ it('reports a denied clipboard write and clears the error on a successful retry'
   render(<ObjectViewerPanel id="copy" resource={lazy(evaluate)} />);
 
   await act(async () => { click('Evaluate'); });
-  await act(async () => { click('Copy to clipboard'); });
+  await selectResultAction('Copy to clipboard');
   expect(writeText).toHaveBeenCalledExactlyOnceWith(JSON.stringify(value, null, 2));
   expect(screen.getByRole('alert').textContent).toContain('navigator.clipboard.writeText()');
   expect(screen.getByRole('alert').textContent).toContain('NotAllowedError: Write denied');
   expect(screen.getByText('Promise(fulfilled):')).toBeTruthy();
   expect(screen.getByText('42')).toBeTruthy();
-  await act(async () => { click('Copy to clipboard'); });
+  await selectResultAction('Copy to clipboard');
   expect(screen.queryByRole('alert')).toBeNull();
   expect(evaluate).toHaveBeenCalledTimes(1);
 });
@@ -209,12 +228,12 @@ it('ignores clipboard failures from an earlier attempt or evaluation', async () 
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   render(<ObjectViewerPanel id="stale" resource={lazy(() => 42)} />);
   click('Evaluate');
-  click('Copy to clipboard');
-  await act(async () => { click('Copy to clipboard'); });
+  await selectResultAction('Copy to clipboard');
+  await selectResultAction('Copy to clipboard');
   await act(async () => { reject(new Error('previous attempt')); });
   expect(screen.queryByRole('alert')).toBeNull();
 
-  click('Copy to clipboard');
+  await selectResultAction('Copy to clipboard');
   click('Re-evaluate');
   await act(async () => { reject(new Error('previous evaluation')); });
   expect(screen.queryByRole('alert')).toBeNull();

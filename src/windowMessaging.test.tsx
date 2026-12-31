@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Route } from '#/routes/window[.]postMessage()';
+import { selectResultAction } from '#/test/selectResultAction';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...await importOriginal<object>(),
@@ -52,7 +53,7 @@ it('separates the return value from actual delivery and displays the native even
   const details = within(heading.closest('details')!);
   fireEvent.click(heading);
   const clear = await details.findByRole('button', { name: 'Clear' });
-  fireEvent.click(details.getByLabelText('Log to console', { selector: 'button' }));
+  await selectResultAction('Log to console', details);
   expect(log.mock.lastCall![0]).toBe(event);
   fireEvent.click(clear);
   expect(container.textContent).not.toContain('delivered');

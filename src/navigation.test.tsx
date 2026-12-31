@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Route } from './routes/navigation';
+import { selectResultAction } from './test/selectResultAction';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...await importOriginal<object>(),
@@ -119,7 +120,7 @@ it('keeps the native result and tracks both promises, including a rejection afte
   const view = panel('navigate');
   expect(view.textContent).toContain('committed: Promise(fulfilled)');
   expect(view.textContent).toContain('finished: Promise(pending)');
-  fireEvent.click(within(view).getByLabelText('Log to console', { selector: 'button' }));
+  await selectResultAction('Log to console', within(view));
   expect(log.mock.lastCall![0]).toBe(result);
   await act(async () => { reject(new Error('interrupted')); });
   expect(view.textContent).toContain('finished: Promise(rejected)');

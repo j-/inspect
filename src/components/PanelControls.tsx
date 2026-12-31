@@ -1,12 +1,11 @@
-import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
-import TerminalOutlinedIcon from '@mui/icons-material/TerminalOutlined';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import { useRef, useState, type FC, type ReactNode } from 'react';
-import { ClearButton, ControlRow, EvaluationButton, UtilityButton } from './ControlButton';
+import { ClearButton, ControlRow, EvaluationButton } from './ControlButton';
 import { PanelError } from './PanelError';
 import type { PanelState } from './panelState';
+import { ResultMenu } from './ResultMenu';
 
 type PanelControlsProps = {
   state: PanelState;
@@ -67,26 +66,11 @@ export const PanelControls: FC<PanelControlsProps> = ({ state, onEvaluate, label
           />
         ) : state.status === 'pending' && <CircularProgress size={16} aria-label="Evaluating" />}
         {children}
-        {state.status === 'success' && (
-          <Stack direction="row" flexWrap="wrap" gap={0.5} sx={{ ml: onEvaluate ? 'auto' : 0 }}>
-            <UtilityButton
-              compact
-              label="Log to console"
-              icon={<TerminalOutlinedIcon fontSize="small" />}
-              onClick={() => console.log(state.value)}
-            />
-            <UtilityButton
-              compact
-              label="Copy to clipboard"
-              icon={<ContentCopyOutlinedIcon fontSize="small" />}
-              onClick={copy}
-            />
+        {(onClear || state.status === 'success') && (
+          <Stack direction="row" alignItems="center" gap={0.5} ml="auto">
+            {onClear && <ClearButton onClick={onClear} />}
+            {state.status === 'success' && <ResultMenu onLog={() => console.log(state.value)} onCopy={copy} />}
           </Stack>
-        )}
-        {onClear && (
-          <Box sx={{ ml: state.status === 'success' && onEvaluate ? 0 : 'auto' }}>
-            <ClearButton onClick={onClear} />
-          </Box>
         )}
       </ControlRow>
       {failure?.state === state && (

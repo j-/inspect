@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, expect, it, vi } from 'vitest';
 import { constructorPrototypes, prototypeChain } from './prototypes';
 import { Route } from './routes/prototype';
+import { selectResultAction } from './test/selectResultAction';
 
 afterEach(() => {
   cleanup();
@@ -68,7 +69,7 @@ it('opens a deep link, filters, selects live prototypes and follows history', as
   expect(screen.getByRole('heading', { name: 'window.DemoTarget.prototype' })).toBeTruthy();
   expect(screen.getAllByText('onexample')).toHaveLength(2);
   expect(get).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByLabelText('Log to console', { selector: 'button' }));
+  await selectResultAction('Log to console');
   expect(log.mock.lastCall![0]).toBe(DemoTarget.prototype);
 
   fireEvent.change(input, { target: { value: 'arra' } });
@@ -79,7 +80,7 @@ it('opens a deep link, filters, selects live prototypes and follows history', as
   expect(input.value).toBe('Array');
   expect(document.title).toBe('Array.prototype – Inspect');
   expect(screen.getByText('map')).toBeTruthy();
-  fireEvent.click(screen.getByLabelText('Log to console', { selector: 'button' }));
+  await selectResultAction('Log to console');
   expect(log.mock.lastCall![0]).toBe(Array.prototype);
 
   await act(async () => { history.back(); });
@@ -112,7 +113,7 @@ it('opens static members independently and starts each constructor collapsed abo
   await within(details).findByText('isArray');
   expect(within(details).getByText('from')).toBeTruthy();
   expect(screen.getByText('map')).toBeTruthy();
-  fireEvent.click(within(details).getByLabelText('Log to console', { selector: 'button' }));
+  await selectResultAction('Log to console', within(details));
   expect(log.mock.lastCall![0]).toBe(Array);
 
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'String' })); });

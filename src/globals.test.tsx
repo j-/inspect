@@ -4,6 +4,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Route } from './routes/globals';
+import { selectResultAction } from './test/selectResultAction';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...await importOriginal<object>(),
@@ -38,7 +39,7 @@ it('compares a hidden blank window by key and re-evaluates against the same fram
   expect(screen.getByText('extraGlobal')).toBeTruthy();
 
   const dirtyPanel = panel('Dirty globals');
-  fireEvent.click(dirtyPanel.getByLabelText('Log to console', { selector: 'button' }));
+  await selectResultAction('Log to console', dirtyPanel);
   const [dirty] = log.mock.lastCall!;
   expect(Object.hasOwn(dirty, 'extraGlobal')).toBe(true);
   expect(Object.hasOwn(dirty, 'document')).toBe(false);
@@ -83,7 +84,7 @@ it('resolves named properties to the native elements, collections and child wind
     );
   });
   const named = panel('Named properties');
-  fireEvent.click(named.getByLabelText('Log to console', { selector: 'button' }));
+  await selectResultAction('Log to console', named);
   const [result] = log.mock.lastCall!;
   expect(Object.keys(result).sort()).toEqual(['duplicate', 'namedForm', 'namedFrame', 'namedImage', 'pageLink']);
   expect(result.pageLink).toBe(document.getElementById('pageLink'));

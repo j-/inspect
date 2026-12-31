@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { FeaturePolicyPanel } from './FeaturePolicyPanel';
 import { PermissionPanel } from './PermissionPanel';
 import { Route as KeyboardRoute } from '#/routes/navigator[.]keyboard';
+import { selectResultAction } from '#/test/selectResultAction';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...await importOriginal<object>(),
@@ -45,7 +46,7 @@ it('keeps a false result visible beside a failed permission query and re-evaluat
   fireEvent.click(summary);
   await within(panel).findByText('false');
   expect(panel.textContent).toContain('false // Possibly disabled by an ad blocker');
-  fireEvent.click(within(panel).getByRole('button', { name: 'Copy to clipboard' }));
+  await selectResultAction('Copy to clipboard', within(panel));
   expect(writeText).toHaveBeenCalledExactlyOnceWith('false');
   fireEvent.click(within(panel).getByRole('button', { name: 'Re-evaluate' }));
   expect(await within(panel).findByText('true')).toBeTruthy();

@@ -37,8 +37,11 @@ it('runs once inside every click, even in Strict Mode', async () => {
   expect(evaluate).toHaveBeenCalledTimes(2);
   expect(resource).toHaveBeenCalledTimes(2);
   expect(screen.getByText('2')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Log to console' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Copy to clipboard' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy();
+  expect(screen.queryByRole('menu')).toBeNull();
+  click('Result actions');
+  expect(screen.getByRole('menuitem', { name: 'Log to console' })).toBeTruthy();
+  expect(screen.getByRole('menuitem', { name: 'Copy to clipboard' })).toBeTruthy();
 });
 
 it('uses the current parent value without replaying an action on rerender', async () => {

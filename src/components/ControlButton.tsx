@@ -2,12 +2,10 @@ import ClearRoundedIcon from '@mui/icons-material/ClearRounded';
 import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import { alpha } from '@mui/material/styles';
-import Tooltip from '@mui/material/Tooltip';
 import { useRef, type FC, type PropsWithChildren, type ReactElement } from 'react';
 import { codeTypography } from '#/theme';
 
@@ -97,21 +95,18 @@ type UtilityButtonProps = {
   label: string;
   icon: ReactElement;
   onClick: () => void;
-  compact?: boolean;
 };
 
-export const UtilityButton: FC<UtilityButtonProps> = ({ label, icon, onClick, compact }) => (
-  <Tooltip title={compact ? label : ''}>
-    <Button
-      size="small"
-      aria-label={label}
-      onClick={onClick}
-      sx={{ ...utility, gap: 0.75, justifyContent: 'center', minWidth: 40 }}
-    >
-      {icon}
-      {compact ? <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{label}</Box> : label}
-    </Button>
-  </Tooltip>
+export const UtilityButton: FC<UtilityButtonProps> = ({ label, icon, onClick }) => (
+  <Button
+    size="small"
+    aria-label={label}
+    onClick={onClick}
+    sx={{ ...utility, gap: 0.75, justifyContent: 'center', minWidth: 40 }}
+  >
+    {icon}
+    {label}
+  </Button>
 );
 
 type ClearButtonProps = { onClick: () => void; label?: string };

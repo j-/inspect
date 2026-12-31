@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest';
 import { inspectListeners } from './listeners';
 import { Route } from './routes/listeners';
+import { selectResultAction } from './test/selectResultAction';
 
 const renderInspector = async () => {
   const router = createRouter({
@@ -123,13 +124,13 @@ it('filters the live map, logs prototype references and copies readable target n
   expect(screen.getByRole('definition').textContent).toBe('ChildTarget, DemoTarget');
   expect(screen.getByRole('link', { name: 'ChildTarget' }).getAttribute('href')).toBe('/prototype?constructor=ChildTarget');
   fireEvent.change(filter, { target: { value: 'window.ChildTarget.prototype' } });
-  fireEvent.click(screen.getByLabelText('Log to console', { selector: 'button' }));
+  await selectResultAction('Log to console');
   const [handlers] = log.mock.lastCall!;
   expect(handlers).toBeInstanceOf(Map);
   expect(handlers.size).toBe(1);
   expect(handlers.get('ondemo')).toHaveLength(1);
   expect(handlers.get('ondemo')[0]).toBe(ChildTarget.prototype);
-  fireEvent.click(screen.getByLabelText('Copy to clipboard', { selector: 'button' }));
+  await selectResultAction('Copy to clipboard');
   expect(JSON.parse(writeText.mock.calls[0][0])).toEqual({ ondemo: ['ChildTarget'] });
 
   Object.defineProperty(ChildTarget.prototype, 'onnew', { get: () => null, set: () => {} });
