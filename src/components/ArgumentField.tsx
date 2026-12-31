@@ -1,5 +1,8 @@
+import ClearRoundedIcon from '@mui/icons-material/ClearRounded';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import { ThemeProvider } from '@mui/material/styles';
 import TextField, { type TextFieldProps } from '@mui/material/TextField';
@@ -25,12 +28,13 @@ type ArgumentFieldProps = FieldProps<string> & Pick<TextFieldProps,
 > & {
   type?: 'number';
   characters?: number;
+  clearable?: boolean;
   list?: string;
   isUnset?: boolean;
 };
 
 export const ArgumentField: FC<ArgumentFieldProps> = ({
-  label, value, onChange, characters, list, isUnset, type, ...props
+  label, value, onChange, characters, clearable, list, isUnset, type, ...props
 }) => (
   <ThemeProvider theme={codeTheme}>
     <TextField
@@ -42,6 +46,21 @@ export const ArgumentField: FC<ArgumentFieldProps> = ({
       onChange={(event) => onChange(event.target.value)}
       slotProps={{
         inputLabel: { shrink: !props.select || value !== '' },
+        input: {
+          endAdornment: clearable && !props.disabled && value !== '' && (
+            <InputAdornment position="end">
+              <IconButton
+                size="small"
+                edge="end"
+                aria-label={'Clear ' + label}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => onChange('')}
+              >
+                <ClearRoundedIcon fontSize="small" />
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
         htmlInput: { list, autoCapitalize: 'none', spellCheck: false, step: type === 'number' ? 'any' : undefined },
       }}
       sx={(theme) => ({

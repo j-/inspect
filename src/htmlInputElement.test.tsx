@@ -44,6 +44,28 @@ it('offers native suggestions and preserves custom attribute values across toggl
   await screen.findByText(input.outerHTML);
 });
 
+it('clears a default or edited value without removing the attribute or its suggestions', async () => {
+  const input = await setup();
+  expect(screen.queryByLabelText('Clear type')).toBeNull();
+  toggle('type');
+  expect(input.getAttribute('type')).toBe('text');
+  fireEvent.click(screen.getByLabelText('Clear type', { selector: 'button' }));
+  expect(field('type').value).toBe('');
+  expect(field('type').disabled).toBe(false);
+  expect(input.getAttribute('type')).toBe('');
+  expect(input.type).toBe('text');
+  expect(options('type')).toContain('email');
+  expect(screen.queryByLabelText('Clear type')).toBeNull();
+
+  change('type', 'email');
+  fireEvent.click(screen.getByLabelText('Clear type', { selector: 'button' }));
+  toggle('type');
+  expect(input.hasAttribute('type')).toBe(false);
+  toggle('type');
+  expect(input.getAttribute('type')).toBe('');
+  await screen.findByText('<input type="">');
+});
+
 it('distinguishes omitted, empty and false-valued attributes on the native element', async () => {
   const input = await setup();
   toggle('required');

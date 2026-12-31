@@ -131,7 +131,7 @@ const AttributeRow: FC<AttributeRowProps> = memo(({ attribute: { name, values },
   const [draft, setDraft] = useState(values[0]);
 
   return (
-    <Stack direction="row" alignItems="center" gap={1}>
+    <Stack direction="row" alignItems="center" gap={1} sx={{ '& .MuiTextField-root': { maxWidth: '24rem', minWidth: 0 } }}>
       <Checkbox
         size="small"
         checked={value !== null}
@@ -144,6 +144,7 @@ const AttributeRow: FC<AttributeRowProps> = memo(({ attribute: { name, values },
       <ArgumentField
         label={name}
         autoComplete="off"
+        clearable
         list={list}
         disabled={value === null}
         value={value ?? draft}
