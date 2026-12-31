@@ -9,6 +9,7 @@ import { ArgumentField } from '#/components/ArgumentField';
 import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { Panel } from '#/components/Panel';
+import { PanelGroup } from '#/components/PanelGroup';
 import { StatusAlert } from '#/components/StatusAlert';
 import { constructorPrototypes } from '#/prototypes';
 import { eager } from '#/resource';
@@ -90,8 +91,8 @@ const PrototypeInspector: FC = () => {
         <ConstructorList entries={matches} selected={selected} onSelect={select} />
       </Panel>
       {selected
-        ? <PrototypePanel key={selected.name} entry={selected} />
-        : <StatusAlert>{matches.length ? 'Select a constructor to inspect its prototype.' : 'No matching constructors.'}</StatusAlert>}
+        ? <ConstructorPanels key={selected.name} entry={selected} />
+        : <StatusAlert>{matches.length ? 'Select a constructor to inspect it and its prototype.' : 'No matching constructors.'}</StatusAlert>}
     </Box>
   );
 };
@@ -156,26 +157,50 @@ const ConstructorList: FC<ConstructorListProps> = ({ entries, selected, onSelect
   );
 };
 
-type PrototypePanelProps = { entry: ConstructorEntry };
+type ConstructorPanelsProps = { entry: ConstructorEntry };
 
-const PrototypePanel: FC<PrototypePanelProps> = memo(({ entry }) => {
+const ConstructorPanels: FC<ConstructorPanelsProps> = memo(({ entry }) => {
   const path = renderFullPath(['window', entry.key]);
-  const name = `${path}.prototype`;
-  const resource = useMemo(() => eager(() => Reflect.get(window, entry.key).prototype), [entry]);
+  const property = <span className="property">{path.slice('window'.length)}</span>;
+  useEffect(() => {
+    const previousTitle = document.title;
+    const title = `${entry.name}.prototype – Inspect`;
+    document.title = title;
+    return () => {
+      // On navigation the router may already have set the next page's title.
+      if (document.title === title) document.title = previousTitle;
+    };
+  }, [entry.name]);
+
+  const resources = useMemo(() => {
+    const readConstructor = () => Reflect.get(window, entry.key);
+    return {
+      constructor: eager(readConstructor),
+      prototype: eager(() => readConstructor().prototype),
+    };
+  }, [entry]);
+
   return (
-    <ObjectViewerPanel
-      id={name}
-      name={name}
-      heading={(
-        <CodeHeading code="window">
-          <span className="property">{path.slice('window'.length)}</span><CodeFragment code=".prototype" />
-        </CodeHeading>
-      )}
-      resource={resource}
-      viewAsPrototype
-      defaultIsExpanded={(_, path) => path.length === 0}
-    />
+    <PanelGroup>
+      <ObjectViewerPanel
+        id={path}
+        name={path}
+        heading={<CodeHeading code="window">{property}</CodeHeading>}
+        resource={resources.constructor}
+        collapsible
+        deferContentUntilOpen
+        defaultIsExpanded={(_, path) => path.length === 0}
+      />
+      <ObjectViewerPanel
+        id={`${path}.prototype`}
+        name={`${path}.prototype`}
+        heading={<CodeHeading code="window">{property}<CodeFragment code=".prototype" /></CodeHeading>}
+        resource={resources.prototype}
+        viewAsPrototype
+        defaultIsExpanded={(_, path) => path.length === 0}
+      />
+    </PanelGroup>
   );
 });
 
-PrototypePanel.displayName = 'PrototypePanel';
+ConstructorPanels.displayName = 'ConstructorPanels';
