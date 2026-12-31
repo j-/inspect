@@ -1,2 +1,0 @@
-import{j as jsxRuntimeExports}from"./react-runtime-DoOa9iL8.js";import{u as useLocation}from"./useLocation-CzBzV9pf.js";import{O as ObjectViewerPanel,e as eager,C as CodeHeading}from"./main-BOhsN9I-.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CodeHeading,{code:["window.",["performance","property"]]}),name:"window.performance",resource:eager(()=>window.performance)})}export{RouteComponent as component};
-//# sourceMappingURL=window_._performance-DhA8LoU_.js.map
