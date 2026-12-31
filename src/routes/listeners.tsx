@@ -118,7 +118,7 @@ const Targets: FC<TargetsProps> = ({ targets }) => {
       {visible.map((name, index) => (
         <Fragment key={name}>
           {index > 0 && ', '}
-          <AppLink to="/prototype" search={{ input: name }} variant="inherit" underline="hover">{name}</AppLink>
+          <AppLink to="/prototype" search={{ constructor: name }} variant="inherit" underline="hover">{name}</AppLink>
         </Fragment>
       ))}
       {targets.length > previewSize && (

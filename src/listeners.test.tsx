@@ -121,7 +121,7 @@ it('filters the live map, logs prototype references and copies readable target n
   expect(screen.getByRole('definition').textContent).toBe('DemoTarget');
   await act(async () => { fireEvent.click(screen.getByLabelText('Include inherited handlers')); });
   expect(screen.getByRole('definition').textContent).toBe('ChildTarget, DemoTarget');
-  expect(screen.getByRole('link', { name: 'ChildTarget' }).getAttribute('href')).toBe('/prototype?input=ChildTarget');
+  expect(screen.getByRole('link', { name: 'ChildTarget' }).getAttribute('href')).toBe('/prototype?constructor=ChildTarget');
   fireEvent.change(filter, { target: { value: 'window.ChildTarget.prototype' } });
   fireEvent.click(screen.getByLabelText('Log to console', { selector: 'button' }));
   const [handlers] = log.mock.lastCall!;

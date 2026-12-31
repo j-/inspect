@@ -1,5 +1,19 @@
 import { canRenderUnquotedPropertyKey, isFunction, isObject, renderFullPath } from './viewer/utils';
 
+// Keep the part we can inspect even if a proxy throws or reports a cycle.
+export const prototypeChain = (value: unknown) => {
+  const seen = new Set<object>();
+  try {
+    while ((isObject(value) || isFunction(value)) && !seen.has(value)) {
+      seen.add(value);
+      value = Object.getPrototypeOf(value);
+    }
+    return { prototypes: [...seen] };
+  } catch (error) {
+    return { prototypes: [...seen], error };
+  }
+};
+
 // Discover non-enumerable globals too, without calling window getters or constructors.
 export function* constructorPrototypes(scope: object) {
   for (const key of Reflect.ownKeys(scope)) {

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { constructorPrototypes } from './prototypes';
+import { constructorPrototypes, prototypeChain } from './prototypes';
 import { Route } from './routes/prototype';
 
 afterEach(() => {
@@ -12,12 +12,17 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const renderInspector = async (input: string) => {
-  const history = createMemoryHistory({ initialEntries: ['/?input=' + encodeURIComponent(input)] });
-  const router = createRouter({
-    routeTree: createRootRoute({ component: Route.options.component, validateSearch: Route.options.validateSearch }),
-    history,
+const renderInspector = async (name?: string) => {
+  vi.stubGlobal('scrollTo', vi.fn());
+  const history = createMemoryHistory({ initialEntries: [name ? '/prototype?constructor=' + encodeURIComponent(name) : '/prototype'] });
+  const root = createRootRoute();
+  const route = createRoute({
+    getParentRoute: () => root,
+    path: '/prototype',
+    component: Route.options.component,
+    validateSearch: Route.options.validateSearch,
   });
+  const router = createRouter({ routeTree: root.addChildren([route]), history });
   await act(async () => { render(<RouterProvider router={router} />); });
   return history;
 };
@@ -68,9 +73,9 @@ it('opens a deep link, filters, selects live prototypes and follows history', as
 
   fireEvent.change(input, { target: { value: 'arra' } });
   expect(screen.queryByText('DemoTarget')).toBeNull();
-  await waitFor(() => expect(history.location.search).toBe('?input=arra'));
+  await waitFor(() => expect(history.location.search).toBe('?constructor=arra'));
   await act(async () => { fireEvent.click(screen.getByText('Array')); });
-  expect(history.location.search).toBe('?input=Array');
+  expect(history.location.search).toBe('?constructor=Array');
   expect(input.value).toBe('Array');
   expect(document.title).toBe('Array.prototype – Inspect');
   expect(screen.getByText('map')).toBeTruthy();
@@ -114,4 +119,83 @@ it('opens static members independently and starts each constructor collapsed abo
   expect(screen.getByRole('heading', { name: 'window.String' }).closest('details')?.open).toBe(false);
   expect(screen.queryByText('isArray')).toBeNull();
   expect(screen.getByText('charAt')).toBeTruthy();
+});
+
+it('opens and clears an empty filter without picking up the inherited constructor property', async () => {
+  const history = await renderInspector();
+  const input = screen.getByLabelText<HTMLInputElement>('Constructor');
+  expect(input.value).toBe('');
+  await act(async () => { fireEvent.click(screen.getByText('Array')); });
+  expect(history.location.search).toBe('?constructor=Array');
+  fireEvent.click(screen.getByLabelText('Clear filter'));
+  await waitFor(() => expect(history.location.search).toBe(''));
+  expect(input.value).toBe('');
+  expect(screen.queryByRole('list', { name: 'Prototype chain' })).toBeNull();
+});
+
+it('links the whole prototype chain in order and follows each constructor through history', async () => {
+  class ExampleEvent extends Event { customMethod() {} }
+  // Vitest exposes Event through a getter, which constructor discovery skips.
+  vi.stubGlobal('Event', Event);
+  vi.stubGlobal('ExampleEvent', ExampleEvent);
+  const history = await renderInspector('ExampleEvent');
+  const links = () => within(screen.getByRole('list', { name: 'Prototype chain' })).getAllByRole('link');
+  expect(links().map((link) => link.textContent)).toEqual(['ExampleEvent.prototype', 'Event.prototype', 'Object.prototype']);
+  expect(links().map((link) => link.getAttribute('href'))).toEqual([
+    '/prototype?constructor=ExampleEvent',
+    '/prototype?constructor=Event',
+    '/prototype?constructor=Object',
+  ]);
+  expect(links()[0].getAttribute('aria-current')).toBe('page');
+  expect(document.querySelectorAll('details')).toHaveLength(1);
+  expect(screen.queryByText('preventDefault')).toBeNull();
+  await act(async () => { fireEvent.click(links()[1]); });
+  expect(history.location.search).toBe('?constructor=Event');
+  expect(screen.getByRole('heading', { name: 'window.Event.prototype' })).toBeTruthy();
+  expect(screen.getByText('preventDefault')).toBeTruthy();
+  expect(screen.queryByText('customMethod')).toBeNull();
+  await act(async () => { fireEvent.click(links()[1]); });
+  expect(links().map((link) => link.textContent)).toEqual(['Object.prototype']);
+  await act(async () => { history.back(); });
+  expect(document.title).toBe('Event.prototype – Inspect');
+});
+
+it('lets a prototype link supersede an uncommitted filter', async () => {
+  const history = await renderInspector();
+  const input = screen.getByLabelText<HTMLInputElement>('Constructor');
+  fireEvent.change(input, { target: { value: 'Array' } });
+  const link = await screen.findByRole('link', { name: 'Object.prototype' });
+  await act(async () => { fireEvent.click(link); });
+  expect(input.value).toBe('Object');
+  expect(history.location.search).toBe('?constructor=Object');
+});
+
+it('inspects a parent without a global constructor and rechecks the chain on re-evaluation', async () => {
+  class Example {}
+  const get = vi.fn(() => { throw new Error('unexpected access'); });
+  const parent = Object.defineProperty({ inherited: 42 }, 'constructor', { get });
+  Object.setPrototypeOf(Example.prototype, parent);
+  vi.stubGlobal('Example', Example);
+  const history = await renderInspector('Example');
+  const link = screen.getByRole('link', { name: 'Object.getPrototypeOf(Example.prototype)' });
+  await act(async () => { fireEvent.click(link); });
+  expect(history.location.search).toBe('?constructor=Example&depth=1');
+  expect(screen.getByRole('heading', { name: 'Object.getPrototypeOf(window.Example.prototype)' })).toBeTruthy();
+  expect(screen.getByText('inherited')).toBeTruthy();
+  expect(get).not.toHaveBeenCalled();
+
+  Object.setPrototypeOf(Example.prototype, null);
+  fireEvent.click(screen.getByLabelText('Re-evaluate'));
+  expect(screen.queryByText('inherited')).toBeNull();
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+});
+
+it('stops on proxy cycles and preserves partial chains when a lookup throws', () => {
+  const cyclic: object = new Proxy({}, { getPrototypeOf: () => cyclic });
+  expect(prototypeChain(cyclic).prototypes).toHaveLength(1);
+  const error = new Error('denied');
+  const blocked = new Proxy({}, { getPrototypeOf: () => { throw error; } });
+  const chain = prototypeChain(blocked);
+  expect(chain.prototypes[0]).toBe(blocked);
+  expect(chain.error).toBe(error);
 });
