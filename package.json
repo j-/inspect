@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:build": "bun offline/checkUpdates.ts",
     "lint": "bunx --bun eslint src",
     "predeploy": "bun run build",
     "deploy": "gh-pages -d dist/client --nojekyll"

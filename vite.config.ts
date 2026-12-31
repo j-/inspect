@@ -7,6 +7,7 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 import highlightCodeHeadings, { highlightRouteNames } from './highlightCodeHeadings';
 import { offlineBuild } from './offline/build';
+import { clientChunks } from './offline/chunks';
 
 const config = defineConfig({
   base: '/inspect/',
@@ -23,7 +24,11 @@ const config = defineConfig({
       build: {
         rollupOptions: {
           output: {
+            // Every prerendered page imports this entry. Workbox revisions it by
+            // content so a change to its route list doesn't rewrite every page.
+            entryFileNames: 'assets/[name].js',
             onlyExplicitManualChunks: true,
+            manualChunks: clientChunks(),
             plugins: [{
               name: 'minify-non-route-identifiers',
               renderChunk(code, chunk) {
@@ -38,11 +43,6 @@ const config = defineConfig({
                 });
               },
             }],
-            manualChunks(id) {
-              if (id === '\0commonjsHelpers.js' || /\/node_modules\/(?:react|react-dom|scheduler)\//.test(id)) {
-                return 'react-runtime';
-              }
-            },
           },
         },
       },

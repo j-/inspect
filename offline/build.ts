@@ -51,7 +51,8 @@ export async function precacheManifest(directory: string) {
   if (!files.includes('index.html')) throw new Error('Missing prerendered Inspect pages');
 
   return Promise.all(files.map(async (url) => {
-    const content = await readFile(resolve(directory, url));
+    const file = resolve(directory, url);
+    const content = basename(url) === 'index.html' ? await preparePage(file) : await readFile(file);
     // Public demo scripts are already plain source. Every bundled script needs
     // both a map and a link that makes DevTools discover it automatically.
     if (url === 'offline.js' || (url.startsWith('assets/') && url.endsWith('.js'))) {
@@ -66,4 +67,16 @@ export async function precacheManifest(directory: string) {
     const revision = createHash('sha256').update(content).digest('base64');
     return { url, revision, integrity: 'sha256-' + revision };
   }));
+}
+
+// TanStack serializes match.updatedAt as "u" in its hydration script. A static
+// match has no loader data to expire. Leave matches with data or errors alone.
+// Write the exact bytes we hash so the worker can still verify their integrity.
+async function preparePage(file: string) {
+  const html = await readFile(file, 'utf8');
+  const page = html.replace(/\$_TSR\.router=[^<]*?\],lastMatchId:/g, (router) =>
+    router.replace(/(\$R\[\d+\]=\{i:"[^"]*",u:)\d+(?=,s:"success",ssr:!0\})/g, (_, prefix) => prefix + '0'),
+  );
+  if (page !== html) await writeFile(file, page);
+  return page;
 }

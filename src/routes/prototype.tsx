@@ -3,7 +3,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
-import { ClientOnly, createFileRoute, useRouter } from '@tanstack/react-router';
+import { ClientOnly, createFileRoute, useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { memo, useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { AppLink } from '#/components/AppLink';
 import { ArgumentField } from '#/components/ArgumentField';
@@ -49,9 +49,9 @@ const listConstructors = () => {
 };
 
 const useConstructorInput = () => {
-  const { constructor: input = '', depth = 0 } = Route.useSearch();
+  const { constructor: input = '', depth = 0 } = useSearch({ from: '/prototype' });
   const router = useRouter();
-  const navigate = Route.useNavigate();
+  const navigate = useNavigate({ from: '/prototype' });
   const [draft, setDraft] = useState<string>();
 
   // Filter immediately. Replace the URL after typing pauses so each keystroke
