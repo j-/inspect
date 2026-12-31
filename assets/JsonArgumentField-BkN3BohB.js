@@ -1,0 +1,2 @@
+import{j as a}from"./react-runtime-DoOa9iL8.js";import{A as i}from"./ArgumentField-DdxYuyKh.js";const t=r=>{try{return JSON.parse(r)}catch{return}},s=r=>typeof r=="object"&&r!==null&&!Array.isArray(r),p=r=>{const e=t(r);return s(e)?e:void 0},c=({valid:r,objectOnly:e,maxRows:o=8,...n})=>a.jsx(i,{...n,multiline:true,maxRows:o,error:!r,helperText:!r&&(e?"Enter a JSON object.":"Enter a valid JSON value.")});export{c as J,t as a,s as i,p};
+//# sourceMappingURL=JsonArgumentField-BkN3BohB.js.map

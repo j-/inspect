@@ -1,2 +1,0 @@
-import{aJ as n,aK as s,ao as i,H as a}from"./main-BO3rg8t_.js";function*p(r){for(const t of Reflect.ownKeys(r)){const e=Object.getOwnPropertyDescriptor(r,t)?.value;if(!n(e))continue;let o;try{if(o=Object.getOwnPropertyDescriptor(e,"prototype")?.value,!s(o)&&!n(o))continue;Reflect.construct(Object,[],e)}catch{continue}const c=typeof t=="string"&&i(t)?t:a(["window",t]);yield{key:t,name:c,constructor:e,prototype:o}}}export{p as c};
-//# sourceMappingURL=prototypes-Ciy2L3DL.js.map
