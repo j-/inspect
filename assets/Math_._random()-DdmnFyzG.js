@@ -1,0 +1,2 @@
+import{j as jsxRuntimeExports}from"./react-runtime-DoOa9iL8.js";import{ae as useLocation,W as ObjectViewerPanel,Q as eager}from"./shared-9LCy-uk4.js";import{C as CallHeading}from"./CallHeading-DLlf1g8D.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CallHeading,{code:["Math.",["random","method"],"()"]}),resource:eager(()=>Math.random())})}export{RouteComponent as component};
+//# sourceMappingURL=Math_._random()-DdmnFyzG.js.map

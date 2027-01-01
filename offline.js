@@ -1618,6 +1618,7 @@ This is generally NOT safe. Learn more at https://bit.ly/wb-precache`;
     }
   }
   const manifestRequest = "inspect:precache";
+  const applyUpdateRequest = "inspect:apply-update";
   setCacheNameDetails({ prefix: "inspect", precache: "offline" });
   addPlugins([new RangeRequestsPlugin()]);
   precacheAndRoute(self.__PRECACHE, {
@@ -1634,6 +1635,10 @@ This is generally NOT safe. Learn more at https://bit.ly/wb-precache`;
     }
   });
   self.addEventListener("message", (event) => {
+    if (event.data === applyUpdateRequest) {
+      event.waitUntil(self.skipWaiting());
+      return;
+    }
     const [port] = event.ports;
     if (event.data !== manifestRequest || !port) return;
     port.postMessage({
