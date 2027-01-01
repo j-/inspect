@@ -2,7 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { manifestRequest } from '../offline/manifest';
+import { applyUpdateRequest, manifestRequest } from '../offline/manifest';
 import { offlineScope, offlineScript } from './offlineRegistration';
 import { Route } from './routes/offline';
 
@@ -20,18 +20,22 @@ const cacheName = 'inspect-offline-' + scope;
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+const makeWorker = (state: string, workerURL = scriptURL) => Object.assign(new EventTarget(), {
+  scriptURL: workerURL,
+  state,
+  postMessage: vi.fn((message, ports) => {
+    if (message === manifestRequest) ports[0].postMessage({ entries, cacheKeys, cacheName });
+  }),
 });
 
 const setup = (workerURL = scriptURL, registrationScope = scope) => {
   let registered = true;
-  const worker = Object.assign(new EventTarget(), {
-    scriptURL: workerURL,
-    state: 'activated',
-    postMessage: vi.fn((message, [port]) => {
-      if (message === manifestRequest) port.postMessage({ entries, cacheKeys, cacheName });
-    }),
-  });
+  const worker = makeWorker('activated', workerURL);
   const registration = Object.assign(new EventTarget(), {
     scope: registrationScope, active: worker, waiting: null, installing: null,
     update: vi.fn().mockResolvedValue(undefined),
@@ -64,6 +68,10 @@ const click = async (label: string) => {
   await act(async () => { fireEvent.click(screen.getByLabelText(label, { selector: 'button' })); });
 };
 
+const dispatch = async (target: EventTarget, type: string) => {
+  await act(async () => { target.dispatchEvent(new Event(type)); });
+};
+
 it('reports network and cache status independently and tracks controller changes', async () => {
   const { serviceWorker, navigator, storage } = setup();
   render(<Inspector />);
@@ -74,7 +82,7 @@ it('reports network and cache status independently and tracks controller changes
   fireEvent(window, new Event('online'));
   await screen.findByText('Online');
   Object.assign(serviceWorker, { controller: null });
-  await act(async () => { serviceWorker.dispatchEvent(new Event('controllerchange')); });
+  await dispatch(serviceWorker, 'controllerchange');
   await screen.findByText('The offline worker does not control this page.');
 });
 
@@ -96,7 +104,7 @@ it('finds a stale revision even when file counts match, and only repairs missing
   await screen.findByText('Ready offline.');
 });
 
-it('only changes registration on click and preserves the results when the registration changes', async () => {
+it('keeps manual checks available offline and preserves results when the registration changes', async () => {
   const { registration, serviceWorker } = setup();
   render(<Inspector />);
   await screen.findByText('Ready offline.');
@@ -116,14 +124,105 @@ it('only changes registration on click and preserves the results when the regist
   expect(screen.getByText('Promise(fulfilled):')).toBeTruthy();
 });
 
+it('checks for updates on demand and automatically while the production inspector is visible and online', async () => {
+  vi.stubEnv('PROD', true);
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  const { registration, navigator } = setup();
+  navigator.onLine = true;
+  const { unmount } = render(<Inspector />);
+  await screen.findByText(/Last checked at/);
+  expect(registration.update).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+  await screen.findByText(/Last checked at/);
+  expect(registration.update).toHaveBeenCalledTimes(2);
+
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  await act(async () => { vi.advanceTimersByTime(60_000); });
+  expect(registration.update).toHaveBeenCalledTimes(2);
+  hidden.mockRestore();
+  await dispatch(document, 'visibilitychange');
+  await act(async () => { vi.advanceTimersByTime(60_000); });
+  expect(registration.update).toHaveBeenCalledTimes(4);
+  navigator.onLine = false;
+  await dispatch(window, 'focus');
+  expect(registration.update).toHaveBeenCalledTimes(4);
+  navigator.onLine = true;
+  await dispatch(window, 'online');
+  expect(registration.update).toHaveBeenCalledTimes(5);
+  unmount();
+  vi.advanceTimersByTime(60_000);
+  expect(registration.update).toHaveBeenCalledTimes(5);
+});
+
+it('only reloads after the requested update has activated and taken control', async () => {
+  vi.stubEnv('PROD', true);
+  const { registration, serviceWorker, navigator } = setup();
+  const reload = vi.fn();
+  vi.stubGlobal('location', { href: location.href, reload });
+  render(<Inspector />);
+  await screen.findByText('Ready offline.');
+  const next = makeWorker('installing');
+  Object.assign(registration, { installing: next });
+  await dispatch(registration, 'updatefound');
+  await screen.findByText('Downloading update…');
+  navigator.onLine = true;
+  await dispatch(window, 'online');
+  Object.assign(registration, { waiting: next, installing: null });
+  next.state = 'installed';
+  await dispatch(next, 'statechange');
+  const button = await screen.findByRole('button', { name: 'Apply update and reload' });
+  await dispatch(window, 'focus');
+  expect(registration.update).not.toHaveBeenCalled();
+  expect(next.postMessage).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  expect(next.postMessage).toHaveBeenCalledExactlyOnceWith(applyUpdateRequest);
+  Object.assign(registration, { active: next, waiting: null });
+  next.state = 'activating';
+  await dispatch(next, 'statechange');
+  serviceWorker.controller = next;
+  await dispatch(serviceWorker, 'controllerchange');
+  expect(reload).not.toHaveBeenCalled();
+  next.state = 'activated';
+  await dispatch(next, 'statechange');
+  await dispatch(serviceWorker, 'controllerchange');
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it('allows retry after an unresponsive worker and cancels the reload on navigation away', async () => {
+  const { registration, serviceWorker } = setup();
+  const reload = vi.fn();
+  vi.stubGlobal('location', { href: location.href, reload });
+  const next = makeWorker('installed');
+  Object.assign(registration, { waiting: next });
+  const { unmount } = render(<Inspector />);
+  await screen.findByText('Ready offline.');
+  const button = screen.getByRole('button', { name: 'Apply update and reload' });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  fireEvent.click(button);
+  await act(async () => { vi.advanceTimersByTime(15_000); });
+  expect(screen.getByText(/did not take control/)).toBeTruthy();
+  fireEvent.click(button);
+  expect(next.postMessage).toHaveBeenCalledTimes(2);
+  unmount();
+  serviceWorker.controller = next;
+  next.state = 'activated';
+  serviceWorker.dispatchEvent(new Event('controllerchange'));
+  expect(reload).not.toHaveBeenCalled();
+});
+
 it.each([location.origin + '/', scope])('leaves other workers at %s and absent caches untouched', async (otherScope) => {
-  const { worker, storage } = setup(location.origin + '/other.js', otherScope);
+  vi.stubEnv('PROD', true);
+  const { worker, storage, navigator, registration } = setup(location.origin + '/other.js', otherScope);
+  navigator.onLine = true;
+  Object.assign(registration, { waiting: makeWorker('installed', worker.scriptURL) });
   storage.has.mockResolvedValue(false);
   render(<Inspector />);
   await screen.findByText(/lookup matched another worker/);
   await waitFor(() => expect(storage.has).toHaveBeenCalledWith(cacheName));
   expect(storage.open).not.toHaveBeenCalled();
   expect(worker.postMessage).not.toHaveBeenCalled();
+  expect(registration.update).not.toHaveBeenCalled();
+  expect(screen.queryByText('Apply update and reload')).toBeNull();
   for (const action of ['register()', 'update()', 'unregister()']) {
     expect(screen.queryByLabelText(action, { selector: 'button' })).toBeNull();
   }

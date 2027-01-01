@@ -1,4 +1,5 @@
 export const manifestRequest = 'inspect:precache';
+export const applyUpdateRequest = 'inspect:apply-update';
 
 export type ManifestEntry = {
   url: string;

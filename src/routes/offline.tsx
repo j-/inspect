@@ -1,4 +1,3 @@
-import RefreshIcon from '@mui/icons-material/Refresh';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -6,9 +5,9 @@ import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router
 import { useEffect, useMemo, type FC } from 'react';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
 import { CodeHeading } from '#/components/CodeHeading';
-import { UtilityButton } from '#/components/ControlButton';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
 import { OfflineManifest } from '#/components/OfflineManifest';
+import { OfflineUpdates, useOfflineUpdates, type OfflineUpdateCheck } from '#/components/OfflineUpdates';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
 import { PanelError } from '#/components/PanelError';
@@ -96,6 +95,7 @@ const OfflineInspector: FC = () => {
   const { pathname } = useLocation();
   const status = useOfflineStatus();
   const { network, current, match, registration, manifest, cache, cacheName, coverage } = status;
+  const update = useOfflineUpdates(registration);
 
   return (
     <InspectorPage>
@@ -121,10 +121,7 @@ const OfflineInspector: FC = () => {
                 : cache.value ? cache.value.length + ' stored' : '—'}</dd>
               {!!coverage?.extra && <><dt>Other keys</dt><dd>{coverage.extra} outside this manifest</dd></>}
             </Box>
-            {registration?.waiting && <StatusAlert>Update ready. Close all Inspect tabs to activate it.</StatusAlert>}
-            <Box>
-              <UtilityButton icon={<RefreshIcon fontSize="small" />} label="Refresh status" onClick={refreshOffline} />
-            </Box>
+            <OfflineUpdates registration={registration} update={update} />
           </Stack>
         </Panel>
         <ObjectViewerPanel
@@ -146,7 +143,9 @@ const OfflineInspector: FC = () => {
           defaultIsExpanded={(_, path) => path.length === 0}
         />
       </PanelGroup>
-      {match.state.status !== 'pending' && <WorkerControls id={pathname} registration={registration} match={match.value} />}
+      {match.state.status !== 'pending' && (
+        <WorkerControls id={pathname} registration={registration} match={match.value} update={update} />
+      )}
       <PanelGroup compact>
         {manifest.value && (
           <OfflineManifest
@@ -170,9 +169,10 @@ type WorkerControlsProps = {
   id: string;
   registration?: ServiceWorkerRegistration;
   match?: ServiceWorkerRegistration;
+  update: OfflineUpdateCheck;
 };
 
-const WorkerControls: FC<WorkerControlsProps> = ({ id, registration, match }) => {
+const WorkerControls: FC<WorkerControlsProps> = ({ id, registration, match, update }) => {
   const register = useResourceEvaluation();
   const remove = useResourceEvaluation();
   const unregister = (target: ServiceWorkerRegistration) => {
@@ -211,15 +211,10 @@ const WorkerControls: FC<WorkerControlsProps> = ({ id, registration, match }) =>
         </Panel>
       )}
       {registration && (
-        <ObjectViewerPanel
-          id={id + '#update'}
-          heading={<CallHeading code="registration.update()" />}
-          resource={lazy(() => {
-            const request = registration.update();
-            onPromiseSettled(request, refreshOffline);
-            return request;
-          }, { label: 'update()' })}
-        />
+        <Panel heading={<CallHeading code="registration.update()" />}>
+          <PanelControls state={update.state} label="update()" onEvaluate={update.check} />
+          <PanelResult id={id + '#update'} state={update.state} viewerKey={update.viewerKey} />
+        </Panel>
       )}
       {(registration || remove.state.status !== 'idle') && (
         <Panel heading={<CallHeading code="registration.unregister()" />}>

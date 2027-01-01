@@ -3,7 +3,7 @@
 import { cacheNames, clientsClaim, setCacheNameDetails } from 'workbox-core';
 import { addPlugins, getCacheKeyForURL, precacheAndRoute } from 'workbox-precaching';
 import { RangeRequestsPlugin } from 'workbox-range-requests';
-import { manifestRequest, type ManifestEntry, type WorkerManifest } from './manifest';
+import { applyUpdateRequest, manifestRequest, type ManifestEntry, type WorkerManifest } from './manifest';
 
 declare const self: ServiceWorkerGlobalScope & { __PRECACHE: ManifestEntry[] };
 
@@ -25,8 +25,14 @@ precacheAndRoute(self.__PRECACHE, {
   },
 });
 
-// Report this worker's build even if a newer version has already been deployed.
 self.addEventListener('message', (event) => {
+  // Only the explicit action on /offline should interrupt older tabs' lazy imports.
+  if (event.data === applyUpdateRequest) {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
+
+  // Report this worker's build even if a newer version has already been deployed.
   const [port] = event.ports;
   if (event.data !== manifestRequest || !port) return;
   port.postMessage({
@@ -36,5 +42,4 @@ self.addEventListener('message', (event) => {
   } satisfies WorkerManifest);
 });
 
-// Leave updates waiting until older tabs close so their lazy imports still work.
 clientsClaim();
