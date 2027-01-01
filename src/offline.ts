@@ -39,18 +39,31 @@ export const readManifest = (worker: ServiceWorker) => new Promise<WorkerManifes
 
 export const readCache = async (cacheName: string) => {
   // Opening an absent cache creates it, which would change the state being inspected.
-  if (!await caches.has(cacheName)) return undefined;
+  const exists = await caches.has(cacheName);
+  if (!exists) return exists;
   const cache = await caches.open(cacheName);
   return cache.keys();
 };
 
-export const cacheCoverage = (manifest: WorkerManifest, requests: readonly Request[]) => {
+export const cacheCoverage = (manifest: WorkerManifest, requests: readonly Request[], incoming?: WorkerManifest) => {
   const stored = new Set(requests.map((request) => request.url));
   const missing = new Set<string>();
   manifest.entries.forEach((entry, index) => {
     if (!stored.delete(manifest.cacheKeys[index])) missing.add(entry.url);
   });
-  return { missing, extra: stored.size, cached: manifest.entries.length - missing.size };
+  // Two workers share one cache until activation. Compare revisioned keys,
+  // since an unchanged URL can refer to different bytes in each build.
+  let update;
+  if (incoming?.cacheName === manifest.cacheName) {
+    const current = new Set(manifest.cacheKeys);
+    const changed = incoming.cacheKeys.filter((key) => !current.has(key));
+    let cached = 0;
+    for (const key of changed) {
+      if (stored.delete(key)) cached++;
+    }
+    update = { cached, changed: changed.length, unchanged: incoming.cacheKeys.length - changed.length };
+  }
+  return { missing, extra: stored.size, cached: manifest.entries.length - missing.size, update };
 };
 
 // Fetch by the exact Workbox keys. If the server has already replaced a file

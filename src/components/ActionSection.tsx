@@ -2,8 +2,8 @@ import Stack from '@mui/material/Stack';
 import { alpha } from '@mui/material/styles';
 import { useId, useMemo, type FC, type ReactNode } from 'react';
 import type { Resource } from '../resource';
-import { ActionButton } from './ControlButton';
-import { ObjectViewerPanel } from './ObjectViewerPanel';
+import { ActionButton, ControlRow } from './ControlButton';
+import { ObjectViewerPanel, type ObjectViewerPanelProps } from './ObjectViewerPanel';
 import type { PanelState } from './panelState';
 import { useResourceEvaluation } from './useResourceEvaluation';
 
@@ -46,14 +46,36 @@ export const ActionSection: FC<ActionProps> = ({
   resourceValue,
   actions,
 }) => {
+  const evaluation = useResourceEvaluation();
+  return (
+    <ActionView
+      label={label}
+      disabled={disabled}
+      actions={actions}
+      evaluation={evaluation}
+      onClick={() => evaluation.run(resource(resourceValue))}
+    />
+  );
+};
+
+type ActionViewProps = Pick<ActionSectionProps, 'label' | 'disabled' | 'actions'> &
+  Pick<ObjectViewerPanelProps, 'defaultIsExpanded'> & {
+    evaluation: ReturnType<typeof useResourceEvaluation>;
+    onClick: () => void;
+    children?: ReactNode;
+  };
+
+// Some actions also run on browser events, or outlive the object they act on.
+export const ActionView: FC<ActionViewProps> = ({
+  label, disabled, actions, evaluation, onClick, defaultIsExpanded, children,
+}) => {
   const id = useId();
-  const { state, viewerKey, run, clear } = useResourceEvaluation();
+  const { state, viewerKey, clear } = evaluation;
+  const button = <ActionButton disabled={disabled} onClick={onClick}>{label}</ActionButton>;
 
   return (
     <Stack gap={1} width="100%">
-      <ActionButton disabled={disabled} onClick={() => run(resource(resourceValue))}>
-        {label}
-      </ActionButton>
+      {children ? <ControlRow>{button}{children}</ControlRow> : button}
 
       {state.status !== 'idle' && (
         <ObjectViewerPanel
@@ -61,6 +83,7 @@ export const ActionSection: FC<ActionProps> = ({
           id={id}
           result={state}
           actions={actions}
+          defaultIsExpanded={defaultIsExpanded}
           sx={(theme) => ({
             bgcolor: alpha(theme.palette.secondary.main, 0.025),
             borderLeft: 3,

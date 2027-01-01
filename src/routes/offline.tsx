@@ -1,13 +1,13 @@
-import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { ClientOnly, createFileRoute, useLocation } from '@tanstack/react-router';
-import { useEffect, useMemo, type FC } from 'react';
+import { useEffect, useMemo, useState, type FC } from 'react';
+import { ActionView } from '#/components/ActionSection';
+import { ArgumentCheckbox } from '#/components/ArgumentField';
 import { CallArgument, CallHeading } from '#/components/CallHeading';
-import { CodeHeading } from '#/components/CodeHeading';
+import { CodeFragment, CodeHeading } from '#/components/CodeHeading';
 import { ObjectViewerPanel } from '#/components/ObjectViewerPanel';
-import { OfflineManifest } from '#/components/OfflineManifest';
-import { OfflineUpdates, useOfflineUpdates, type OfflineUpdateCheck } from '#/components/OfflineUpdates';
+import { OfflineManifest, RepairPanel } from '#/components/OfflineManifest';
+import { ApplyUpdate, RegistrationReference, UpdateAction } from '#/components/OfflineUpdates';
 import { Panel } from '#/components/Panel';
 import { PanelControls } from '#/components/PanelControls';
 import { PanelError } from '#/components/PanelError';
@@ -21,7 +21,9 @@ import {
 } from '#/offlineRegistration';
 import { eager, lazy, listen, poll, type Resource, type ResourceUpdates } from '#/resource';
 import { watchRegistration } from '#/serviceWorker';
+import { ObjectComment } from '#/viewer/ObjectComment';
 import { onPromiseSettled } from '#/viewer/observePromise';
+import type { PathCommentFunction } from '#/viewer/types';
 
 export const Route = createFileRoute('/offline')({
   component: RouteComponent,
@@ -44,8 +46,9 @@ const lookup = eager(() => navigator.serviceWorker.getRegistration(offlineScope)
 });
 
 const useInspection = <T,>(resource: Resource<T>) => {
-  const { state } = useResourceEvaluation(resource);
-  return { state, value: state.status === 'success' ? state.value as T : undefined };
+  // Keep dependent actions mounted while re-reading a live browser object.
+  const { state, reevaluate } = useResourceEvaluation(resource);
+  return { state, reevaluate, value: state.status === 'success' ? state.value as T : undefined };
 };
 
 const useOfflineStatus = () => {
@@ -59,6 +62,13 @@ const useOfflineStatus = () => {
   const manifest = useInspection(useMemo(() => eager(() => worker ? readManifest(worker) : undefined, { subscribe }), [worker]));
   const cacheName = manifest.value?.cacheName ?? 'inspect-offline-' + new URL(offlineScope, location.href).href;
   const installing = !!registration?.installing;
+  const installingUpdate = registration?.active && registration.installing;
+  const waitingUpdate = registration?.active && registration.waiting;
+  // Retry when the worker moves to waiting in case it was busy precaching.
+  const incoming = useInspection(useMemo(() => {
+    const next = installingUpdate ?? waitingUpdate;
+    return eager(() => next ? readManifest(next) : undefined, { subscribe });
+  }, [installingUpdate, waitingUpdate]));
   const cache = useInspection(useMemo(() => eager(() => readCache(cacheName), {
     subscribe: (updates) => {
       const stop = subscribe(updates);
@@ -70,128 +80,211 @@ const useOfflineStatus = () => {
     },
   }), [cacheName, installing]));
 
+  const hasUpdate = !!(installingUpdate || waitingUpdate);
   const coverage = manifest.value && cache.state.status === 'success'
-    ? cacheCoverage(manifest.value, cache.value ?? [])
+    ? cacheCoverage(manifest.value, cache.value || [], hasUpdate ? incoming.value : undefined)
     : undefined;
-  return { network, current, match, registration, manifest, cache, cacheName, coverage };
+  return { network, current, match, registration, manifest, cache, cacheName, coverage, incoming: hasUpdate ? incoming : undefined };
 };
 
 type OfflineStatus = ReturnType<typeof useOfflineStatus>;
 
-const Readiness: FC<OfflineStatus> = ({ network, current, match, registration, manifest, cache, coverage }) => {
-  for (const { state } of [match, current, manifest, cache, network]) {
-    if (state.status === 'error') return <PanelError error={state.error} />;
+const Readiness: FC<OfflineStatus> = ({ current, match, registration, manifest, cache, coverage }) => {
+  for (const { state } of [match, current, manifest, cache]) {
+    if (state.status === 'error') return <StatusAlert severity="error"><PanelError error={state.error} /></StatusAlert>;
   }
   if (match.state.status === 'pending') return <StatusAlert>Checking registration…</StatusAlert>;
-  if (!registration) return <StatusAlert>No Inspect offline worker is registered.</StatusAlert>;
-  if (registration.active?.state !== 'activated') return <StatusAlert>Installing the offline worker…</StatusAlert>;
+  if (match.value && !registration) {
+    return <StatusAlert severity="warning">The lookup matched another worker at <code>{match.value.scope}</code>. Inspect left it untouched.</StatusAlert>;
+  }
+  if (!registration) {
+    return (
+      <StatusAlert>
+        <strong>No Inspect offline worker is registered.</strong>
+        {!import.meta.env.PROD && <> Run <code>bun run build</code> and <code>bun run preview</code> to try it.</>}
+      </StatusAlert>
+    );
+  }
+  if (registration.active?.state === 'activating') return <StatusAlert>Activating the offline worker…</StatusAlert>;
+  if (!registration.active && registration.installing) return <StatusAlert>Installing the offline worker…</StatusAlert>;
+  if (registration.active?.state !== 'activated') return <StatusAlert>Waiting for the offline worker to activate…</StatusAlert>;
   if (registration.active !== current.value) return <StatusAlert>The offline worker does not control this page.</StatusAlert>;
   if (!coverage) return <StatusAlert>Checking cached files…</StatusAlert>;
-  if (!coverage.cached || coverage.missing.size) return <StatusAlert severity="warning">The offline cache is incomplete.</StatusAlert>;
-  return <StatusAlert severity="success">Ready offline.</StatusAlert>;
+  const missing = coverage.missing.size;
+  if (missing) {
+    return (
+      <StatusAlert severity="warning">
+        {missing === 1 ? 'One file is' : missing + ' files are'} missing from the offline cache.
+      </StatusAlert>
+    );
+  }
+  if (!coverage.cached) return <StatusAlert severity="warning">The cache manifest is empty.</StatusAlert>;
+  return (
+    <StatusAlert severity="success">
+      <strong>Ready offline.</strong> {coverage.cached} {coverage.cached === 1 ? 'file' : 'files'} cached.
+    </StatusAlert>
+  );
+};
+
+const UpdateProgress: FC<OfflineStatus> = ({ coverage, incoming, registration }) => {
+  if (!incoming) return null;
+  const update = coverage?.update;
+  return (
+    <StatusAlert>
+      <strong>{registration?.installing ? 'Downloading update…' : 'Update ready.'}</strong>
+      {update && update.changed > 0 && (
+        <span>
+          {' '}{update.cached < update.changed && `${update.cached} of `}{update.changed} new or changed {update.changed === 1 ? 'file' : 'files'} cached
+          {' · '}{update.unchanged} unchanged
+        </span>
+      )}
+      {incoming.state.status === 'error' && <PanelError error={incoming.state.error} />}
+    </StatusAlert>
+  );
 };
 
 const OfflineInspector: FC = () => {
   const { pathname } = useLocation();
   const status = useOfflineStatus();
-  const { network, current, match, registration, manifest, cache, cacheName, coverage } = status;
-  const update = useOfflineUpdates(registration);
-
+  const { network, current, match, registration, manifest, coverage } = status;
   return (
     <InspectorPage>
       <PanelGroup compact>
-        <Panel heading="Offline status">
-          <Stack gap={1.5}>
-            <Readiness {...status} />
-            <Box component="dl" sx={{
-              display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', columnGap: 2, rowGap: 0.75,
-              m: 0, typography: 'body2', '& dt': { color: 'text.secondary' }, '& dd': { m: 0 },
-            }}>
-              <dt>Network</dt>
-              <dd>{network.value === undefined ? 'Unknown' : network.value ? 'Online' : 'Offline'}</dd>
-              <dt>Scope</dt><dd>{new URL(offlineScope, location.href).href}</dd>
-              <dt>Controller</dt><dd>{current.value?.scriptURL ?? 'None'}</dd>
-              <dt>Active worker</dt><dd>{registration?.active?.state ?? 'None'}</dd>
-              {registration?.installing && <><dt>Installing</dt><dd>{registration.installing.state}</dd></>}
-              {registration?.waiting && <><dt>Waiting</dt><dd>{registration.waiting.state}</dd></>}
-              <dt>Cache</dt><dd>{cacheName}</dd>
-              <dt>Files</dt>
-              <dd>{coverage && manifest.value
-                ? coverage.cached + ' of ' + manifest.value.entries.length + ' cached · ' + coverage.missing.size + ' missing'
-                : cache.value ? cache.value.length + ' stored' : '—'}</dd>
-              {!!coverage?.extra && <><dt>Other keys</dt><dd>{coverage.extra} outside this manifest</dd></>}
-            </Box>
-            <OfflineUpdates registration={registration} update={update} />
-          </Stack>
-        </Panel>
-        <ObjectViewerPanel
-          id={pathname + '#online'} heading={<CodeHeading code="navigator.onLine" />}
-          result={network.state} onEvaluate={refreshOffline} collapsible
-        />
+        <Readiness {...status} />
+        <UpdateProgress {...status} />
+        {registration && <ApplyUpdate id={pathname} registration={registration} />}
+        {manifest.value && coverage && registration?.active?.state === 'activated' && !registration.installing && (
+          <RepairPanel id={pathname} manifest={manifest.value} missing={coverage.missing} />
+        )}
+      </PanelGroup>
+      <PanelGroup compact>
+        <RegistrationInspector id={pathname} registration={registration} match={match} />
         <ObjectViewerPanel
           id={pathname + '#controller'} heading={<CodeHeading code="navigator.serviceWorker.controller" />}
-          result={current.state} onEvaluate={refreshOffline} collapsible deferContentUntilOpen
+          result={current.state} onEvaluate={current.reevaluate} collapsible deferContentUntilOpen
         />
         <ObjectViewerPanel
-          id={pathname + '#registration'} name="registration"
+          id={pathname + '#online'}
           heading={(
-            <CallHeading receiver="navigator.serviceWorker" method="getRegistration">
-              <CallArgument value={offlineScope} />
-            </CallHeading>
+            <CodeHeading>
+              <CodeFragment code="navigator.onLine" />
+              {network.value !== undefined && <ObjectComment>{network.value ? 'Online' : 'Offline'}</ObjectComment>}
+            </CodeHeading>
           )}
-          result={match.state} onEvaluate={refreshOffline} collapsible deferContentUntilOpen
-          defaultIsExpanded={(_, path) => path.length === 0}
+          result={network.state} onEvaluate={network.reevaluate} collapsible open={network.state.status === 'error'}
         />
       </PanelGroup>
-      {match.state.status !== 'pending' && (
-        <WorkerControls id={pathname} registration={registration} match={match.value} update={update} />
-      )}
-      <PanelGroup compact>
-        {manifest.value && (
-          <OfflineManifest
-            id={pathname} manifest={manifest.value} missing={coverage?.missing}
-            allowRepair={registration?.active?.state === 'activated' && !registration.installing}
-          />
-        )}
-        <ObjectViewerPanel
-          id={pathname + '#requests'}
-          heading={cache.value ? <CallHeading code="cache.keys()" /> : 'Cache Storage'}
-          result={cache.state} onEvaluate={refreshOffline} collapsible deferContentUntilOpen
-          defaultIsExpanded={(_, path) => path.length === 0}
-          getComment={(path, index) => path.length === 0 && typeof index === 'number' ? cache.value?.[index]?.url : null}
-        />
-      </PanelGroup>
+      <CacheInspector id={pathname} status={status} />
     </InspectorPage>
   );
 };
 
-type WorkerControlsProps = {
-  id: string;
-  registration?: ServiceWorkerRegistration;
-  match?: ServiceWorkerRegistration;
-  update: OfflineUpdateCheck;
+type CacheInspectorProps = { id: string; status: OfflineStatus };
+
+const CacheInspector: FC<CacheInspectorProps> = ({ id, status }) => {
+  const { manifest, cacheName, cache, coverage, incoming } = status;
+  const extra = coverage && (!incoming || coverage.update) ? coverage.extra : 0;
+  return (
+    <PanelGroup heading="Cache Storage" compact>
+      {manifest.value && (
+        <OfflineManifest id={id} manifest={manifest.value} missing={coverage?.missing} onEvaluate={manifest.reevaluate} />
+      )}
+      <ObjectViewerPanel
+        id={id + '#requests'}
+        heading={cache.value === false
+          ? <CallHeading receiver="caches" method="has"><CallArgument value={cacheName} /></CallHeading>
+          : <CallHeading code="cache.keys()" />}
+        fields={cache.value && (
+          <>
+            <CodeHeading><CodeFragment code="const cache = await caches.open(" /><CallArgument value={cacheName} />{')'}</CodeHeading>
+            {!!extra && (
+              <ObjectComment>
+                {extra} {extra === 1 ? 'cached file is' : 'cached files are'} outside {coverage?.update ? 'both manifests' : 'the current manifest'}.
+              </ObjectComment>
+            )}
+          </>
+        )}
+        result={cache.state} onEvaluate={cache.reevaluate} collapsible deferContentUntilOpen
+        defaultIsExpanded={(_, path) => path.length === 0}
+        getComment={(path, index) => cache.value && path.length === 0 && typeof index === 'number' ? cache.value[index]?.url : null}
+      />
+    </PanelGroup>
+  );
 };
 
-const WorkerControls: FC<WorkerControlsProps> = ({ id, registration, match, update }) => {
+const lifecycleKeys = new Set<PropertyKey>(['active', 'installing', 'waiting', 'update', 'unregister']);
+
+const registrationComment: PathCommentFunction = (path, key, value) => {
+  if (path.length) return null;
+  switch (key) {
+    case 'active': return value ? 'Current worker' : 'No active worker yet';
+    case 'installing': return value ? 'Installing a new worker' : 'No installation in progress';
+    case 'waiting': return value ? 'Installed and ready to activate' : 'No worker waiting to activate';
+    case 'onupdatefound': return 'Runs when installation starts';
+    case 'scope': return 'URL prefix this worker can control';
+    case 'updateViaCache': return 'HTTP cache policy for worker scripts';
+    case 'update': return 'Check for a new version';
+    case 'unregister': return 'Remove registration, keep cache';
+    default: return null;
+  }
+};
+
+type RegistrationInspectorProps = {
+  id: string;
+  registration?: ServiceWorkerRegistration;
+  match: OfflineStatus['match'];
+};
+
+const RegistrationInspector: FC<RegistrationInspectorProps> = ({ id, registration, match }) => {
+  const [showAll, setShowAll] = useState(false);
   const register = useResourceEvaluation();
   const remove = useResourceEvaluation();
-  const unregister = (target: ServiceWorkerRegistration) => {
-    const request = target.unregister();
-    onPromiseSettled(request, refreshOffline);
-    return request;
+  const canRegister = match.state.status !== 'pending' && !match.value;
+  const unregister = () => {
+    if (!registration || !ownsRegistration(registration)) return;
+    register.clear();
+    remove.run(lazy(() => {
+      const request = registration.unregister();
+      onPromiseSettled(request, refreshOffline);
+      return request;
+    }));
   };
 
   return (
-    <PanelGroup compact>
-      {match && !registration && (
-        <StatusAlert severity="warning">
-          The lookup matched another worker at <code>{match.scope}</code>. Its registration is left untouched.
-        </StatusAlert>
-      )}
-      {!registration && !match && !import.meta.env.PROD && (
-        <StatusAlert>The offline worker is built for production. Run <code>bun run build</code> and <code>bun run preview</code> to try it.</StatusAlert>
-      )}
-      {(!match || register.state.status !== 'idle') && (
+    <>
+      <Panel
+        heading={(
+          <CallHeading receiver="navigator.serviceWorker" method="getRegistration">
+            <CallArgument value={offlineScope} />
+          </CallHeading>
+        )}
+        collapsible
+        open
+      >
+        <PanelControls state={match.state} onEvaluate={match.reevaluate}>
+          {registration && <ArgumentCheckbox label="All properties" value={showAll} onChange={setShowAll} />}
+        </PanelControls>
+        <PanelResult
+          id={id + '#registration'} name="registration" state={match.state}
+          defaultIsExpanded={(_, path) => path.length === 0}
+          filterKeys={!registration || showAll ? undefined : (_, path, key) => path.length > 0 || lifecycleKeys.has(key)}
+          getComment={registrationComment}
+        />
+        {(registration || remove.state.status !== 'idle') && (
+          <Stack gap={1.5}>
+            {registration && <UpdateAction registration={registration} />}
+            <ActionView
+              label={<CallHeading code="registration.unregister()" />}
+              evaluation={remove}
+              onClick={unregister}
+              disabled={!registration || remove.state.status === 'pending'}
+            >
+              <ObjectComment>Inspect registers again on reload</ObjectComment>
+            </ActionView>
+          </Stack>
+        )}
+      </Panel>
+      {(canRegister || register.state.status !== 'idle') && (
         <Panel heading={(
           <CallHeading receiver="navigator.serviceWorker" method="register">
             <CallArgument value={offlineScript} />{', '}<CallArgument value={registerOptions} inlineSingleEntry />
@@ -199,40 +292,16 @@ const WorkerControls: FC<WorkerControlsProps> = ({ id, registration, match, upda
         )}>
           <PanelControls
             state={register.state} label="register()" onClear={register.state.status === 'idle' ? undefined : register.clear}
-            onEvaluate={!match ? () => {
+            onEvaluate={canRegister ? () => {
               remove.clear();
               register.run(lazy(registerOfflineWorker, { subscribeToValue: watchRegistration }));
             } : undefined}
           />
-          <PanelResult
-            id={id + '#register'} state={register.state} viewerKey={register.viewerKey}
-            defaultIsExpanded={(_, path) => path.length === 0}
-          />
+          {registration && register.state.status === 'success' && register.state.fromPromise && register.state.value === registration
+            ? <RegistrationReference />
+            : <PanelResult id={id + '#register'} state={register.state} viewerKey={register.viewerKey} getComment={registrationComment} />}
         </Panel>
       )}
-      {registration && (
-        <Panel heading={<CallHeading code="registration.update()" />}>
-          <PanelControls state={update.state} label="update()" onEvaluate={update.check} />
-          <PanelResult id={id + '#update'} state={update.state} viewerKey={update.viewerKey} />
-        </Panel>
-      )}
-      {(registration || remove.state.status !== 'idle') && (
-        <Panel heading={<CallHeading code="registration.unregister()" />}>
-          <Stack gap={1}>
-            <Typography variant="body2" color="text.secondary">
-              Unregistering leaves cached files and open tabs intact. The production app registers again on the next page load.
-            </Typography>
-          </Stack>
-          <PanelControls
-            state={remove.state} label="unregister()" onClear={remove.state.status === 'idle' ? undefined : remove.clear}
-            onEvaluate={registration && (() => {
-              register.clear();
-              remove.run(lazy(() => unregister(registration)));
-            })}
-          />
-          <PanelResult id={id + '#unregister'} state={remove.state} viewerKey={remove.viewerKey} />
-        </Panel>
-      )}
-    </PanelGroup>
+    </>
   );
 };

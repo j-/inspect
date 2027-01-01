@@ -24,9 +24,11 @@ const config = defineConfig({
       build: {
         rollupOptions: {
           output: {
-            // Every prerendered page imports this entry. Workbox revisions it by
-            // content so a change to its route list doesn't rewrite every page.
+            // Workbox revisions both startup files by content. Keep their URLs
+            // and shared export names stable so edits don't rewrite importers.
             entryFileNames: 'assets/[name].js',
+            chunkFileNames: (chunk) => chunk.name === 'shared' ? 'assets/shared.js' : 'assets/[name]-[hash].js',
+            minifyInternalExports: false,
             onlyExplicitManualChunks: true,
             manualChunks: clientChunks(),
             plugins: [{

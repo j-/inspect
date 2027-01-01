@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { ManifestEntry } from './manifest';
 
-// Use the same directory for all three builds so paths in source maps are comparable.
+// Use the same directory for every build so paths in source maps are comparable.
 const project = mkdtempSync(join(tmpdir(), 'inspect-build-'));
 const output = join(project, 'dist/client');
 
@@ -53,6 +53,17 @@ try {
   assert.deepEqual(changed, [
     'Math.random()/index.html', chunk, chunk + '.map', 'assets/main.js', 'assets/main.js.map',
   ].sort());
+
+  // An implementation change to a shared component must not rename every
+  // route which imports the viewer, or rewrite the HTML that preloads it.
+  const shared = join(project, 'src/components/ActionSection.tsx');
+  const actions = readFileSync(shared, 'utf8');
+  const spaced = actions.replace('gap={1} width="100%"', 'gap={2} width="100%"');
+  assert.notEqual(spaced, actions, 'Could not apply the shared action edit');
+  writeFileSync(shared, spaced);
+  assert.deepEqual(updates('Shared action edit', next, build()), [
+    'assets/shared.js', 'assets/shared.js.map',
+  ]);
 } finally {
   rmSync(project, { recursive: true, force: true });
 }

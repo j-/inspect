@@ -100,13 +100,14 @@ export const useResourceEvaluation = (resource?: Resource) => {
 
   // Manual resources stay bound to the invocation, even when a parent rerenders.
   const source = resource?.autoEvaluate ? resource : manualSource;
+  const reevaluate = useCallback(() => {
+    if (source) void evaluate(source, true);
+  }, [evaluate, source]);
+
   useEffect(() => {
     if (!source?.subscribe) return;
-    return startSubscription(source.subscribe, {
-      refresh,
-      reevaluate: () => void evaluate(source, true),
-    });
-  }, [evaluate, refresh, source]);
+    return startSubscription(source.subscribe, { refresh, reevaluate });
+  }, [reevaluate, refresh, source]);
 
   const run = (next: Resource) => {
     if (!resource?.autoEvaluate) setManualSource(next);
@@ -119,5 +120,5 @@ export const useResourceEvaluation = (resource?: Resource) => {
     setState({ status: 'idle' });
   };
 
-  return { state, viewerKey, run, clear };
+  return { state, viewerKey, run, reevaluate, clear };
 };
