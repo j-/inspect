@@ -226,12 +226,12 @@
     }
   }
   class PrecacheCacheKeyPlugin {
-    constructor({ precacheController: precacheController2 }) {
+    constructor({ precacheController }) {
       this.cacheKeyWillBeUsed = async ({ request, params }) => {
         const cacheKey = (params === null || params === void 0 ? void 0 : params.cacheKey) || this._precacheController.getCacheKeyForURL(request.url);
         return cacheKey ? new Request(cacheKey, { headers: request.headers }) : request;
       };
-      this._precacheController = precacheController2;
+      this._precacheController = precacheController;
     }
   }
   try {
@@ -1118,17 +1118,6 @@ This is generally NOT safe. Learn more at https://bit.ly/wb-precache`;
       };
     }
   }
-  let precacheController;
-  const getOrCreatePrecacheController = () => {
-    if (!precacheController) {
-      precacheController = new PrecacheController();
-    }
-    return precacheController;
-  };
-  function addPlugins(plugins) {
-    const precacheController2 = getOrCreatePrecacheController();
-    precacheController2.strategy.plugins.push(...plugins);
-  }
   try {
     self["workbox:routing:7.3.0"] && _();
   } catch (e) {
@@ -1496,37 +1485,20 @@ This is generally NOT safe. Learn more at https://bit.ly/wb-precache`;
      * This is a function that should take a URL and return an array of
      * alternative URLs that should be checked for precache matches.
      */
-    constructor(precacheController2, options) {
+    constructor(precacheController, options) {
       const match = ({ request }) => {
-        const urlsToCacheKeys = precacheController2.getURLsToCacheKeys();
+        const urlsToCacheKeys = precacheController.getURLsToCacheKeys();
         for (const possibleURL of generateURLVariations(request.url, options)) {
           const cacheKey = urlsToCacheKeys.get(possibleURL);
           if (cacheKey) {
-            const integrity = precacheController2.getIntegrityForCacheKey(cacheKey);
+            const integrity = precacheController.getIntegrityForCacheKey(cacheKey);
             return { cacheKey, integrity };
           }
         }
         return;
       };
-      super(match, precacheController2.strategy);
+      super(match, precacheController.strategy);
     }
-  }
-  function addRoute(options) {
-    const precacheController2 = getOrCreatePrecacheController();
-    const precacheRoute = new PrecacheRoute(precacheController2, options);
-    registerRoute(precacheRoute);
-  }
-  function getCacheKeyForURL(url) {
-    const precacheController2 = getOrCreatePrecacheController();
-    return precacheController2.getCacheKeyForURL(url);
-  }
-  function precache(entries) {
-    const precacheController2 = getOrCreatePrecacheController();
-    precacheController2.precache(entries);
-  }
-  function precacheAndRoute(entries, options) {
-    precache(entries);
-    addRoute(options);
   }
   try {
     self["workbox:range-requests:7.3.0"] && _();
@@ -1620,8 +1592,15 @@ This is generally NOT safe. Learn more at https://bit.ly/wb-precache`;
   const manifestRequest = "inspect:precache";
   const applyUpdateRequest = "inspect:apply-update";
   setCacheNameDetails({ prefix: "inspect", precache: "offline" });
-  addPlugins([new RangeRequestsPlugin()]);
-  precacheAndRoute(self.__PRECACHE, {
+  self.addEventListener("install", (event) => {
+    const installers = Array.from({ length: 4 }, () => new PrecacheController());
+    self.__PRECACHE.forEach((entry, i) => installers[i % installers.length].addToCacheList([entry]));
+    for (const installer of installers) void installer.install(event);
+  });
+  const precache = new PrecacheController({ plugins: [new RangeRequestsPlugin()] });
+  precache.addToCacheList(self.__PRECACHE);
+  self.addEventListener("activate", precache.activate);
+  registerRoute(new PrecacheRoute(precache, {
     cleanURLs: false,
     // Match the static host's directory URLs with or without a trailing slash.
     // Leave the query on the page itself, e.g. when handling a custom protocol.
@@ -1633,7 +1612,7 @@ This is generally NOT safe. Learn more at https://bit.ly/wb-precache`;
       }
       return [page];
     }
-  });
+  }));
   self.addEventListener("message", (event) => {
     if (event.data === applyUpdateRequest) {
       event.waitUntil(self.skipWaiting());
@@ -1644,7 +1623,7 @@ This is generally NOT safe. Learn more at https://bit.ly/wb-precache`;
     port.postMessage({
       cacheName: cacheNames.precache,
       entries: self.__PRECACHE,
-      cacheKeys: self.__PRECACHE.map(({ url }) => getCacheKeyForURL(url))
+      cacheKeys: self.__PRECACHE.map(({ url }) => precache.getCacheKeyForURL(url))
     });
   });
   clientsClaim();

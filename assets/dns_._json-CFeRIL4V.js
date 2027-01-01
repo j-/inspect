@@ -1,0 +1,2 @@
+import{jsxRuntimeExports}from"./react-runtime-4UMjtq3q.js";import{useLocation,ObjectViewerPanel,eager}from"./shared.js";const fetcher=async()=>(await fetch("https://data.iana.org/rdap/dns.json")).json();function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:"https://data.iana.org/rdap/dns.json",name:"res",resource:eager(fetcher)})}export{RouteComponent as component};
+//# sourceMappingURL=dns_._json-CFeRIL4V.js.map

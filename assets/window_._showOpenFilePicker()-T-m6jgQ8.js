@@ -1,0 +1,2 @@
+import{jsxRuntimeExports}from"./react-runtime-4UMjtq3q.js";import{useLocation,ObjectViewerPanel,lazy}from"./shared.js";import{CallHeading}from"./CallHeading-DQH_3fI1.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CallHeading,{code:["window.",["showOpenFilePicker","method"],"()"]}),resource:lazy(()=>window.showOpenFilePicker(),{label:"showOpenFilePicker()"})})}export{RouteComponent as component};
+//# sourceMappingURL=window_._showOpenFilePicker()-T-m6jgQ8.js.map

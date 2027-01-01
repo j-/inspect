@@ -1,0 +1,2 @@
+import{jsxRuntimeExports}from"./react-runtime-4UMjtq3q.js";import{useLocation,ObjectViewerPanel,eager,CodeHeading}from"./shared.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CodeHeading,{code:["window.",["screen","property"]]}),name:"window.screen",resource:eager(()=>window.screen)})}export{RouteComponent as component};
+//# sourceMappingURL=window_._screen-a4fCjnSG.js.map

@@ -1,2 +1,0 @@
-import{j as jsxRuntimeExports}from"./react-runtime-DoOa9iL8.js";import{ae as useLocation,W as ObjectViewerPanel,Q as eager,X as CodeHeading}from"./shared-DMi1gFFa.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CodeHeading,{code:["navigator.",["preferences","property"]]}),name:"navigator.preferences",resource:eager(()=>navigator.preferences)})}export{RouteComponent as component};
-//# sourceMappingURL=navigator_._preferences-Dnp5BPcW.js.map

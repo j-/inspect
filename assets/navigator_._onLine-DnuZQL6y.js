@@ -1,0 +1,2 @@
+import{jsxRuntimeExports}from"./react-runtime-4UMjtq3q.js";import{useLocation,ObjectViewerPanel,eager,listen,CodeHeading}from"./shared.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CodeHeading,{code:["navigator.",["onLine","property"]]}),resource:eager(()=>navigator.onLine,{subscribe:({reevaluate})=>listen(window,reevaluate,"online","offline")})})}export{RouteComponent as component};
+//# sourceMappingURL=navigator_._onLine-DnuZQL6y.js.map

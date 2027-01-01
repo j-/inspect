@@ -1,0 +1,2 @@
+import{jsxRuntimeExports}from"./react-runtime-4UMjtq3q.js";import{useRouterState,useLocation,ObjectViewerPanel,eager}from"./shared.js";import{CallHeading}from"./CallHeading-DQH_3fI1.js";function RouteComponent(){const routerState=useRouterState(),{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CallHeading,{code:[["useRouterState","method"],"()"]}),name:"useRouterState()",resource:eager(()=>routerState)})}export{RouteComponent as component};
+//# sourceMappingURL=useRouterState()-C2hl5yrX.js.map

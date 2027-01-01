@@ -1,0 +1,2 @@
+import{reactExports as v}from"./react-runtime-4UMjtq3q.js";const l=(n,r,p={})=>{const[{options:t,revision:c},d]=v.useState({options:p,revision:0});return{field:o=>({id:`${n}/${o}`,label:o,value:t[o],onChange:i=>{Object.is(t[o],i)||(r?.(),d(e=>{const s={...e.options};return i===void 0?delete s[o]:s[o]=i,{options:s,revision:e.revision+1}}))}}),revision:c,options:Object.keys(t).length?t:void 0}};export{l as useRequestOptions};
+//# sourceMappingURL=useRequestOptions-chiu2ge1.js.map

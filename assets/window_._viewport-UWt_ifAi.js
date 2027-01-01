@@ -1,0 +1,2 @@
+import{jsxRuntimeExports}from"./react-runtime-4UMjtq3q.js";import{useLocation,ObjectViewerPanel,eager,CodeHeading}from"./shared.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CodeHeading,{code:["window.",["viewport","property"]]}),name:"window.viewport",resource:eager(()=>window.viewport)})}export{RouteComponent as component};
+//# sourceMappingURL=window_._viewport-UWt_ifAi.js.map

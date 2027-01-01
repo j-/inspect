@@ -1,0 +1,2 @@
+import{reactExports as t}from"./react-runtime-4UMjtq3q.js";import{eager as i,listen as b}from"./shared.js";const p=(n,s="change")=>{const[c,r]=t.useState(false),[e,o]=t.useState(),a=t.useMemo(()=>i(n,{subscribeToValue:(u,{refresh:m})=>{if(typeof u?.addEventListener!="function")return()=>{};const f=b(u,h=>{o(h),m()},s);return r(true),()=>{r(false),o(void 0),f()}}}),[n,s]),g=t.useMemo(()=>e&&i(()=>e),[e]);return{resource:a,change:e,changeResource:g,listening:c}};export{p as useChangeEvent};
+//# sourceMappingURL=useChangeEvent-Dx_ohEZz.js.map

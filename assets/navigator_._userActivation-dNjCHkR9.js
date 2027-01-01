@@ -1,0 +1,2 @@
+import{jsxRuntimeExports}from"./react-runtime-4UMjtq3q.js";import{useLocation,ObjectViewerPanel,eager,poll,CodeHeading}from"./shared.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CodeHeading,{code:["navigator.",["userActivation","property"]]}),name:"navigator.userActivation",resource:eager(()=>navigator.userActivation,{subscribe:({refresh})=>poll(refresh,100)})})}export{RouteComponent as component};
+//# sourceMappingURL=navigator_._userActivation-dNjCHkR9.js.map

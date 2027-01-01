@@ -1,0 +1,2 @@
+import{jsxRuntimeExports}from"./react-runtime-4UMjtq3q.js";import{useLocation,ObjectViewerPanel,eager}from"./shared.js";import{CallHeading}from"./CallHeading-DQH_3fI1.js";function RouteComponent(){const{pathname}=useLocation();return jsxRuntimeExports.jsx(ObjectViewerPanel,{id:pathname,heading:jsxRuntimeExports.jsx(CallHeading,{code:["window.",["getComputedStyle","method"],"(document.",["body","property"],")"]}),resource:eager(()=>window.getComputedStyle(document.body))})}export{RouteComponent as component};
+//# sourceMappingURL=window_._getComputedStyle()-BXWl-Cxn.js.map
