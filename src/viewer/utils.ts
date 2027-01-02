@@ -241,18 +241,25 @@ export const canRenderUnquotedPropertyKey = (key: string): boolean => (
   JS_IDENTIFIER_NAME_RE.test(key)
 );
 
-export const renderSymbolKey = (key: symbol) => {
-  const registeredName = Symbol.keyFor(key);
+export const formatSymbol = (value: symbol) => {
+  const registeredName = Symbol.keyFor(value);
   if (registeredName !== undefined) return `Symbol.for(${JSON.stringify(registeredName)})`;
 
-  const description = key.description;
-  if (description?.startsWith('Symbol.') && Reflect.get(Symbol, description.slice(7)) === key) return description;
+  const { description } = value;
+  if (description?.startsWith('Symbol.')) {
+    // A local symbol can have any description. Check identity without invoking getters.
+    const descriptor = Object.getOwnPropertyDescriptor(Symbol, description.slice('Symbol.'.length));
+    if (descriptor?.value === value && !descriptor.configurable && !descriptor.writable) return description;
+  }
   return `Symbol(${description === undefined ? '' : JSON.stringify(description)})`;
 };
 
+export const formatKeyLabel = (key: PropertyKey) =>
+  typeof key === 'symbol' ? `[${formatSymbol(key)}]` : String(key);
+
 export const renderFullPath = ([first, ...rest]: (string | number | symbol)[]) =>
   String(first) + rest.map((part) => {
-    if (typeof part === 'symbol') return `[${renderSymbolKey(part)}]`;
+    if (typeof part === 'symbol') return formatKeyLabel(part);
 
     // If it's a valid identifier, render as `.identifier`.
     if (typeof part === 'string' && canRenderUnquotedPropertyKey(part)) {

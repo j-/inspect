@@ -134,7 +134,7 @@ it('does not coerce Map keys to strings for React', () => {
 
   expect(screen.getByText('10')).toBeTruthy();
   expect(screen.getByText('20')).toBeTruthy();
-  expect(screen.getByText('Symbol(token)')).toBeTruthy();
+  expect(screen.getByText('Symbol("token")')).toBeTruthy();
 });
 
 it('waits for expansion to iterate a Set and picks up changes made while collapsed', () => {

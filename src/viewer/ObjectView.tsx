@@ -20,6 +20,7 @@ import { observePromise } from './observePromise';
 import { isAncestor, PartViewerProvider, RootViewerProvider, useViewerContext } from './providers';
 import type { RenderValueFunction, ViewerPathStepType } from './types';
 import {
+  formatKeyLabel,
   isArray,
   isBoolean,
   isComplex,
@@ -99,7 +100,7 @@ export const ObjectView: FC<ObjectViewProps> = ({ viewAsPrototype }) => {
         observation={observation}
         renderValue={(promiseValue, state) => (
           <RootViewerProvider
-            id={thisPath.map(({ key }) => String(key)).join('.')}
+            id={thisPath.map(({ key }) => formatKeyLabel(key)).join('.')}
             object={promiseValue}
             name={state === 'rejected' ? 'error' : 'result'}
             parent={context}

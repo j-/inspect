@@ -6,8 +6,9 @@ import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { ObjectViewNull } from '#/viewer/ObjectViewNull';
 import { ObjectViewNumber } from '#/viewer/ObjectViewNumber';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
+import { ObjectViewSymbol } from '#/viewer/ObjectViewSymbol';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
-import { canRenderUnquotedPropertyKey, isNumeric, renderSymbolKey } from '#/viewer/utils';
+import { canRenderUnquotedPropertyKey, formatKeyLabel, isNumeric } from '#/viewer/utils';
 
 type CallHeadingProps = { code: HighlightedCode } | {
   receiver: HighlightedCode;
@@ -34,10 +35,11 @@ export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0, inlineSi
   if (typeof value === 'boolean') return <ObjectViewBoolean value={value} />;
   if (isNumeric(value)) return <ObjectViewNumber value={value} />;
   if (typeof value === 'string') return <ObjectViewString value={value} />;
+  if (typeof value === 'symbol') return <ObjectViewSymbol value={value} />;
   if (typeof value !== 'object') return <ObjectViewUndefined />;
 
   const layout = { depth, inlineSingleEntry };
-  if (!Array.isArray(value)) return <Literal {...layout} entries={Object.entries(value)} />;
+  if (!Array.isArray(value)) return <Literal {...layout} entries={enumerableEntries(value)} />;
 
   const { length } = value;
   const { indices, properties } = arrayKeys(value);
@@ -65,6 +67,15 @@ export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0, inlineSi
 };
 
 type Entry = readonly [PropertyKey, unknown];
+
+// Like Object.entries, including enumerable symbol keys.
+const enumerableEntries = (value: object) => {
+  const entries: Entry[] = [];
+  for (const key of Reflect.ownKeys(value)) {
+    if (Object.prototype.propertyIsEnumerable.call(value, key)) entries.push([key, Reflect.get(value, key)]);
+  }
+  return entries;
+};
 
 type LiteralProps = {
   entries: Entry[];
@@ -101,8 +112,7 @@ const Literal: FC<LiteralProps> = ({ entries, array, depth, inlineSingleEntry })
 };
 
 const formatPropertyName = (name: PropertyKey) => {
-  if (typeof name === 'symbol') return `[${renderSymbolKey(name)}]`;
-  if (typeof name === 'number') return String(name);
+  if (typeof name !== 'string') return formatKeyLabel(name);
   if (name === '__proto__') return '["__proto__"]';
   return canRenderUnquotedPropertyKey(name) ? name : JSON.stringify(name);
 };

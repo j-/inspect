@@ -12,7 +12,7 @@ import type {
   PathCommentFunction,
   ViewerPathStep,
 } from './types';
-import { renderSymbolKey } from './utils';
+import { formatKeyLabel } from './utils';
 
 export type ViewerContextType = {
   id: string;
@@ -56,7 +56,7 @@ export const useIsCollapsed = () => {
   const key = useMemo(() => [
     window.location.origin,
     id,
-    ...thisPath.map(({ key }) => typeof key === 'symbol' ? `[${renderSymbolKey(key)}]` : String(key)),
+    ...thisPath.map(({ key }) => formatKeyLabel(key)),
     'collapsed',
   ].join(':'), [id, thisPath]);
 

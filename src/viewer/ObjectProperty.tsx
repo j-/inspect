@@ -5,7 +5,7 @@ import { ObjectSymbol } from './ObjectSymbol';
 import { ObjectViewString } from './ObjectViewString';
 import {
   canRenderUnquotedPropertyKey,
-  renderSymbolKey,
+  formatKeyLabel,
   type PropertyKind,
 } from './utils';
 import { codeTypography } from '#/theme';
@@ -34,7 +34,7 @@ export const ObjectProperty: FC<ObjectPropertyProps> = memo(({
         )}
 
         {typeof name === 'symbol' ? (
-          <ObjectSymbol>{`[${renderSymbolKey(name)}]`}</ObjectSymbol>
+          <ObjectSymbol>{formatKeyLabel(name)}</ObjectSymbol>
         ) : canRenderUnquotedPropertyKey(String(name)) ? (
           <Typography
             component="span"

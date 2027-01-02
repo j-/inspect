@@ -20,15 +20,21 @@ const App: FC = () => {
             undefined,
             [1, 'nested', false, [null]],
           ],
-          sparseArray: Object.assign(Array(6), { 0: 'first', 2: undefined, 5: 'last' }),
-          arrayProperties: Object.assign([1], { extra: 2, [Symbol('example')]: 3 }),
-          map: new Map<string, string | number>([
-            ['key1', 'value1'],
-            ['key2', 42],
-          ]),
-          mapEmpty: new Map(),
-          set: new Set(['value1', 42]),
-          setEmpty: new Set(),
+          arrays: {
+            sparseArray: Object.assign(Array(6), { 0: 'first', 2: undefined, 5: 'last' }),
+            arrayProperties: Object.assign([1], { extra: 2, [Symbol('example')]: 3 }),
+          },
+          maps: {
+            map: new Map<string, string | number>([
+              ['key1', 'value1'],
+              ['key2', 42],
+            ]),
+            mapEmpty: new Map(),
+          },
+          sets: {
+            set: new Set(['value1', 42]),
+            setEmpty: new Set(),
+          },
           nested: {
             a: 1,
             b: 'string',
@@ -49,19 +55,26 @@ const App: FC = () => {
               return 'resolved after 3 seconds';
             })(),
           },
-          functionNamed: function namedFunction() {
-            return 'I am a named function';
+          functions: {
+            named: function namedFunction() {
+              return 'I am a named function';
+            },
+            anonymous: [() => 'I am an anonymous function'][0],
           },
-          functionAnonymous: [() => 'I am an anonymous function'][0],
-          symbol: Symbol('example'),
-          NaN,
-          Infinity,
-          negativeInfinity: -Infinity,
-          negativeZero: -0,
-          zero: 0,
+          symbols: [Symbol(), Symbol(''), Symbol('example'), Symbol.for('example'), Symbol.iterator],
+          numeric: {
+            bigint: 1_222_333_444_555_666n,
+            NaN,
+            Infinity,
+            negativeInfinity: -Infinity,
+            negativeZero: -0,
+            zero: 0,
+          },
           regex: new RegExp('\\x68ttp\\x3a\\/\\/localhost\\x3a3000\\/', 'gi'),
-          dateValid: new Date(),
-          dateInvalid: new Date('invalid'),
+          dates: {
+            valid: new Date(),
+            invalid: new Date('invalid'),
+          },
         }))}
       />
 
