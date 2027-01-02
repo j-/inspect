@@ -136,6 +136,18 @@ it('keeps empty strings and the literal "undefined" distinct from an omitted opt
   expect(change).toHaveBeenLastCalledWith(undefined);
 });
 
+it('distinguishes signed zeros and matches NaN in numeric choices', () => {
+  const Choice = createOptionSelect([0, -0, NaN]);
+  const props = { label: 'number', onChange: vi.fn() };
+  const { rerender } = render(<Choice {...props} value={0} />);
+  const selected = () => screen.getByRole('combobox').textContent;
+  expect(selected()).toBe('0');
+  rerender(<Choice {...props} value={-0} />);
+  expect(selected()).toBe('-0');
+  rerender(<Choice {...props} value={NaN} />);
+  expect(selected()).toBe('NaN');
+});
+
 it('clears the previous lock result, callback and status when the arguments change', async () => {
   const request = vi.fn((_name, _options, callback) => Promise.resolve(callback(null)));
   vi.stubGlobal('navigator', { locks: { request } });

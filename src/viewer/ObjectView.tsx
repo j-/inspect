@@ -1,14 +1,11 @@
 import { type FC } from 'react';
 import { ObjectSymbol } from './ObjectSymbol';
 import { ObjectViewArray } from './ObjectViewArray';
-import { ObjectViewBigInt } from './ObjectViewBigInt';
 import { ObjectViewBoolean } from './ObjectViewBoolean';
 import { ObjectViewComplex } from './ObjectViewComplex';
 import { ObjectViewDate } from './ObjectViewDate';
 import { ObjectViewFunction } from './ObjectViewFunction';
-import { ObjectViewInfinity } from './ObjectViewInfinity';
 import { ObjectViewMap } from './ObjectViewMap';
-import { ObjectViewNaN } from './ObjectViewNaN';
 import { ObjectViewNull } from './ObjectViewNull';
 import { ObjectViewNumber } from './ObjectViewNumber';
 import { ObjectViewObject } from './ObjectViewObject';
@@ -24,16 +21,13 @@ import { isAncestor, PartViewerProvider, RootViewerProvider, useViewerContext } 
 import type { RenderValueFunction, ViewerPathStepType } from './types';
 import {
   isArray,
-  isBigInt,
   isBoolean,
   isComplex,
   isDate,
   isFunction,
-  isInfinity,
   isMap,
-  isNaN,
   isNull,
-  isNumber,
+  isNumeric,
   isObject,
   isRegExp,
   isSet,
@@ -72,19 +66,7 @@ export const ObjectView: FC<ObjectViewProps> = ({ viewAsPrototype }) => {
     return <ObjectViewBoolean value={value} />;
   }
 
-  if (isBigInt(value)) {
-    return <ObjectViewBigInt value={value} />;
-  }
-
-  if (isNaN(value)) {
-    return <ObjectViewNaN />;
-  }
-
-  if (isInfinity(value)) {
-    return <ObjectViewInfinity />;
-  }
-
-  if (isNumber(value)) {
+  if (isNumeric(value)) {
     return <ObjectViewNumber value={value} />;
   }
 

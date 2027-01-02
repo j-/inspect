@@ -3,6 +3,7 @@ import { useState, type FC, type ReactNode } from 'react';
 import { ArgumentField, type FieldProps } from './ArgumentField';
 import { CallArgument } from './CallHeading';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
+import { formatNumericLiteral } from '#/viewer/utils';
 
 type NumberFieldProps =
   | (FieldProps<number | undefined> & { required?: false })
@@ -19,7 +20,7 @@ export const NumberOptionField: FC<NumberFieldProps> = ({ value, onChange, requi
       placeholder={required ? undefined : 'undefined'}
       characters={'undefined'.length}
       isUnset={value === undefined}
-      value={draft ?? (Object.is(value, -0) ? '-0' : String(value ?? ''))}
+      value={draft ?? (value === undefined ? '' : formatNumericLiteral(value))}
       onBlur={() => setDraft(null)}
       onChange={(input) => {
         setDraft(input);
@@ -41,6 +42,7 @@ export const createArgumentSelect = <T extends Choice>(
 ) => {
   const longestLength = Math.max(...choices.map((value) => {
     if (typeof value === 'string' && format === 'literal') return JSON.stringify(value).length;
+    if (typeof value === 'number') return formatNumericLiteral(value).length;
     return String(value).length;
   }));
 
@@ -57,7 +59,7 @@ export const createArgumentSelect = <T extends Choice>(
       select
       characters={longestLength}
       isUnset={value === undefined}
-      value={String(choices.indexOf(value))}
+      value={String(choices.findIndex((choice) => Object.is(choice, value)))}
       onChange={(index) => onChange(choices[Number(index)])}
     >
       {choices.map((choice, index) => (

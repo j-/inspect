@@ -11,14 +11,16 @@ export const isUndefined = (value: unknown): value is undefined =>
 export const isString = (value: unknown): value is string =>
   typeof value === 'string';
 
-export const isNumber = (value: unknown): value is number =>
-  typeof value === 'number';
+export const isNumeric = (value: unknown): value is number | bigint =>
+  typeof value === 'number' || typeof value === 'bigint';
+
+export const formatNumericLiteral = (value: number | bigint) => {
+  if (typeof value === 'bigint') return `${value}n`;
+  return Object.is(value, -0) ? '-0' : String(value);
+};
 
 export const isBoolean = (value: unknown): value is boolean =>
   typeof value === 'boolean';
-
-export const isBigInt = (value: unknown): value is bigint =>
-  typeof value === 'bigint';
 
 export const isArray = (value: unknown): value is unknown[] =>
   Array.isArray(value);
@@ -48,12 +50,6 @@ export const isSymbol = (value: unknown): value is symbol =>
 
 export const isComplex = (value: unknown): boolean =>
   getName(value) === 'FiberNode' || isDOMReference(value);
-
-export const isNaN = (value: unknown): value is typeof NaN =>
-  typeof value === 'number' && globalThis.isNaN(value);
-
-export const isInfinity = (value: unknown): value is typeof Infinity =>
-  typeof value === 'number' && (value === Infinity || value === -Infinity);
 
 export const forInKeys = (obj: object): string[] => {
   const keys: string[] = [];

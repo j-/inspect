@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { ObjectSymbol } from './ObjectSymbol';
-import { ObjectViewNaN } from './ObjectViewNaN';
+import { ObjectViewNumber } from './ObjectViewNumber';
 import { ObjectViewString } from './ObjectViewString';
 
 export type ObjectViewDateProps = {
@@ -10,8 +10,8 @@ export type ObjectViewDateProps = {
 export const ObjectViewDate = memo<ObjectViewDateProps>(({ value }) => (
   <ObjectSymbol>
     new Date({
-      isNaN(value.valueOf()) ?
-        <ObjectViewNaN /> :
+      Number.isNaN(value.valueOf()) ?
+        <ObjectViewNumber value={NaN} /> :
         <ObjectViewString value={value.toISOString()} />
     })
   </ObjectSymbol>

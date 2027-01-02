@@ -6,7 +6,7 @@ import { ObjectViewNull } from '#/viewer/ObjectViewNull';
 import { ObjectViewNumber } from '#/viewer/ObjectViewNumber';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
-import { canRenderUnquotedPropertyKey } from '#/viewer/utils';
+import { canRenderUnquotedPropertyKey, isNumeric } from '#/viewer/utils';
 
 type CallHeadingProps = { code: HighlightedCode } | {
   receiver: HighlightedCode;
@@ -31,11 +31,7 @@ type CallArgumentProps = {
 export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0, inlineSingleEntry = false }) => {
   if (value === null) return <ObjectViewNull />;
   if (typeof value === 'boolean') return <ObjectViewBoolean value={value} />;
-  if (typeof value === 'number') {
-    if (Object.is(value, -0)) return '-0';
-    if (!Number.isFinite(value)) return String(value);
-    return <ObjectViewNumber value={value} />;
-  }
+  if (isNumeric(value)) return <ObjectViewNumber value={value} />;
   if (typeof value === 'string') return <ObjectViewString value={value} />;
   if (typeof value !== 'object') return <ObjectViewUndefined />;
 
