@@ -11,7 +11,7 @@ type InspectionOptions = {
   viewAsPrototype?: boolean;
 };
 
-type ObjectInspection = {
+export type ObjectInspection = {
   name: string;
   length?: number;
   keys: KeyDescriptor[];

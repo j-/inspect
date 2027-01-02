@@ -20,6 +20,8 @@ const App: FC = () => {
             undefined,
             [1, 'nested', false, [null]],
           ],
+          sparseArray: Object.assign(Array(6), { 0: 'first', 2: undefined, 5: 'last' }),
+          arrayProperties: Object.assign([1], { extra: 2, [Symbol('example')]: 3 }),
           map: new Map<string, string | number>([
             ['key1', 'value1'],
             ['key2', 42],

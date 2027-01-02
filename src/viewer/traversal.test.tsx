@@ -36,7 +36,7 @@ it('uses a single array read for the comment, the displayed value and all descen
   expect(screen.getByText('2')).toBeTruthy();
 });
 
-it('skips array holes and leaves entries appended by a getter for the next inspection', () => {
+it('marks array holes and leaves entries appended by a getter for the next inspection', () => {
   const array = new Array<number>(2);
   Object.defineProperty(array, 1, {
     get: () => {
@@ -47,6 +47,7 @@ it('skips array holes and leaves entries appended by a getter for the next inspe
   const { rerender } = render(<Viewer id="growing-array" object={array} />);
 
   expect(screen.getByText('Array(2)')).toBeTruthy();
+  expect(screen.getByText('empty')).toBeTruthy();
   expect(screen.queryByText('0')).toBeNull();
   expect(screen.getByText('22')).toBeTruthy();
   expect(screen.queryByText('33')).toBeNull();

@@ -3,7 +3,7 @@ import type { FC, ReactNode } from 'react';
 import { inspectObject } from './inspectObject';
 import { ObjectCollapseToggleButton } from './ObjectCollapseToggleButton';
 import { ObjectLabel } from './ObjectLabel';
-import { ObjectPropertyRow } from './ObjectPropertyRow';
+import { ObjectPropertyRows } from './ObjectPropertyRow';
 import { ObjectSymbol } from './ObjectSymbol';
 import { useCanCollapse, useIsCollapsed, useViewerContext } from './providers';
 import type { RenderValueFunction } from './types';
@@ -26,7 +26,6 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({ value, label, keys
 
   if (!visibleKeys.length) return <ObjectSymbol>{'{}'}</ObjectSymbol>;
 
-  const path = thisPath.map(({ key }) => key);
   return (
     <>
       {label != null ? <>{label}{' '}</> : !viewAsPrototype && (
@@ -40,20 +39,7 @@ export const ObjectViewObject: FC<ObjectViewObjectProps> = ({ value, label, keys
       )}
       {!isCollapsed && (
         <Box component="ul" p={0} m={0} ml="2ch">
-          {visibleKeys.map((descriptor, index) => {
-            const { key, kind } = descriptor;
-            return (
-              <ObjectPropertyRow
-                key={typeof key === 'symbol' ? `symbol:${index}:${kind}` : `${key}:${kind}:property`}
-                descriptor={descriptor}
-                result={inspection.read(descriptor)}
-                path={path}
-                showAnchor={kind !== 'set' || visibleKeys[index - 1]?.key !== key}
-                last={index === visibleKeys.length - 1}
-                renderValue={renderValue}
-              />
-            );
-          })}
+          <ObjectPropertyRows inspection={inspection} renderValue={renderValue} />
         </Box>
       )}
       <ObjectSymbol>{'}'}</ObjectSymbol>

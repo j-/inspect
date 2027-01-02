@@ -1,12 +1,13 @@
 import { type FC, type ReactNode } from 'react';
 import { CodeFragment, CodeHeading, type HighlightedCode } from './CodeHeading';
+import { arrayKeys } from '#/viewer/arrayKeys';
 import { ObjectSymbol } from '#/viewer/ObjectSymbol';
 import { ObjectViewBoolean } from '#/viewer/ObjectViewBoolean';
 import { ObjectViewNull } from '#/viewer/ObjectViewNull';
 import { ObjectViewNumber } from '#/viewer/ObjectViewNumber';
 import { ObjectViewString } from '#/viewer/ObjectViewString';
 import { ObjectViewUndefined } from '#/viewer/ObjectViewUndefined';
-import { canRenderUnquotedPropertyKey, isNumeric } from '#/viewer/utils';
+import { canRenderUnquotedPropertyKey, isNumeric, renderSymbolKey } from '#/viewer/utils';
 
 type CallHeadingProps = { code: HighlightedCode } | {
   receiver: HighlightedCode;
@@ -35,19 +36,55 @@ export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0, inlineSi
   if (typeof value === 'string') return <ObjectViewString value={value} />;
   if (typeof value !== 'object') return <ObjectViewUndefined />;
 
-  const isArray = Array.isArray(value);
-  const entries = Object.entries(value);
-  const inline = inlineSingleEntry && entries.length === 1;
-  const multiline = entries.length > 0 && !inline;
-  const inlinePadding = inline && !isArray ? ' ' : '';
+  const layout = { depth, inlineSingleEntry };
+  if (!Array.isArray(value)) return <Literal {...layout} entries={Object.entries(value)} />;
+
+  const { length } = value;
+  const { indices, properties } = arrayKeys(value);
+  const sparse = indices.length !== length;
+  const array = sparse
+    ? <><CodeFragment code="Array(" /><ObjectViewNumber value={length} />{')'}</>
+    : <Literal {...layout} entries={indices.map((index) => [index, value[index]])} array />;
+
+  // Assign only present indices, so even very long gaps take constant space.
+  const keys = sparse ? [...indices, ...properties] : properties;
+  if (!keys.length) return array;
+
+  // Assignment would invoke the inherited __proto__ setter or make hidden
+  // properties enumerable. Keep the original descriptors for those data keys.
+  const descriptors = keys.map((key) => Object.getOwnPropertyDescriptor(value, key));
+  const define = keys.some((key, i) => key === '__proto__' || !descriptors[i]?.enumerable);
+  const entries: Entry[] = keys.map((key, i) => [key, define ? descriptors[i] : Reflect.get(value, key)]);
   return (
     <>
-      {isArray ? '[' : '{'}
+      {define ? <CodeFragment code="Object.defineProperties(" /> : <CodeFragment code="Object.assign(" />}
+      {array}{', '}
+      <Literal {...layout} entries={entries} />{')'}
+    </>
+  );
+};
+
+type Entry = readonly [PropertyKey, unknown];
+
+type LiteralProps = {
+  entries: Entry[];
+  array?: boolean;
+  depth: number;
+  inlineSingleEntry: boolean;
+};
+
+const Literal: FC<LiteralProps> = ({ entries, array, depth, inlineSingleEntry }) => {
+  const inline = inlineSingleEntry && entries.length === 1;
+  const multiline = entries.length > 0 && !inline;
+  const inlinePadding = inline && !array ? ' ' : '';
+  return (
+    <>
+      {array ? '[' : '{'}
       {multiline ? '\n' : inlinePadding}
-      {entries.map(([name, item]) => (
-        <span key={name}>
+      {entries.map(([name, item], index) => (
+        <span key={index}>
           {multiline && '  '.repeat(depth + 1)}
-          {!isArray && (
+          {!array && (
             <>
               <span className="property">{formatPropertyName(name)}</span>
               {': '}
@@ -58,12 +95,14 @@ export const CallArgument: FC<CallArgumentProps> = ({ value, depth = 0, inlineSi
         </span>
       ))}
       {multiline ? '  '.repeat(depth) : inlinePadding}
-      {isArray ? ']' : '}'}
+      {array ? ']' : '}'}
     </>
   );
 };
 
-const formatPropertyName = (name: string) => {
+const formatPropertyName = (name: PropertyKey) => {
+  if (typeof name === 'symbol') return `[${renderSymbolKey(name)}]`;
+  if (typeof name === 'number') return String(name);
   if (name === '__proto__') return '["__proto__"]';
   return canRenderUnquotedPropertyKey(name) ? name : JSON.stringify(name);
 };

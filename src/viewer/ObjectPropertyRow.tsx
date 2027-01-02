@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import type { ObjectInspection } from './inspectObject';
 import { ObjectComment } from './ObjectComment';
 import { ObjectProperty } from './ObjectProperty';
 import { ObjectPropertyValue } from './ObjectPropertyValue';
@@ -7,6 +8,30 @@ import { useViewerContext } from './providers';
 import type { PropertyRead } from './readProperty';
 import type { RenderValueFunction } from './types';
 import { isFunction, isPrimaryKey, type KeyDescriptor, renderFullPath } from './utils';
+
+type ObjectPropertyRowsProps = {
+  inspection: ObjectInspection;
+  renderValue: RenderValueFunction;
+};
+
+export const ObjectPropertyRows: FC<ObjectPropertyRowsProps> = ({ inspection, renderValue }) => {
+  const { thisPath } = useViewerContext();
+  const path = thisPath.map(({ key }) => key);
+  return inspection.keys.map((descriptor, index) => {
+    const { key, kind } = descriptor;
+    return (
+      <ObjectPropertyRow
+        key={typeof key === 'symbol' ? `symbol:${index}:${kind}` : `${key}:${kind}:property`}
+        descriptor={descriptor}
+        result={inspection.read(descriptor)}
+        path={path}
+        showAnchor={kind !== 'set' || inspection.keys[index - 1]?.key !== key}
+        last={index === inspection.keys.length - 1}
+        renderValue={renderValue}
+      />
+    );
+  });
+};
 
 type ObjectPropertyRowProps = {
   descriptor: KeyDescriptor;
@@ -17,7 +42,7 @@ type ObjectPropertyRowProps = {
   renderValue: RenderValueFunction;
 };
 
-export const ObjectPropertyRow: FC<ObjectPropertyRowProps> = ({
+const ObjectPropertyRow: FC<ObjectPropertyRowProps> = ({
   descriptor,
   result,
   path,

@@ -2,7 +2,6 @@ import { type FC } from 'react';
 import { ObjectLabel } from './ObjectLabel';
 import { ObjectSymbol } from './ObjectSymbol';
 import { ArrayContents } from './ObjectViewArray';
-import { useIsCollapsed } from './providers';
 import type { RenderValueFunction } from './types';
 
 export type ObjectViewSetProps = {
@@ -11,7 +10,6 @@ export type ObjectViewSetProps = {
 };
 
 export const ObjectViewSet: FC<ObjectViewSetProps> = ({ value, renderValue }) => {
-  const [isCollapsed, setIsCollapsed] = useIsCollapsed();
   const { size } = value;
   return (
     <>
@@ -21,8 +19,7 @@ export const ObjectViewSet: FC<ObjectViewSetProps> = ({ value, renderValue }) =>
         <ArrayContents
           name="Array"
           length={size}
-          items={isCollapsed ? null : Array.from(value.values())}
-          onToggle={() => setIsCollapsed((c) => !c)}
+          getItems={() => Array.from(value.values())}
           renderValue={renderValue}
         />
       )}
